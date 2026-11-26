@@ -453,8 +453,8 @@ export const AlertCenter = () => {
           display: 'flex',
           flexDirection: 'column',
           gap: '20px',
-          backgroundColor: '#F0F4F8',
-          color: '#1F2937',
+          backgroundColor: '#EAF1E8',
+          color: '#082B29',
           fontFamily: "'Inter', sans-serif"
         }}
       >
@@ -470,10 +470,10 @@ export const AlertCenter = () => {
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '16px',
-            background: '#F0F4F8',
-            borderRadius: '20px',
-            boxShadow: '-6px -6px 15px #FFFFFF, 6px 6px 15px #D1D9E6',
-            border: '1px solid rgba(255, 255, 255, 0.8)'
+            background: '#F7F8F2',
+            borderRadius: '16px',
+            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+            border: '1px solid rgba(8, 43, 41, 0.10)'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
@@ -487,7 +487,9 @@ export const AlertCenter = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: '#DC2626',
-                boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6'
+                background: '#FFFFFF',
+                border: '1px solid rgba(8, 43, 41, 0.08)',
+                boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)'
               }}
             >
               <Bell size={22} />
@@ -498,7 +500,7 @@ export const AlertCenter = () => {
                   style={{
                     fontSize: 'clamp(1.4rem, 2.2vw, 1.7rem)',
                     fontWeight: 800,
-                    color: '#1F2937',
+                    color: '#082B29',
                     margin: 0,
                     letterSpacing: '-0.02em',
                     lineHeight: 1.2
@@ -512,8 +514,8 @@ export const AlertCenter = () => {
                     fontWeight: 800,
                     padding: '3px 10px',
                     borderRadius: '9999px',
-                    background: categoryCounts.CRITICAL > 0 ? '#FEF2F2' : '#E8F2E5',
-                    color: categoryCounts.CRITICAL > 0 ? '#B91C1C' : '#166534',
+                    background: categoryCounts.CRITICAL > 0 ? '#FEF2F2' : '#EAF7EF',
+                    color: categoryCounts.CRITICAL > 0 ? '#B91C1C' : '#287A45',
                     border: `1px solid ${categoryCounts.CRITICAL > 0 ? '#FECACA' : '#BBF7D0'}`
                   }}
                 >
@@ -532,8 +534,8 @@ export const AlertCenter = () => {
                 gap: '6px',
                 fontSize: '0.72rem',
                 fontWeight: 700,
-                color: '#166534',
-                background: '#E8F2E5',
+                color: '#287A45',
+                background: '#EAF7EF',
                 border: '1px solid #BBF7D0',
                 padding: '4px 10px',
                 borderRadius: '9999px'
@@ -544,7 +546,7 @@ export const AlertCenter = () => {
                   width: '6px',
                   height: '6px',
                   borderRadius: '50%',
-                  background: '#22C55E'
+                  background: '#287A45'
                 }}
               />
               <span>Live Emergency Feeds Synced</span>
@@ -563,7 +565,10 @@ export const AlertCenter = () => {
                 borderRadius: '10px',
                 fontSize: '0.75rem',
                 fontWeight: 700,
-                color: '#2563EB',
+                color: '#082B29',
+                background: '#FFFFFF',
+                border: '1px solid rgba(8, 43, 41, 0.10)',
+                boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
                 cursor: 'pointer'
               }}
             >
@@ -597,6 +602,7 @@ export const AlertCenter = () => {
               <button
                 key={cat.id}
                 onClick={() => setCitizenFilter(cat.id)}
+                className={`neris-card-interactive ${isSelected ? 'neris-card-selected' : ''}`}
                 style={{
                   padding: '7px 14px',
                   borderRadius: '12px',
@@ -607,14 +613,14 @@ export const AlertCenter = () => {
                   alignItems: 'center',
                   gap: '6px',
                   transition: 'all 0.18s ease',
-                  background: isSelected ? '#FFFFFF' : '#F0F4F8',
-                  color: isSelected ? (cat.isCritical ? '#B91C1C' : '#2563EB') : '#4B5563',
+                  background: isSelected ? (cat.isCritical ? '#DC2626' : '#082B29') : '#FFFFFF',
+                  color: isSelected ? (cat.isCritical ? '#FFFFFF' : '#D6FB00') : '#082B29',
                   border: isSelected
-                    ? `1.5px solid ${cat.isCritical ? '#DC2626' : '#2563EB'}`
-                    : '1px solid rgba(209, 217, 230, 0.7)',
+                    ? `1.5px solid ${cat.isCritical ? '#DC2626' : '#082B29'}`
+                    : '1px solid rgba(8, 43, 41, 0.10)',
                   boxShadow: isSelected
-                    ? 'inset -1px -1px 3px #FFFFFF, inset 1px 1px 3px #D1D9E6'
-                    : '-2px -2px 6px #FFFFFF, 2px 2px 6px #D1D9E6'
+                    ? '0 2px 8px rgba(8, 43, 41, 0.15)'
+                    : '0 2px 8px rgba(8, 43, 41, 0.04)'
                 }}
               >
                 <span>{cat.label}</span>
@@ -625,11 +631,11 @@ export const AlertCenter = () => {
                     padding: '1px 6px',
                     borderRadius: '9999px',
                     background: isSelected
-                      ? (cat.isCritical ? '#FEF2F2' : '#EFF6FF')
-                      : 'rgba(209, 217, 230, 0.5)',
+                      ? (cat.isCritical ? 'rgba(255, 255, 255, 0.25)' : 'rgba(214, 251, 0, 0.25)')
+                      : '#F7F8F2',
                     color: isSelected
-                      ? (cat.isCritical ? '#B91C1C' : '#1D4ED8')
-                      : '#4B5563'
+                      ? (cat.isCritical ? '#FFFFFF' : '#D6FB00')
+                      : '#718477'
                   }}
                 >
                   {cat.count}
@@ -646,10 +652,10 @@ export const AlertCenter = () => {
           className="soft-surface"
           style={{
             padding: '12px 16px',
-            background: '#F0F4F8',
+            background: '#F7F8F2',
             borderRadius: '16px',
-            boxShadow: '-4px -4px 10px #FFFFFF, 4px 4px 10px #D1D9E6',
-            border: '1px solid rgba(255, 255, 255, 0.8)',
+            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+            border: '1px solid rgba(8, 43, 41, 0.10)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -666,14 +672,14 @@ export const AlertCenter = () => {
               position: 'relative',
               display: 'flex',
               alignItems: 'center',
-              background: '#F0F4F8',
+              background: '#FFFFFF',
               borderRadius: '12px',
-              border: '1px solid rgba(209, 217, 230, 0.7)',
-              boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6',
+              border: '1px solid rgba(8, 43, 41, 0.10)',
+              boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
               padding: '0 12px'
             }}
           >
-            <Search size={16} color="#6B7280" style={{ flexShrink: 0, marginRight: '8px' }} />
+            <Search size={16} color="#718477" style={{ flexShrink: 0, marginRight: '8px' }} />
             <input
               type="text"
               value={citizenSearch}
@@ -686,7 +692,7 @@ export const AlertCenter = () => {
                 outline: 'none',
                 padding: '9px 0',
                 fontSize: '0.80rem',
-                color: '#1F2937',
+                color: '#082B29',
                 fontFamily: 'inherit'
               }}
             />
@@ -697,7 +703,7 @@ export const AlertCenter = () => {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#6B7280',
+                  color: '#718477',
                   cursor: 'pointer',
                   padding: '4px',
                   display: 'flex',
@@ -713,22 +719,22 @@ export const AlertCenter = () => {
           {/* Controls: Severity Filter & Reset */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#4B5563', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#718477', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                 Severity:
               </span>
               <select
                 value={citizenSeverityFilter}
                 onChange={(e) => setCitizenSeverityFilter(e.target.value)}
                 style={{
-                  background: '#F0F4F8',
-                  border: '1px solid rgba(209, 217, 230, 0.8)',
+                  background: '#FFFFFF',
+                  border: '1px solid rgba(8, 43, 41, 0.10)',
                   borderRadius: '10px',
                   padding: '6px 12px',
                   fontSize: '0.76rem',
                   fontWeight: 700,
-                  color: '#1F2937',
+                  color: '#082B29',
                   outline: 'none',
-                  boxShadow: '-2px -2px 4px #FFFFFF, 2px 2px 4px #D1D9E6',
+                  boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
                   cursor: 'pointer'
                 }}
               >
@@ -753,6 +759,8 @@ export const AlertCenter = () => {
                   fontSize: '0.72rem',
                   fontWeight: 700,
                   color: '#DC2626',
+                  background: '#FEF2F2',
+                  border: '1px solid #FECACA',
                   cursor: 'pointer'
                 }}
               >
@@ -777,9 +785,9 @@ export const AlertCenter = () => {
               alignItems: 'center',
               justifyContent: 'center',
               gap: '12px',
-              background: '#F0F4F8',
-              boxShadow: 'inset -3px -3px 8px #FFFFFF, inset 3px 3px 8px #D1D9E6',
-              border: '1px solid rgba(209, 217, 230, 0.7)'
+              background: '#FFFFFF',
+              boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
+              border: '1px solid rgba(8, 43, 41, 0.08)'
             }}
           >
             <div
@@ -787,8 +795,8 @@ export const AlertCenter = () => {
                 width: '44px',
                 height: '44px',
                 borderRadius: '12px',
-                background: '#EFF6FF',
-                color: '#2563EB',
+                background: '#F7F8F2',
+                color: '#287A45',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center'
@@ -796,10 +804,10 @@ export const AlertCenter = () => {
             >
               <Search size={22} />
             </div>
-            <h3 style={{ fontSize: '1.0rem', fontWeight: 800, color: '#1F2937', margin: 0 }}>
+            <h3 style={{ fontSize: '1.0rem', fontWeight: 800, color: '#082B29', margin: 0 }}>
               No Alerts Match Current Filters
             </h3>
-            <p style={{ fontSize: '0.80rem', color: '#4B5563', margin: 0, maxWidth: '420px', lineHeight: 1.4 }}>
+            <p style={{ fontSize: '0.80rem', color: '#718477', margin: 0, maxWidth: '420px', lineHeight: 1.4 }}>
               No official emergency broadcasts match your search or category filter. Check back for real-time updates or reset filters.
             </p>
             <button
@@ -815,7 +823,9 @@ export const AlertCenter = () => {
                 borderRadius: '10px',
                 fontWeight: 800,
                 fontSize: '0.78rem',
-                color: '#2563EB',
+                color: '#082B29',
+                background: '#FFFFFF',
+                border: '1px solid rgba(8, 43, 41, 0.10)',
                 cursor: 'pointer'
               }}
             >
@@ -831,20 +841,18 @@ export const AlertCenter = () => {
               return (
                 <article
                   key={item.id}
-                  className="soft-surface"
+                  className="soft-surface neris-card-interactive"
                   style={{
-                    background: '#F0F4F8',
+                    background: '#F7F8F2',
                     borderRadius: '16px',
-                    boxShadow: isAck
-                      ? 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6'
-                      : '-4px -4px 12px #FFFFFF, 4px 4px 12px #D1D9E6',
-                    border: '1px solid rgba(255, 255, 255, 0.8)',
+                    boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+                    border: '1px solid rgba(8, 43, 41, 0.10)',
                     borderLeft: `5px solid ${tokens.accentBorder}`,
                     padding: '20px 24px',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '14px',
-                    opacity: isAck ? 0.82 : 1,
+                    opacity: isAck ? 0.85 : 1,
                     transition: 'all 0.2s ease'
                   }}
                 >
@@ -876,7 +884,7 @@ export const AlertCenter = () => {
                       </span>
 
                       {/* B. Source & Time */}
-                      <span style={{ fontSize: '0.76rem', color: '#4B5563', fontWeight: 600 }}>
+                      <span style={{ fontSize: '0.76rem', color: '#718477', fontWeight: 600 }}>
                         {item.agency} · {item.time}
                       </span>
                     </div>
@@ -889,14 +897,14 @@ export const AlertCenter = () => {
                         gap: '4px',
                         fontSize: '0.74rem',
                         fontWeight: 700,
-                        color: '#1E40AF',
-                        background: '#EFF6FF',
-                        border: '1px solid #DBEAFE',
+                        color: '#082B29',
+                        background: '#FFFFFF',
+                        border: '1px solid rgba(8, 43, 41, 0.10)',
                         padding: '3px 10px',
                         borderRadius: '8px'
                       }}
                     >
-                      <MapPin size={13} />
+                      <MapPin size={13} color="#287A45" />
                       <span>{item.location}</span>
                     </span>
                   </div>
@@ -907,7 +915,7 @@ export const AlertCenter = () => {
                       style={{
                         fontSize: '1.15rem',
                         fontWeight: 800,
-                        color: '#1F2937',
+                        color: '#082B29',
                         margin: '0 0 6px',
                         lineHeight: 1.3
                       }}
@@ -960,7 +968,7 @@ export const AlertCenter = () => {
                       flexWrap: 'wrap',
                       gap: '10px',
                       paddingTop: '10px',
-                      borderTop: '1px solid rgba(209, 217, 230, 0.6)'
+                      borderTop: '1px solid rgba(8, 43, 41, 0.10)'
                     }}
                   >
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -971,18 +979,19 @@ export const AlertCenter = () => {
                           style={{
                             padding: '7px 14px',
                             borderRadius: '10px',
-                            background: '#F0F4F8',
-                            color: '#166534',
+                            background: '#FFFFFF',
+                            color: '#287A45',
                             fontSize: '0.76rem',
                             fontWeight: 800,
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
                             gap: '6px',
-                            boxShadow: '-2px -2px 5px #FFFFFF, 2px 2px 5px #D1D9E6'
+                            border: '1px solid rgba(8, 43, 41, 0.10)',
+                            boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
                           }}
                         >
-                          <ShieldCheck size={14} color="#166534" />
+                          <ShieldCheck size={14} color="#287A45" />
                           <span>View Shelters</span>
                         </button>
                       )}
@@ -994,18 +1003,19 @@ export const AlertCenter = () => {
                           style={{
                             padding: '7px 14px',
                             borderRadius: '10px',
-                            background: '#F0F4F8',
-                            color: '#2563EB',
+                            background: '#FFFFFF',
+                            color: '#082B29',
                             fontSize: '0.76rem',
                             fontWeight: 800,
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
                             gap: '6px',
-                            boxShadow: '-2px -2px 5px #FFFFFF, 2px 2px 5px #D1D9E6'
+                            border: '1px solid rgba(8, 43, 41, 0.10)',
+                            boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
                           }}
                         >
-                          <Compass size={14} color="#2563EB" />
+                          <Compass size={14} color="#287A45" />
                           <span>Open GIS</span>
                         </button>
                       )}
@@ -1015,11 +1025,11 @@ export const AlertCenter = () => {
                     <button
                       onClick={() => toggleAcknowledge(item.id)}
                       style={{
-                        background: isAck ? '#E8F2E5' : '#F0F4F8',
-                        border: `1.5px solid ${isAck ? '#22C55E' : 'rgba(209, 217, 230, 0.9)'}`,
+                        background: isAck ? '#EAF7EF' : '#FFFFFF',
+                        border: `1.5px solid ${isAck ? '#287A45' : 'rgba(8, 43, 41, 0.15)'}`,
                         borderRadius: '10px',
                         padding: '7px 14px',
-                        color: isAck ? '#166534' : '#4B5563',
+                        color: isAck ? '#287A45' : '#082B29',
                         fontSize: '0.76rem',
                         fontWeight: 800,
                         cursor: 'pointer',
@@ -1027,12 +1037,12 @@ export const AlertCenter = () => {
                         alignItems: 'center',
                         gap: '6px',
                         boxShadow: isAck
-                          ? 'inset -1px -1px 3px #FFFFFF, inset 1px 1px 3px #CBD5E1'
-                          : '-2px -2px 5px #FFFFFF, 2px 2px 5px #D1D9E6',
+                          ? '0 1px 4px rgba(40, 122, 69, 0.2)'
+                          : '0 2px 6px rgba(8, 43, 41, 0.04)',
                         transition: 'all 0.15s ease'
                       }}
                     >
-                      <CheckCircle2 size={15} color={isAck ? '#166534' : '#6B7280'} />
+                      <CheckCircle2 size={15} color={isAck ? '#287A45' : '#718477'} />
                       <span>{isAck ? 'Understood' : 'Mark as Understood'}</span>
                     </button>
                   </div>
@@ -1048,9 +1058,9 @@ export const AlertCenter = () => {
                 marginTop: '12px',
                 padding: '16px 20px',
                 borderRadius: '16px',
-                background: '#F0F4F8',
-                boxShadow: '-4px -4px 10px #FFFFFF, 4px 4px 10px #D1D9E6',
-                border: '1px solid rgba(255, 255, 255, 0.8)',
+                background: '#F7F8F2',
+                boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+                border: '1px solid rgba(8, 43, 41, 0.10)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -1059,13 +1069,13 @@ export const AlertCenter = () => {
               }}
             >
               {/* Result Indicator */}
-              <div style={{ fontSize: '0.82rem', color: '#4B5563', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.82rem', color: '#718477', fontWeight: 600 }}>
                 Showing{' '}
-                <span className="tabular-nums" style={{ fontWeight: 800, color: '#1F2937' }}>
+                <span className="tabular-nums" style={{ fontWeight: 800, color: '#082B29' }}>
                   {startItemIndex}–{endItemIndex}
                 </span>{' '}
                 of{' '}
-                <span className="tabular-nums" style={{ fontWeight: 800, color: '#2563EB' }}>
+                <span className="tabular-nums" style={{ fontWeight: 800, color: '#287A45' }}>
                   {totalMatchingAlerts}
                 </span>{' '}
                 alerts
@@ -1089,9 +1099,10 @@ export const AlertCenter = () => {
                       display: 'flex',
                       alignItems: 'center',
                       gap: '4px',
-                      boxShadow: safeCitizenCurrentPage <= 1
-                        ? 'none'
-                        : '-2px -2px 5px #FFFFFF, 2px 2px 5px #D1D9E6',
+                      background: '#FFFFFF',
+                      color: '#082B29',
+                      border: '1px solid rgba(8, 43, 41, 0.10)',
+                      boxShadow: safeCitizenCurrentPage <= 1 ? 'none' : '0 2px 6px rgba(8, 43, 41, 0.04)',
                       transition: 'all 0.15s ease'
                     }}
                     title="Previous page"
@@ -1108,7 +1119,7 @@ export const AlertCenter = () => {
                           key={`citizen-ellipsis-${idx}`}
                           style={{
                             padding: '0 6px',
-                            color: '#6B7280',
+                            color: '#718477',
                             fontSize: '0.84rem',
                             fontWeight: 700,
                             userSelect: 'none'
@@ -1129,15 +1140,15 @@ export const AlertCenter = () => {
                           height: '34px',
                           padding: '0 8px',
                           borderRadius: '8px',
-                          border: `1.5px solid ${isActive ? '#2563EB' : 'rgba(209, 217, 230, 0.7)'}`,
-                          background: isActive ? '#2563EB' : '#F0F4F8',
-                          color: isActive ? '#FFFFFF' : '#4B5563',
+                          border: `1.5px solid ${isActive ? '#082B29' : 'rgba(8, 43, 41, 0.10)'}`,
+                          background: isActive ? '#082B29' : '#FFFFFF',
+                          color: isActive ? '#D6FB00' : '#082B29',
                           fontSize: '0.8rem',
                           fontWeight: 800,
                           cursor: 'pointer',
                           boxShadow: isActive
-                            ? 'inset 1px 1px 2px rgba(0,0,0,0.25), 0 2px 6px rgba(37,99,235,0.35)'
-                            : '-2px -2px 4px #FFFFFF, 2px 2px 4px #D1D9E6',
+                            ? '0 2px 8px rgba(8, 43, 41, 0.20)'
+                            : '0 2px 6px rgba(8, 43, 41, 0.04)',
                           transition: 'all 0.15s ease'
                         }}
                       >
@@ -1161,9 +1172,10 @@ export const AlertCenter = () => {
                       display: 'flex',
                       alignItems: 'center',
                       gap: '4px',
-                      boxShadow: safeCitizenCurrentPage >= citizenTotalPages
-                        ? 'none'
-                        : '-2px -2px 5px #FFFFFF, 2px 2px 5px #D1D9E6',
+                      background: '#FFFFFF',
+                      color: '#082B29',
+                      border: '1px solid rgba(8, 43, 41, 0.10)',
+                      boxShadow: safeCitizenCurrentPage >= citizenTotalPages ? 'none' : '0 2px 6px rgba(8, 43, 41, 0.04)',
                       transition: 'all 0.15s ease'
                     }}
                     title="Next page"

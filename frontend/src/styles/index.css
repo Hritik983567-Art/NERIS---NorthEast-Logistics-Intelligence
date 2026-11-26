@@ -82,17 +82,49 @@
   --status-caution: var(--color-warning);
   --status-blocked: var(--color-error);
 
-  /* NERIS Citizen Home — Soft UI Evolution Design Tokens */
-  --soft-bg: #F0F4F8;
-  --soft-shadow: #D1D9E6;
+  /* ==========================================================================
+     NERIS OPERATIONAL & CITIZEN DESIGN SYSTEM TOKENS (FINAL BRAND PALETTE)
+     - Electric Lime:       #D6FB00 (48% Dominant Accent)
+     - Soft Sage Green:     #EAF1E8 (20% Operational Background)
+     - Deep Forest Green:   #082B29 (12% Headings & Primary Text)
+     - Natural Forest Green:#287A45 (10% Semantic Active/Success)
+     - Warm Ivory:          #F7F8F2 (10% Card Surface)
+     - Muted Sage Grey:     #718477 (Secondary/Metadata)
+     ========================================================================== */
+  --neris-electric-lime: #D6FB00;
+  --neris-electric-lime-hover: #C2E400;
+  --neris-soft-sage: #EAF1E8;
+  --neris-deep-forest: #082B29;
+  --neris-forest-green: #287A45;
+  --neris-warm-ivory: #F7F8F2;
+  --neris-muted-sage: #718477;
+  --neris-surface-nested: #FFFFFF;
+
+  --neris-bg-page: #EAF1E8;
+  --neris-surface-card: #F7F8F2;
+  --neris-card-border: rgba(8, 43, 41, 0.10);
+  --neris-card-border-hover: rgba(8, 43, 41, 0.22);
+  --neris-card-shadow: 0 5px 18px rgba(8, 43, 41, 0.08);
+  --neris-card-shadow-hover: 0 8px 24px rgba(8, 43, 41, 0.12);
+
+  --neris-text-primary: #082B29;
+  --neris-text-muted: #718477;
+
+  /* Backward-compatible Soft UI Tokens mapped to New Palette */
+  --soft-bg: #EAF1E8;
+  --soft-surface: #F7F8F2;
+  --soft-border: rgba(8, 43, 41, 0.10);
+  --soft-shadow: 0 5px 18px rgba(8, 43, 41, 0.08);
   --soft-light: #FFFFFF;
+  --soft-text: #082B29;
+  --soft-muted: #718477;
 
   --soft-blue: #2563EB;
-  --soft-green: #22C55E;
+  --soft-green: #287A45;
   --soft-green-bg: #EAF7EF;
   --soft-green-text: #166534;
 
-  --soft-yellow: #EAB308;
+  --soft-yellow: #D97706;
   --soft-yellow-bg: #FFF7D6;
   --soft-yellow-text: #854D0E;
 
@@ -105,28 +137,23 @@
   --soft-red-text: #991B1B;
 
   --soft-critical-text: #B91C1C;
-  --soft-text: #1F2937;
-  --soft-muted: #4B5563;
-
-  --soft-surface: #F0F4F8;
-  --soft-border: #D1D9E6;
   --soft-white: #FFFFFF;
 
   /* NERIS News Feed — Editorial Soft UI Tokens */
-  --news-bg: #F0F4F8;
-  --news-surface: #F0F4F8;
+  --news-bg: #EAF1E8;
+  --news-surface: #F7F8F2;
   --news-white: #FFFFFF;
-  --news-shadow: #D1D9E6;
+  --news-shadow: 0 5px 18px rgba(8, 43, 41, 0.08);
+  --news-border: rgba(8, 43, 41, 0.10);
   --news-green: #287A45;
-  --news-deep-green: #174C32;
+  --news-deep-green: #082B29;
   --news-light-green: #EAF7EF;
-  --news-yellow: #E6B83F;
+  --news-yellow: #D97706;
   --news-light-yellow: #FFF7D6;
   --news-orange: #EA580C;
   --news-red: #B91C1C;
-  --news-text: #1F2937;
-  --news-muted: #526456;
-  --news-border: #D6E3D3;
+  --news-text: #082B29;
+  --news-muted: #718477;
 
   /* Typography Scale — Editorial Elegance */
   --font-serif: 'Newsreader', 'Playfair Display', Georgia, serif;
@@ -473,22 +500,27 @@ body {
 /* Light Soft UI Mode for Citizen Home, News, and Alert Center */
 .app-wrapper.citizen-home-mode,
 .app-wrapper.citizen-news-mode,
-.app-wrapper.citizen-alerts-mode {
-  background: var(--soft-bg, #F0F4F8) !important;
+.app-wrapper.citizen-alerts-mode,
+.app-wrapper.citizen-mode {
+  background: var(--neris-bg-page, #EAF1E8) !important;
   background-image: none !important;
 }
 
 .app-wrapper.citizen-home-mode .main-content,
 .app-wrapper.citizen-news-mode .main-content,
-.app-wrapper.citizen-alerts-mode .main-content {
-  background: var(--soft-bg, #F0F4F8) !important;
-  color: var(--soft-text, #1F2937) !important;
+.app-wrapper.citizen-alerts-mode .main-content,
+.app-wrapper.citizen-mode .main-content {
+  background: var(--neris-bg-page, #EAF1E8) !important;
+  color: var(--neris-text-primary, #082B29) !important;
   padding: 0 !important;
 }
 
 .app-wrapper.sidebar-collapsed.citizen-home-mode .citizen-portal-canvas,
 .app-wrapper.sidebar-collapsed.citizen-news-mode .citizen-news-shell,
-.app-wrapper.sidebar-collapsed.citizen-alerts-mode .citizen-alert-hub {
+.app-wrapper.sidebar-collapsed.citizen-alerts-mode .citizen-alert-hub,
+.app-wrapper.sidebar-collapsed.citizen-mode .citizen-portal-canvas,
+.app-wrapper.sidebar-collapsed.citizen-mode .evacuation-container,
+.app-wrapper.sidebar-collapsed.citizen-mode .citizen-sos-container {
   padding-left: 36px !important;
 }
 
@@ -520,58 +552,69 @@ body {
   }
 }
 
-/* Soft UI Surface Utility Classes */
-.soft-surface {
-  background: var(--soft-surface, #F0F4F8);
+/* NERIS Refined Card & Surface System (Brand Palette) */
+.soft-surface,
+.neris-card {
+  background: var(--neris-surface-card, #F7F8F2);
   border-radius: 16px;
-  box-shadow:
-    -6px -6px 15px var(--soft-light, #FFFFFF),
-    6px 6px 15px var(--soft-shadow, #D1D9E6);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: var(--neris-card-shadow, 0 5px 18px rgba(8, 43, 41, 0.08));
+  border: 1px solid var(--neris-card-border, rgba(8, 43, 41, 0.10));
+  color: var(--neris-text-primary, #082B29);
 }
 
-.soft-well {
-  background: var(--soft-surface, #F0F4F8);
+.soft-well,
+.neris-card-nested {
+  background: var(--neris-surface-nested, #FFFFFF);
   border-radius: 14px;
-  box-shadow:
-    inset -4px -4px 10px var(--soft-light, #FFFFFF),
-    inset 4px 4px 10px var(--soft-shadow, #D1D9E6);
-  border: 1px solid rgba(209, 217, 230, 0.5);
+  box-shadow: 0 2px 8px rgba(8, 43, 41, 0.04);
+  border: 1px solid rgba(8, 43, 41, 0.08);
+  color: var(--neris-text-primary, #082B29);
+}
+
+/* Interactive Card Elevation (Only on Interactive Elements) */
+.neris-card-interactive {
+  transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 220ms cubic-bezier(0.4, 0, 0.2, 1), border-color 220ms ease;
+  cursor: pointer;
+}
+
+.neris-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--neris-card-shadow-hover, 0 8px 24px rgba(8, 43, 41, 0.12));
+  border-color: var(--neris-card-border-hover, rgba(8, 43, 41, 0.22));
+}
+
+/* Selected or Highlighted State with Electric Lime Accent */
+.neris-card-selected {
+  border-color: var(--neris-electric-lime, #D6FB00) !important;
+  box-shadow: 0 0 0 2px rgba(214, 251, 0, 0.45), 0 5px 18px rgba(8, 43, 41, 0.08) !important;
 }
 
 .soft-button {
-  padding: 0.75rem 1.5rem;
-  border: 1px solid rgba(209, 217, 230, 0.6);
+  padding: 0.65rem 1.25rem;
+  border: 1px solid rgba(8, 43, 41, 0.10);
   border-radius: 12px;
-  background: var(--soft-surface, #F0F4F8);
-  color: var(--soft-blue, #2563EB);
+  background: #FFFFFF;
+  color: var(--neris-text-primary, #082B29);
   font-weight: 600;
-  box-shadow:
-    -4px -4px 10px var(--soft-light, #FFFFFF),
-    4px 4px 10px var(--soft-shadow, #D1D9E6);
-  transition:
-    box-shadow 250ms ease,
-    transform 250ms ease;
+  box-shadow: 0 2px 8px rgba(8, 43, 41, 0.04);
+  transition: box-shadow 200ms ease, transform 200ms ease, border-color 200ms ease;
   cursor: pointer;
 }
 
 .soft-button:hover {
-  box-shadow:
-    -6px -6px 14px var(--soft-light, #FFFFFF),
-    6px 6px 14px var(--soft-shadow, #D1D9E6);
+  box-shadow: 0 4px 14px rgba(8, 43, 41, 0.08);
+  border-color: rgba(8, 43, 41, 0.20);
   transform: translateY(-1px);
 }
 
 .soft-button:active {
-  box-shadow:
-    inset -3px -3px 8px var(--soft-light, #FFFFFF),
-    inset 3px 3px 8px var(--soft-shadow, #D1D9E6);
+  box-shadow: inset 0 1px 3px rgba(8, 43, 41, 0.12);
   transform: none;
 }
 
 .soft-button:focus-visible {
-  outline: 3px solid var(--soft-blue, #2563EB);
-  outline-offset: 3px;
+  outline: 2px solid var(--neris-electric-lime, #D6FB00);
+  outline-offset: 2px;
 }
 
 .tabular-nums {

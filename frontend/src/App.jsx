@@ -302,8 +302,9 @@ const AppShell = () => {
     const isCitizenHome = Boolean(isCitizen && (activeTab === 'home' || activeTab === 'overview' || activeTab === 'dashboard'));
     const isCitizenNews = Boolean(isCitizen && activeTab === 'news');
     const isCitizenAlerts = Boolean(isCitizen && activeTab === 'alerts');
+    const isCitizenMode = Boolean(isCitizen && isOperationalTab);
     return (
-      <div className={`app-wrapper ${sidebarCollapsed ? 'sidebar-collapsed' : ''} ${isCitizenHome ? 'citizen-home-mode' : ''} ${isCitizenNews ? 'citizen-news-mode' : ''} ${isCitizenAlerts ? 'citizen-alerts-mode' : ''}`}>
+      <div className={`app-wrapper ${sidebarCollapsed ? 'sidebar-collapsed' : ''} ${isCitizenMode ? 'citizen-mode' : ''} ${isCitizenHome ? 'citizen-home-mode' : ''} ${isCitizenNews ? 'citizen-news-mode' : ''} ${isCitizenAlerts ? 'citizen-alerts-mode' : ''}`}>
         <Navbar />
         <MainContentSwitcher />
       </div>

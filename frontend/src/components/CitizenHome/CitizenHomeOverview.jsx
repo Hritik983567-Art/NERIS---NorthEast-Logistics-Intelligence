@@ -184,8 +184,8 @@ export const CitizenHomeOverview = ({
         display: 'flex',
         flexDirection: 'column',
         gap: '24px',
-        backgroundColor: '#F0F4F8',
-        color: '#1F2937',
+        backgroundColor: '#EAF1E8',
+        color: '#082B29',
         fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
       }}
     >
@@ -199,10 +199,10 @@ export const CitizenHomeOverview = ({
           display: 'flex',
           flexDirection: 'column',
           gap: '16px',
-          background: '#F0F4F8',
-          borderRadius: '20px',
-          boxShadow: '-6px -6px 15px #FFFFFF, 6px 6px 15px #D1D9E6',
-          border: '1px solid rgba(255, 255, 255, 0.8)'
+          background: '#F7F8F2',
+          borderRadius: '16px',
+          boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+          border: '1px solid rgba(8, 43, 41, 0.10)'
         }}
       >
         <div
@@ -225,14 +225,16 @@ export const CitizenHomeOverview = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#2563EB',
-                boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6'
+                background: '#FFFFFF',
+                color: '#287A45',
+                border: '1px solid rgba(8, 43, 41, 0.08)',
+                boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)'
               }}
             >
               <ShieldCheck size={22} />
             </div>
             <div>
-              <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#2563EB', letterSpacing: '0.06em', textTransform: 'uppercase', display: 'block', marginBottom: '2px' }}>
+              <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#287A45', letterSpacing: '0.06em', textTransform: 'uppercase', display: 'block', marginBottom: '2px' }}>
                 PUBLIC SAFETY INTELLIGENCE • Assam &amp; 7 Sister States
               </span>
               <h1
@@ -240,7 +242,7 @@ export const CitizenHomeOverview = ({
                   fontSize: 'clamp(1.35rem, 2.4vw, 1.65rem)',
                   fontWeight: 800,
                   margin: 0,
-                  color: '#1F2937',
+                  color: '#082B29',
                   letterSpacing: '-0.02em',
                   lineHeight: 1.2
                 }}
@@ -268,7 +270,9 @@ export const CitizenHomeOverview = ({
                 gap: '8px',
                 padding: '8px 16px',
                 borderRadius: '12px',
-                boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6'
+                background: '#FFFFFF',
+                border: '1px solid rgba(8, 43, 41, 0.08)',
+                boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)'
               }}
             >
               <span
@@ -276,16 +280,16 @@ export const CitizenHomeOverview = ({
                   width: '8px',
                   height: '8px',
                   borderRadius: '50%',
-                  background: '#22C55E',
-                  boxShadow: '0 0 6px #22C55E',
+                  background: '#287A45',
+                  boxShadow: '0 0 6px #287A45',
                   display: 'inline-block'
                 }}
               />
-              <span style={{ color: '#166534', fontWeight: 800, fontSize: '0.76rem', letterSpacing: '0.04em' }}>
+              <span style={{ color: '#082B29', fontWeight: 800, fontSize: '0.76rem', letterSpacing: '0.04em' }}>
                 SAT-7 RELAY ONLINE
               </span>
-              <span style={{ color: '#CBD5E1' }}>•</span>
-              <span style={{ color: '#4B5563', fontWeight: 600, fontSize: '0.76rem' }}>
+              <span style={{ color: 'rgba(8, 43, 41, 0.20)' }}>•</span>
+              <span style={{ color: '#718477', fontWeight: 600, fontSize: '0.76rem' }}>
                 54 Basin Feeds
               </span>
             </div>
@@ -298,17 +302,17 @@ export const CitizenHomeOverview = ({
               style={{
                 padding: '8px 18px',
                 borderRadius: '12px',
-                background: '#F0F4F8',
-                border: '1px solid rgba(209, 217, 230, 0.7)',
-                color: '#2563EB',
+                background: '#FFFFFF',
+                border: '1px solid rgba(8, 43, 41, 0.10)',
+                color: '#082B29',
                 fontSize: '0.78rem',
                 fontWeight: 700,
                 cursor: isRefreshing ? 'not-allowed' : 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
-                boxShadow: isRefreshing ? 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6' : '-3px -3px 8px #FFFFFF, 3px 3px 8px #D1D9E6',
-                transition: 'all 0.15s ease'
+                boxShadow: isRefreshing ? 'inset 0 1px 3px rgba(8, 43, 41, 0.12)' : '0 2px 8px rgba(8, 43, 41, 0.04)',
+                transition: 'all 0.18s ease'
               }}
               title="Synchronize live telemetry"
             >
@@ -327,72 +331,73 @@ export const CitizenHomeOverview = ({
             gap: '14px',
             padding: '14px 18px',
             borderRadius: '14px',
-            boxShadow: 'inset -3px -3px 8px #FFFFFF, inset 3px 3px 8px #D1D9E6',
-            background: '#F0F4F8'
+            boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
+            border: '1px solid rgba(8, 43, 41, 0.08)',
+            background: '#FFFFFF'
           }}
         >
           {/* Metric 1: Brahmaputra River Level */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#4B5563', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#718477', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
               BRAHMAPUTRA
             </span>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-              <span className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 800, color: '#2563EB', lineHeight: 1.1 }}>
+              <span className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 800, color: '#082B29', lineHeight: 1.1 }}>
                 49.80 m
               </span>
               <span style={{ fontSize: '0.72rem', color: '#C2410C', fontWeight: 700 }}>
                 +0.12 m/hr Rising
               </span>
             </div>
-            <span style={{ fontSize: '0.72rem', color: '#6B7280' }}>
+            <span style={{ fontSize: '0.72rem', color: '#718477' }}>
               Danger: 50.40 m
             </span>
           </div>
 
           {/* Metric 2: Wind */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#4B5563', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#718477', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
               WIND
             </span>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-              <span className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 800, color: '#1F2937', lineHeight: 1.1 }}>
+              <span className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 800, color: '#082B29', lineHeight: 1.1 }}>
                 14 km/h NE
               </span>
             </div>
-            <span style={{ fontSize: '0.72rem', color: '#6B7280' }}>
+            <span style={{ fontSize: '0.72rem', color: '#718477' }}>
               Atmospheric Flow
             </span>
           </div>
 
           {/* Metric 3: State Hubs */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#4B5563', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#718477', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
               STATE HUBS
             </span>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-              <span className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 800, color: '#166534', lineHeight: 1.1 }}>
+              <span className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 800, color: '#287A45', lineHeight: 1.1 }}>
                 8 / 8 Connected
               </span>
             </div>
-            <span style={{ fontSize: '0.72rem', color: '#6B7280' }}>
+            <span style={{ fontSize: '0.72rem', color: '#718477' }}>
               All NER Operations Online
             </span>
           </div>
 
           {/* Metric 4: Freshness Indicator */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#4B5563', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#718477', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
               TELEMETRY PULSE
             </span>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-              <span className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 800, color: '#2563EB', lineHeight: 1.1 }}>
+              <span className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 800, color: '#082B29', lineHeight: 1.1 }}>
                 LIVE
               </span>
-              <span style={{ fontSize: '0.74rem', color: '#4B5563', fontWeight: 600 }}>
+              <span style={{ fontSize: '0.74rem', color: '#718477', fontWeight: 600 }}>
                 Updated {lastSyncTimestamp}
               </span>
             </div>
-            <span style={{ fontSize: '0.72rem', color: '#6B7280' }}>
+            <span style={{ fontSize: '0.72rem', color: '#718477' }}>
               Real-time Doppler stream
             </span>
           </div>
@@ -435,10 +440,10 @@ export const CitizenHomeOverview = ({
         <div
           className="soft-surface"
           style={{
-            background: '#F0F4F8',
-            borderRadius: '20px',
-            boxShadow: '-6px -6px 15px #FFFFFF, 6px 6px 15px #D1D9E6',
-            border: '1px solid rgba(255, 255, 255, 0.8)',
+            background: '#F7F8F2',
+            borderRadius: '16px',
+            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+            border: '1px solid rgba(8, 43, 41, 0.10)',
             padding: '20px 24px',
             display: 'flex',
             flexDirection: 'column',
@@ -448,8 +453,8 @@ export const CitizenHomeOverview = ({
           {/* Header: "Eight-State Regional Status Summary" with "All 8 States" badge */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Compass size={18} color="#2563EB" />
-              <h2 style={{ fontSize: '1.08rem', fontWeight: 800, margin: 0, color: '#1F2937' }}>
+              <Compass size={18} color="#287A45" />
+              <h2 style={{ fontSize: '1.08rem', fontWeight: 800, margin: 0, color: '#082B29' }}>
                 Eight-State Regional Status Summary
               </h2>
             </div>
@@ -459,9 +464,9 @@ export const CitizenHomeOverview = ({
                 fontWeight: 800,
                 padding: '3px 10px',
                 borderRadius: '6px',
-                background: '#F0F4F8',
-                color: '#4B5563',
-                border: '1px solid #D1D9E6'
+                background: '#FFFFFF',
+                color: '#718477',
+                border: '1px solid rgba(8, 43, 41, 0.10)'
               }}
             >
               All 8 States
@@ -485,10 +490,11 @@ export const CitizenHomeOverview = ({
                 <button
                   key={st.id}
                   onClick={() => onSelectState(st.id)}
+                  className={`neris-card-interactive ${isSelected ? 'neris-card-selected' : ''}`}
                   style={{
-                    background: isSelected ? '#E2E8F0' : '#F0F4F8',
-                    color: isSelected ? '#2563EB' : '#1F2937',
-                    border: `1.5px solid ${isSelected ? '#2563EB' : 'rgba(209, 217, 230, 0.7)'}`,
+                    background: isSelected ? '#F7F8F2' : '#FFFFFF',
+                    color: '#082B29',
+                    border: isSelected ? '2px solid #D6FB00' : '1px solid rgba(8, 43, 41, 0.10)',
                     borderRadius: '12px',
                     padding: '10px 12px',
                     cursor: 'pointer',
@@ -497,9 +503,9 @@ export const CitizenHomeOverview = ({
                     alignItems: 'flex-start',
                     gap: '6px',
                     boxShadow: isSelected
-                      ? 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #CBD5E1'
-                      : '-2px -2px 6px #FFFFFF, 2px 2px 6px #D1D9E6',
-                    transition: 'all 0.15s ease',
+                      ? '0 0 0 2px rgba(214, 251, 0, 0.45), 0 5px 18px rgba(8, 43, 41, 0.08)'
+                      : '0 2px 8px rgba(8, 43, 41, 0.04)',
+                    transition: 'all 0.18s ease',
                     textAlign: 'left'
                   }}
                 >
@@ -516,7 +522,7 @@ export const CitizenHomeOverview = ({
                     {st.status}
                   </span>
 
-                  <span style={{ fontSize: '0.84rem', fontWeight: 800, color: isSelected ? '#2563EB' : '#1F2937', lineHeight: 1.2 }}>
+                  <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#082B29', lineHeight: 1.2 }}>
                     {st.name}
                   </span>
 
@@ -537,8 +543,9 @@ export const CitizenHomeOverview = ({
             style={{
               padding: '16px 20px',
               borderRadius: '14px',
-              background: '#F0F4F8',
-              boxShadow: 'inset -3px -3px 8px #FFFFFF, inset 3px 3px 8px #D1D9E6',
+              background: '#FFFFFF',
+              boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
+              border: '1px solid rgba(8, 43, 41, 0.08)',
               display: 'flex',
               flexDirection: 'column',
               gap: '12px'
@@ -558,7 +565,7 @@ export const CitizenHomeOverview = ({
                 >
                   {activeStateData.status.toUpperCase()}
                 </span>
-                <span style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1F2937' }}>
+                <span style={{ fontSize: '1.05rem', fontWeight: 800, color: '#082B29' }}>
                   {activeStateData.name} · {activeStateData.hazard}
                 </span>
               </div>
@@ -570,33 +577,33 @@ export const CitizenHomeOverview = ({
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
                 gap: '10px',
-                background: '#FFFFFF',
+                background: '#F7F8F2',
                 padding: '10px 14px',
                 borderRadius: '10px',
-                border: '1px solid #D1D9E6'
+                border: '1px solid rgba(8, 43, 41, 0.08)'
               }}
             >
               <div>
-                <span style={{ fontSize: '0.64rem', fontWeight: 700, color: '#6B7280', textTransform: 'uppercase' }}>
+                <span style={{ fontSize: '0.64rem', fontWeight: 700, color: '#718477', textTransform: 'uppercase' }}>
                   RAINFALL
                 </span>
-                <div className="tabular-nums" style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1F2937' }}>
+                <div className="tabular-nums" style={{ fontSize: '1.05rem', fontWeight: 800, color: '#082B29' }}>
                   {activeStateData.rain}
                 </div>
               </div>
               <div>
-                <span style={{ fontSize: '0.64rem', fontWeight: 700, color: '#6B7280', textTransform: 'uppercase' }}>
+                <span style={{ fontSize: '0.64rem', fontWeight: 700, color: '#718477', textTransform: 'uppercase' }}>
                   TEMP
                 </span>
-                <div className="tabular-nums" style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1F2937' }}>
+                <div className="tabular-nums" style={{ fontSize: '1.05rem', fontWeight: 800, color: '#082B29' }}>
                   {activeStateData.temp}
                 </div>
               </div>
               <div>
-                <span style={{ fontSize: '0.64rem', fontWeight: 700, color: '#6B7280', textTransform: 'uppercase' }}>
+                <span style={{ fontSize: '0.64rem', fontWeight: 700, color: '#718477', textTransform: 'uppercase' }}>
                   KEY ROUTE
                 </span>
-                <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#2563EB', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#287A45', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {activeStateData.corridor}
                 </div>
               </div>
@@ -604,7 +611,7 @@ export const CitizenHomeOverview = ({
 
             {/* Advisory (Prefix removed) + "Open GIS" Button */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-              <p style={{ fontSize: '0.74rem', color: '#4B5563', margin: 0, lineHeight: 1.4, flex: 1 }}>
+              <p style={{ fontSize: '0.74rem', color: '#718477', margin: 0, lineHeight: 1.4, flex: 1 }}>
                 {activeStateData.advisory}
               </p>
               <button
@@ -614,14 +621,18 @@ export const CitizenHomeOverview = ({
                 }}
                 className="soft-button"
                 style={{
-                  padding: '7px 14px',
+                  padding: '7px 16px',
                   borderRadius: '10px',
                   fontSize: '0.74rem',
-                  fontWeight: 700,
+                  fontWeight: 800,
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  flexShrink: 0
+                  flexShrink: 0,
+                  background: '#082B29',
+                  color: '#D6FB00',
+                  border: 'none',
+                  boxShadow: '0 2px 8px rgba(8, 43, 41, 0.12)'
                 }}
               >
                 <span>Open GIS</span>
@@ -645,10 +656,10 @@ export const CitizenHomeOverview = ({
           <div
             className="soft-surface"
             style={{
-              background: '#F0F4F8',
-              borderRadius: '20px',
-              boxShadow: '-6px -6px 15px #FFFFFF, 6px 6px 15px #D1D9E6',
-              border: '1px solid rgba(255, 255, 255, 0.8)',
+              background: '#F7F8F2',
+              borderRadius: '16px',
+              boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+              border: '1px solid rgba(8, 43, 41, 0.10)',
               padding: '22px',
               display: 'flex',
               flexDirection: 'column',
@@ -659,10 +670,10 @@ export const CitizenHomeOverview = ({
             <div>
               <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '8px' }}>
                 <div>
-                  <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#4B5563', letterSpacing: '0.06em', textTransform: 'uppercase', display: 'block', marginBottom: '2px' }}>
+                  <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#718477', letterSpacing: '0.06em', textTransform: 'uppercase', display: 'block', marginBottom: '2px' }}>
                     REGIONAL RISK INTELLIGENCE
                   </span>
-                  <h3 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#1F2937', fontFamily: "'Georgia', serif" }}>
+                  <h3 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#082B29', fontFamily: "'Georgia', serif" }}>
                     Composite AI Hazard Index
                   </h3>
                 </div>
@@ -688,9 +699,10 @@ export const CitizenHomeOverview = ({
                 className="soft-well"
                 style={{
                   padding: '16px 20px',
-                  borderRadius: '16px',
-                  background: '#F0F4F8',
-                  boxShadow: 'inset -3px -3px 8px #FFFFFF, inset 3px 3px 8px #D1D9E6',
+                  borderRadius: '14px',
+                  background: '#FFFFFF',
+                  boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
+                  border: '1px solid rgba(8, 43, 41, 0.08)',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '10px'
@@ -708,7 +720,7 @@ export const CitizenHomeOverview = ({
                   >
                     {currentScenario.score}
                   </span>
-                  <span style={{ fontSize: '1.1rem', fontWeight: 700, color: '#4B5563' }}>
+                  <span style={{ fontSize: '1.1rem', fontWeight: 700, color: '#718477' }}>
                     / 100 Hazard Index
                   </span>
                 </div>
@@ -720,7 +732,7 @@ export const CitizenHomeOverview = ({
                       width: '100%',
                       height: '8px',
                       borderRadius: '4px',
-                      background: '#CBD5E1',
+                      background: 'rgba(8, 43, 41, 0.12)',
                       overflow: 'hidden',
                       position: 'relative'
                     }}
@@ -729,13 +741,13 @@ export const CitizenHomeOverview = ({
                       style={{
                         width: `${currentScenario.score}%`,
                         height: '100%',
-                        background: 'linear-gradient(90deg, #22C55E 0%, #EA580C 65%, #EF4444 100%)',
+                        background: 'linear-gradient(90deg, #287A45 0%, #EA580C 65%, #EF4444 100%)',
                         borderRadius: '4px',
                         transition: 'width 0.35s ease'
                       }}
                     />
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.64rem', color: '#6B7280', marginTop: '4px', fontWeight: 600 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.64rem', color: '#718477', marginTop: '4px', fontWeight: 600 }}>
                     <span>0 Nominal</span>
                     <span>40 Caution</span>
                     <span>70 Critical</span>
@@ -743,7 +755,7 @@ export const CitizenHomeOverview = ({
                   </div>
                 </div>
 
-                <p style={{ fontSize: '0.76rem', color: '#4B5563', margin: '2px 0 0', lineHeight: 1.45 }}>
+                <p style={{ fontSize: '0.76rem', color: '#718477', margin: '2px 0 0', lineHeight: 1.45 }}>
                   Brahmaputra and Barak basins approaching danger thresholds. Surcharge concentrated in Dima Hasao.
                 </p>
               </div>
@@ -755,12 +767,13 @@ export const CitizenHomeOverview = ({
               style={{
                 padding: '12px 16px',
                 borderRadius: '12px',
-                background: '#F0F4F8',
-                boxShadow: 'inset -2px -2px 6px #FFFFFF, inset 2px 2px 6px #D1D9E6'
+                background: '#FFFFFF',
+                boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
+                border: '1px solid rgba(8, 43, 41, 0.08)'
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span style={{ fontSize: '0.74rem', color: '#4B5563', fontWeight: 600 }}>
+                <span style={{ fontSize: '0.74rem', color: '#718477', fontWeight: 600 }}>
                   Simulate Disaster Conditions:
                 </span>
                 {simulationScenario !== 'nominal' && (
@@ -783,18 +796,18 @@ export const CitizenHomeOverview = ({
                       key={sc.id}
                       onClick={() => setSimulationScenario && setSimulationScenario(sc.id)}
                       style={{
-                        background: isActive ? '#F0F4F8' : '#F0F4F8',
-                        border: `1.5px solid ${isActive ? '#EF4444' : 'rgba(209, 217, 230, 0.7)'}`,
+                        background: isActive ? '#F7F8F2' : '#FFFFFF',
+                        border: isActive ? '2px solid #D6FB00' : '1px solid rgba(8, 43, 41, 0.10)',
                         borderRadius: '8px',
                         padding: '7px 4px',
-                        color: isActive ? '#B91C1C' : '#4B5563',
+                        color: isActive ? '#082B29' : '#718477',
                         fontSize: '0.72rem',
                         fontWeight: 800,
                         cursor: 'pointer',
                         boxShadow: isActive
-                          ? 'inset -1px -1px 3px #FFFFFF, inset 1px 1px 3px #CBD5E1'
-                          : '-2px -2px 5px #FFFFFF, 2px 2px 5px #D1D9E6',
-                        transition: 'all 0.15s ease'
+                          ? '0 0 0 2px rgba(214, 251, 0, 0.35)'
+                          : '0 1px 4px rgba(8, 43, 41, 0.04)',
+                        transition: 'all 0.18s ease'
                       }}
                     >
                       {sc.label}
@@ -811,17 +824,18 @@ export const CitizenHomeOverview = ({
                 style={{
                   padding: '12px 14px',
                   borderRadius: '12px',
-                  background: '#F0F4F8',
-                  boxShadow: 'inset -2px -2px 6px #FFFFFF, inset 2px 2px 6px #D1D9E6'
+                  background: '#FFFFFF',
+                  boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
+                  border: '1px solid rgba(8, 43, 41, 0.08)'
                 }}
               >
-                <span style={{ fontSize: '0.64rem', fontWeight: 800, color: '#4B5563', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <span style={{ fontSize: '0.64rem', fontWeight: 800, color: '#718477', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   RIVER SURCHARGE
                 </span>
-                <div className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 900, color: '#2563EB', margin: '2px 0' }}>
+                <div className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 900, color: '#082B29', margin: '2px 0' }}>
                   {currentScenario.surcharge || '+3.2m'}
                 </div>
-                <span style={{ fontSize: '0.68rem', color: '#6B7280' }}>Above Danger Mark</span>
+                <span style={{ fontSize: '0.68rem', color: '#718477' }}>Above Danger Mark</span>
               </div>
 
               <div
@@ -829,17 +843,18 @@ export const CitizenHomeOverview = ({
                 style={{
                   padding: '12px 14px',
                   borderRadius: '12px',
-                  background: '#F0F4F8',
-                  boxShadow: 'inset -2px -2px 6px #FFFFFF, inset 2px 2px 6px #D1D9E6'
+                  background: '#FFFFFF',
+                  boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
+                  border: '1px solid rgba(8, 43, 41, 0.08)'
                 }}
               >
-                <span style={{ fontSize: '0.64rem', fontWeight: 800, color: '#4B5563', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <span style={{ fontSize: '0.64rem', fontWeight: 800, color: '#718477', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   LANDSLIDE RISK
                 </span>
                 <div className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 900, color: '#C2410C', margin: '2px 0' }}>
                   {currentScenario.landslideProb || '74%'}
                 </div>
-                <span style={{ fontSize: '0.68rem', color: '#6B7280' }}>Dima Hasao &amp; Sela Pass</span>
+                <span style={{ fontSize: '0.68rem', color: '#718477' }}>Dima Hasao &amp; Sela Pass</span>
               </div>
 
               <div
@@ -847,17 +862,18 @@ export const CitizenHomeOverview = ({
                 style={{
                   padding: '12px 14px',
                   borderRadius: '12px',
-                  background: '#F0F4F8',
-                  boxShadow: 'inset -2px -2px 6px #FFFFFF, inset 2px 2px 6px #D1D9E6'
+                  background: '#FFFFFF',
+                  boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
+                  border: '1px solid rgba(8, 43, 41, 0.08)'
                 }}
               >
-                <span style={{ fontSize: '0.64rem', fontWeight: 800, color: '#4B5563', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <span style={{ fontSize: '0.64rem', fontWeight: 800, color: '#718477', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   PASSABILITY
                 </span>
-                <div className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 900, color: '#166534', margin: '2px 0' }}>
+                <div className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 900, color: '#287A45', margin: '2px 0' }}>
                   {currentScenario.passability || '72%'}
                 </div>
-                <span style={{ fontSize: '0.68rem', color: '#6B7280' }}>NH-27 &amp; NH-10 Operable</span>
+                <span style={{ fontSize: '0.68rem', color: '#718477' }}>NH-27 &amp; NH-10 Operable</span>
               </div>
 
               <div
@@ -865,17 +881,18 @@ export const CitizenHomeOverview = ({
                 style={{
                   padding: '12px 14px',
                   borderRadius: '12px',
-                  background: '#F0F4F8',
-                  boxShadow: 'inset -2px -2px 6px #FFFFFF, inset 2px 2px 6px #D1D9E6'
+                  background: '#FFFFFF',
+                  boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
+                  border: '1px solid rgba(8, 43, 41, 0.08)'
                 }}
               >
-                <span style={{ fontSize: '0.64rem', fontWeight: 800, color: '#4B5563', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <span style={{ fontSize: '0.64rem', fontWeight: 800, color: '#718477', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   SDRF READINESS
                 </span>
-                <div className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 900, color: '#2563EB', margin: '2px 0' }}>
+                <div className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 900, color: '#082B29', margin: '2px 0' }}>
                   8 Bases
                 </div>
-                <span style={{ fontSize: '0.68rem', color: '#6B7280' }}>Pre-Positioned Boats</span>
+                <span style={{ fontSize: '0.68rem', color: '#718477' }}>Pre-Positioned Boats</span>
               </div>
             </div>
           </div>
@@ -884,10 +901,10 @@ export const CitizenHomeOverview = ({
           <div
             className="soft-surface"
             style={{
-              background: '#F0F4F8',
-              borderRadius: '20px',
-              boxShadow: '-6px -6px 15px #FFFFFF, 6px 6px 15px #D1D9E6',
-              border: '1px solid rgba(255, 255, 255, 0.8)',
+              background: '#F7F8F2',
+              borderRadius: '16px',
+              boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+              border: '1px solid rgba(8, 43, 41, 0.10)',
               padding: '22px',
               display: 'flex',
               flexDirection: 'column',
@@ -898,8 +915,8 @@ export const CitizenHomeOverview = ({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Volume2 size={20} color="#2563EB" />
-                  <h3 style={{ fontSize: '1.12rem', fontWeight: 800, margin: 0, color: '#1F2937' }}>
+                  <Volume2 size={20} color="#287A45" />
+                  <h3 style={{ fontSize: '1.12rem', fontWeight: 800, margin: 0, color: '#082B29' }}>
                     Voice Advisory
                   </h3>
                 </div>
@@ -914,15 +931,16 @@ export const CitizenHomeOverview = ({
                         if (setSelectedVoiceLang) setSelectedVoiceLang(l);
                       }}
                       style={{
-                        background: selectedVoiceLang === l ? '#2563EB' : '#F0F4F8',
-                        border: '1px solid rgba(209, 217, 230, 0.7)',
+                        background: selectedVoiceLang === l ? '#082B29' : '#FFFFFF',
+                        border: selectedVoiceLang === l ? '1px solid #082B29' : '1px solid rgba(8, 43, 41, 0.10)',
                         borderRadius: '6px',
                         padding: '4px 8px',
-                        color: selectedVoiceLang === l ? '#FFFFFF' : '#4B5563',
+                        color: selectedVoiceLang === l ? '#D6FB00' : '#718477',
                         fontSize: '0.72rem',
                         fontWeight: 800,
                         cursor: 'pointer',
-                        boxShadow: selectedVoiceLang === l ? 'inset 1px 1px 2px rgba(0,0,0,0.2)' : '-1px -1px 3px #FFFFFF, 1px 1px 3px #D1D9E6'
+                        boxShadow: selectedVoiceLang === l ? '0 2px 6px rgba(8, 43, 41, 0.15)' : 'none',
+                        transition: 'all 0.15s ease'
                       }}
                     >
                       {l.toUpperCase()}
@@ -935,21 +953,22 @@ export const CitizenHomeOverview = ({
                 className="soft-well"
                 style={{
                   padding: '16px 18px',
-                  borderRadius: '14px',
-                  background: '#F0F4F8',
-                  boxShadow: 'inset -2px -2px 6px #FFFFFF, inset 2px 2px 6px #D1D9E6',
+                  borderRadius: '12px',
+                  background: '#FFFFFF',
+                  boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
+                  border: '1px solid rgba(8, 43, 41, 0.08)',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '8px'
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#2563EB' }} />
-                  <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#2563EB' }}>
+                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#287A45' }} />
+                  <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#287A45' }}>
                     Regional Audio Directive
                   </span>
                 </div>
-                <p style={{ fontSize: '0.76rem', color: '#4B5563', margin: 0, lineHeight: 1.5 }}>
+                <p style={{ fontSize: '0.76rem', color: '#718477', margin: 0, lineHeight: 1.5 }}>
                   Real-time synthesized voice advisory covering flood gauge thresholds, NH-27 passability directives, and evacuation orders.
                 </p>
               </div>
@@ -960,8 +979,8 @@ export const CitizenHomeOverview = ({
               className="soft-button"
               style={{
                 width: '100%',
-                background: isPlayingAudio ? '#EF4444' : '#2563EB',
-                color: '#FFFFFF',
+                background: isPlayingAudio ? '#DC2626' : '#082B29',
+                color: isPlayingAudio ? '#FFFFFF' : '#D6FB00',
                 borderRadius: '12px',
                 padding: '12px',
                 fontSize: '0.84rem',
@@ -973,8 +992,8 @@ export const CitizenHomeOverview = ({
                 gap: '8px',
                 cursor: 'pointer',
                 boxShadow: isPlayingAudio
-                  ? '-2px -2px 6px #FFFFFF, 2px 2px 8px rgba(239, 68, 68, 0.4)'
-                  : '-2px -2px 6px #FFFFFF, 2px 2px 8px rgba(37, 99, 235, 0.4)',
+                  ? '0 4px 14px rgba(220, 38, 38, 0.3)'
+                  : '0 4px 14px rgba(8, 43, 41, 0.18)',
                 transition: 'all 0.2s ease'
               }}
             >
@@ -1000,10 +1019,10 @@ export const CitizenHomeOverview = ({
       <section
         className="soft-surface"
         style={{
-          background: '#F0F4F8',
-          borderRadius: '20px',
-          boxShadow: '-6px -6px 15px #FFFFFF, 6px 6px 15px #D1D9E6',
-          border: '1px solid rgba(255, 255, 255, 0.8)',
+          background: '#F7F8F2',
+          borderRadius: '16px',
+          boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+          border: '1px solid rgba(8, 43, 41, 0.10)',
           padding: '24px',
           display: 'flex',
           flexDirection: 'column',
@@ -1021,13 +1040,15 @@ export const CitizenHomeOverview = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#2563EB',
-                boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6'
+                background: '#FFFFFF',
+                color: '#287A45',
+                border: '1px solid rgba(8, 43, 41, 0.08)',
+                boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)'
               }}
             >
               <HeartPulse size={18} />
             </div>
-            <h2 style={{ fontSize: '1.18rem', fontWeight: 800, margin: 0, color: '#1F2937' }}>
+            <h2 style={{ fontSize: '1.18rem', fontWeight: 800, margin: 0, color: '#082B29' }}>
               Safety &amp; Assistance
             </h2>
           </div>
@@ -1037,9 +1058,9 @@ export const CitizenHomeOverview = ({
               fontWeight: 800,
               padding: '4px 10px',
               borderRadius: '6px',
-              background: '#F0F4F8',
-              color: '#4B5563',
-              border: '1px solid #D1D9E6',
+              background: '#FFFFFF',
+              color: '#718477',
+              border: '1px solid rgba(8, 43, 41, 0.10)',
               letterSpacing: '0.04em'
             }}
           >
@@ -1060,23 +1081,23 @@ export const CitizenHomeOverview = ({
           <div
             className="soft-well"
             style={{
-              background: '#F0F4F8',
-              borderRadius: '16px',
-              border: `1.5px solid ${safeCheckInStatus === 'confirmed' ? '#22C55E' : 'rgba(209, 217, 230, 0.7)'}`,
+              background: '#FFFFFF',
+              borderRadius: '14px',
+              border: safeCheckInStatus === 'confirmed' ? '1.5px solid #287A45' : '1px solid rgba(8, 43, 41, 0.08)',
               padding: '18px',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
               gap: '14px',
-              boxShadow: 'inset -3px -3px 8px #FFFFFF, inset 3px 3px 8px #D1D9E6'
+              boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)'
             }}
           >
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#2563EB', fontWeight: 800, fontSize: '0.9rem', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#287A45', fontWeight: 800, fontSize: '0.9rem', marginBottom: '8px' }}>
                 <Radio size={18} />
-                <span>I'm Safe Beacon</span>
+                <span style={{ color: '#082B29' }}>I'm Safe Beacon</span>
               </div>
-              <p style={{ fontSize: '0.78rem', color: '#4B5563', margin: 0, lineHeight: 1.45 }}>
+              <p style={{ fontSize: '0.78rem', color: '#718477', margin: 0, lineHeight: 1.45 }}>
                 Share your safety status with SEOC and saved contacts.
               </p>
             </div>
@@ -1088,10 +1109,10 @@ export const CitizenHomeOverview = ({
               style={{
                 width: '100%',
                 height: '40px',
-                background: safeCheckInStatus === 'confirmed' ? '#22C55E' : '#2563EB',
+                background: safeCheckInStatus === 'confirmed' ? '#287A45' : '#082B29',
                 border: 'none',
                 borderRadius: '10px',
-                color: '#FFFFFF',
+                color: safeCheckInStatus === 'confirmed' ? '#FFFFFF' : '#D6FB00',
                 fontWeight: 800,
                 fontSize: '0.82rem',
                 cursor: safeCheckInStatus === 'checking' ? 'not-allowed' : 'pointer',
@@ -1100,8 +1121,8 @@ export const CitizenHomeOverview = ({
                 justifyContent: 'center',
                 gap: '8px',
                 boxShadow: safeCheckInStatus === 'confirmed'
-                  ? '-2px -2px 6px #FFFFFF, 2px 2px 8px rgba(34, 197, 94, 0.4)'
-                  : '-2px -2px 6px #FFFFFF, 2px 2px 8px rgba(37, 99, 235, 0.4)',
+                  ? '0 2px 8px rgba(40, 122, 69, 0.3)'
+                  : '0 2px 8px rgba(8, 43, 41, 0.15)',
                 transition: 'all 0.2s ease'
               }}
             >
@@ -1120,44 +1141,44 @@ export const CitizenHomeOverview = ({
           <div
             className="soft-well"
             style={{
-              background: '#F0F4F8',
-              borderRadius: '16px',
-              border: '1.5px solid rgba(209, 217, 230, 0.7)',
+              background: '#FFFFFF',
+              borderRadius: '14px',
+              border: '1px solid rgba(8, 43, 41, 0.08)',
               padding: '18px',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
               gap: '14px',
-              boxShadow: 'inset -3px -3px 8px #FFFFFF, inset 3px 3px 8px #D1D9E6'
+              boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)'
             }}
           >
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#2563EB', fontWeight: 800, fontSize: '0.9rem', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#287A45', fontWeight: 800, fontSize: '0.9rem', marginBottom: '8px' }}>
                 <MapPin size={18} />
-                <span>Nearest Safe Shelter</span>
+                <span style={{ color: '#082B29' }}>Nearest Safe Shelter</span>
               </div>
 
               {/* Single Distance Display — Prominent Metric */}
               <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', margin: '4px 0 2px' }}>
-                <span className="tabular-nums" style={{ fontSize: '1.6rem', fontWeight: 900, color: '#1F2937' }}>
+                <span className="tabular-nums" style={{ fontSize: '1.6rem', fontWeight: 900, color: '#082B29' }}>
                   1.2 km
                 </span>
-                <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#2563EB', lineHeight: 1.2 }}>
+                <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#287A45', lineHeight: 1.2 }}>
                   Sarusajai Relief Camp #01
                 </span>
               </div>
-              <p style={{ fontSize: '0.72rem', color: '#6B7280', margin: '2px 0 8px', fontWeight: 600 }}>
+              <p style={{ fontSize: '0.72rem', color: '#718477', margin: '2px 0 8px', fontWeight: 600 }}>
                 Medical · Water · Power
               </p>
 
               {/* Real-Time Capacity Gauge with "Available Capacity" and "620 Free / 800 Beds" */}
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', marginBottom: '4px' }}>
-                  <span style={{ color: '#4B5563', fontWeight: 600 }}>Available Capacity</span>
+                  <span style={{ color: '#718477', fontWeight: 600 }}>Available Capacity</span>
                   <span className="tabular-nums" style={{ color: 'var(--soft-green-text, #166534)', fontWeight: 800 }}>620 Free / 800 Beds</span>
                 </div>
-                <div style={{ width: '100%', height: '6px', background: '#CBD5E1', borderRadius: '3px', overflow: 'hidden' }}>
-                  <div style={{ width: '77%', height: '100%', background: '#22C55E', borderRadius: '3px' }} />
+                <div style={{ width: '100%', height: '6px', background: 'rgba(8, 43, 41, 0.12)', borderRadius: '3px', overflow: 'hidden' }}>
+                  <div style={{ width: '77%', height: '100%', background: '#287A45', borderRadius: '3px' }} />
                 </div>
               </div>
             </div>
@@ -1168,14 +1189,16 @@ export const CitizenHomeOverview = ({
               style={{
                 width: '100%',
                 height: '40px',
-                background: '#F0F4F8',
+                background: '#F7F8F2',
                 borderRadius: '10px',
                 fontSize: '0.78rem',
                 fontWeight: 800,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: '8px'
+                gap: '8px',
+                color: '#082B29',
+                border: '1px solid rgba(8, 43, 41, 0.10)'
               }}
             >
               <span>Get Directions</span>
@@ -1187,22 +1210,22 @@ export const CitizenHomeOverview = ({
           <div
             className="soft-well"
             style={{
-              background: '#F0F4F8',
-              borderRadius: '16px',
-              border: '1.5px solid rgba(209, 217, 230, 0.7)',
+              background: '#FFFFFF',
+              borderRadius: '14px',
+              border: '1px solid rgba(8, 43, 41, 0.08)',
               padding: '18px',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
               gap: '10px',
-              boxShadow: 'inset -3px -3px 8px #FFFFFF, inset 3px 3px 8px #D1D9E6'
+              boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)'
             }}
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#EA580C', fontWeight: 800, fontSize: '0.9rem' }}>
                   <CheckSquare size={18} />
-                  <span>Emergency Go-Bag</span>
+                  <span style={{ color: '#082B29' }}>Emergency Go-Bag</span>
                 </div>
                 <span className="tabular-nums" style={{ fontSize: '0.84rem', fontWeight: 900, color: '#C2410C' }}>
                   {goBagCount} / 5 Ready
@@ -1210,7 +1233,7 @@ export const CitizenHomeOverview = ({
               </div>
 
               {/* Progress Bar */}
-              <div style={{ width: '100%', height: '5px', background: '#CBD5E1', borderRadius: '3px', overflow: 'hidden', margin: '4px 0 10px' }}>
+              <div style={{ width: '100%', height: '5px', background: 'rgba(8, 43, 41, 0.12)', borderRadius: '3px', overflow: 'hidden', margin: '4px 0 10px' }}>
                 <div style={{ width: `${goBagProgress}%`, height: '100%', background: '#EA580C', borderRadius: '3px', transition: 'width 0.3s ease' }} />
               </div>
 
@@ -1228,7 +1251,7 @@ export const CitizenHomeOverview = ({
                       alignItems: 'center',
                       gap: '7px',
                       cursor: 'pointer',
-                      color: goBagList[item.key] ? '#1F2937' : '#4B5563',
+                      color: goBagList[item.key] ? '#082B29' : '#718477',
                       fontWeight: goBagList[item.key] ? 700 : 500,
                       userSelect: 'none'
                     }}
@@ -1238,13 +1261,12 @@ export const CitizenHomeOverview = ({
                         width: '15px',
                         height: '15px',
                         borderRadius: '4px',
-                        border: `1.5px solid ${goBagList[item.key] ? '#22C55E' : '#94A3B8'}`,
-                        background: goBagList[item.key] ? '#22C55E' : '#F0F4F8',
+                        border: `1.5px solid ${goBagList[item.key] ? '#287A45' : 'rgba(8, 43, 41, 0.20)'}`,
+                        background: goBagList[item.key] ? '#287A45' : '#F7F8F2',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         color: '#FFFFFF',
-                        boxShadow: goBagList[item.key] ? 'none' : 'inset -1px -1px 2px #FFFFFF, inset 1px 1px 2px #D1D9E6',
                         flexShrink: 0
                       }}
                     >
@@ -1261,21 +1283,21 @@ export const CitizenHomeOverview = ({
           <div
             className="soft-well"
             style={{
-              background: '#F0F4F8',
-              borderRadius: '16px',
-              border: '1.5px solid rgba(239, 68, 68, 0.4)',
+              background: '#FFFFFF',
+              borderRadius: '14px',
+              border: '1.5px solid rgba(220, 38, 38, 0.25)',
               padding: '18px',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
               gap: '12px',
-              boxShadow: 'inset -3px -3px 8px #FFFFFF, inset 3px 3px 8px #D1D9E6'
+              boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#B91C1C', fontWeight: 800, fontSize: '0.9rem' }}>
                 <Phone size={18} />
-                <span>Emergency Hotlines</span>
+                <span style={{ color: '#082B29' }}>Emergency Hotlines</span>
               </div>
               <span style={{ fontSize: '0.62rem', fontWeight: 800, color: '#B91C1C', background: '#FEE2E2', padding: '2px 6px', borderRadius: '4px' }}>
                 24/7 TOLL-FREE
@@ -1287,7 +1309,7 @@ export const CitizenHomeOverview = ({
               <a
                 href="tel:112"
                 style={{
-                  background: '#EF4444',
+                  background: '#DC2626',
                   color: '#FFFFFF',
                   borderRadius: '10px',
                   padding: '9px 6px',
@@ -1298,7 +1320,7 @@ export const CitizenHomeOverview = ({
                   justifyContent: 'center',
                   gap: '2px',
                   fontWeight: 900,
-                  boxShadow: '-2px -2px 6px #FFFFFF, 2px 2px 8px rgba(239, 68, 68, 0.4)'
+                  boxShadow: '0 2px 8px rgba(220, 38, 38, 0.3)'
                 }}
               >
                 <span className="tabular-nums" style={{ fontSize: '1.35rem', lineHeight: 1 }}>112</span>
@@ -1317,12 +1339,14 @@ export const CitizenHomeOverview = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '2px',
-                  color: '#1F2937',
-                  boxShadow: '-2px -2px 5px #FFFFFF, 2px 2px 5px #D1D9E6'
+                  background: '#F7F8F2',
+                  border: '1px solid rgba(8, 43, 41, 0.10)',
+                  color: '#082B29',
+                  boxShadow: '0 1px 4px rgba(8, 43, 41, 0.04)'
                 }}
               >
                 <span className="tabular-nums" style={{ fontSize: '1.25rem', fontWeight: 900, lineHeight: 1 }}>1070</span>
-                <span style={{ fontSize: '0.6rem', color: '#4B5563', textTransform: 'uppercase' }}>SEOC State HQ</span>
+                <span style={{ fontSize: '0.6rem', color: '#718477', textTransform: 'uppercase' }}>SEOC State HQ</span>
               </a>
 
               <a
@@ -1337,12 +1361,14 @@ export const CitizenHomeOverview = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '2px',
-                  color: '#1F2937',
-                  boxShadow: '-2px -2px 5px #FFFFFF, 2px 2px 5px #D1D9E6'
+                  background: '#F7F8F2',
+                  border: '1px solid rgba(8, 43, 41, 0.10)',
+                  color: '#082B29',
+                  boxShadow: '0 1px 4px rgba(8, 43, 41, 0.04)'
                 }}
               >
                 <span className="tabular-nums" style={{ fontSize: '1.15rem', fontWeight: 800, lineHeight: 1 }}>108</span>
-                <span style={{ fontSize: '0.6rem', color: '#4B5563', textTransform: 'uppercase' }}>Ambulance</span>
+                <span style={{ fontSize: '0.6rem', color: '#718477', textTransform: 'uppercase' }}>Ambulance</span>
               </a>
 
               <a
@@ -1357,12 +1383,14 @@ export const CitizenHomeOverview = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '2px',
-                  color: '#1F2937',
-                  boxShadow: '-2px -2px 5px #FFFFFF, 2px 2px 5px #D1D9E6'
+                  background: '#F7F8F2',
+                  border: '1px solid rgba(8, 43, 41, 0.10)',
+                  color: '#082B29',
+                  boxShadow: '0 1px 4px rgba(8, 43, 41, 0.04)'
                 }}
               >
                 <span className="tabular-nums" style={{ fontSize: '1.15rem', fontWeight: 800, lineHeight: 1 }}>181</span>
-                <span style={{ fontSize: '0.6rem', color: '#4B5563', textTransform: 'uppercase' }}>Women Helpline</span>
+                <span style={{ fontSize: '0.6rem', color: '#718477', textTransform: 'uppercase' }}>Women Helpline</span>
               </a>
             </div>
           </div>
@@ -1370,10 +1398,10 @@ export const CitizenHomeOverview = ({
       </section>
 
       {/* ================================================================== */}
-      {/* 4. EMERGENCY SERVICES — 5 BALANCED SOFT UI CARDS (IMAGE 8)         */}
+      {/* 4. EMERGENCY SERVICES — 5 BALANCED REFINED CARDS (BRAND PALETTE)   */}
       {/* ================================================================== */}
       <section style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        <h2 style={{ fontSize: '1.18rem', fontWeight: 800, margin: 0, color: '#1F2937' }}>
+        <h2 style={{ fontSize: '1.18rem', fontWeight: 800, margin: 0, color: '#082B29' }}>
           Emergency Services
         </h2>
 
@@ -1389,9 +1417,9 @@ export const CitizenHomeOverview = ({
           {/* Service 1: GIS Hazard Radar */}
           <button
             onClick={() => navigateTo('map')}
-            className="soft-surface"
+            className="soft-surface neris-card-interactive"
             style={{
-              background: '#F0F4F8',
+              background: '#F7F8F2',
               borderRadius: '16px',
               padding: '16px',
               textAlign: 'left',
@@ -1400,9 +1428,8 @@ export const CitizenHomeOverview = ({
               flexDirection: 'column',
               justifyContent: 'space-between',
               gap: '12px',
-              boxShadow: '-4px -4px 10px #FFFFFF, 4px 4px 10px #D1D9E6',
-              border: '1px solid rgba(255, 255, 255, 0.8)',
-              transition: 'all 0.2s ease'
+              boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+              border: '1px solid rgba(8, 43, 41, 0.10)'
             }}
           >
             <div>
@@ -1413,24 +1440,26 @@ export const CitizenHomeOverview = ({
                     width: '36px',
                     height: '36px',
                     borderRadius: '10px',
-                    color: '#2563EB',
+                    color: '#287A45',
+                    background: '#FFFFFF',
+                    border: '1px solid rgba(8, 43, 41, 0.08)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    boxShadow: 'inset -2px -2px 4px #FFFFFF, inset 2px 2px 4px #D1D9E6'
+                    boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
                   }}
                 >
                   <Map size={18} />
                 </div>
               </div>
-              <h3 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#1F2937', margin: '0 0 4px' }}>
+              <h3 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#082B29', margin: '0 0 4px' }}>
                 GIS Hazard Radar
               </h3>
-              <p style={{ fontSize: '0.72rem', color: '#4B5563', margin: 0, lineHeight: 1.4 }}>
+              <p style={{ fontSize: '0.72rem', color: '#718477', margin: 0, lineHeight: 1.4 }}>
                 River, landslide and road conditions
               </p>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#2563EB', fontSize: '0.76rem', fontWeight: 800 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#082B29', fontSize: '0.76rem', fontWeight: 800 }}>
               <span>Open GIS</span>
               <ArrowRight size={13} />
             </div>
@@ -1439,9 +1468,9 @@ export const CitizenHomeOverview = ({
           {/* Service 2: Disaster Bulletins */}
           <button
             onClick={() => navigateTo('news')}
-            className="soft-surface"
+            className="soft-surface neris-card-interactive"
             style={{
-              background: '#F0F4F8',
+              background: '#F7F8F2',
               borderRadius: '16px',
               padding: '16px',
               textAlign: 'left',
@@ -1450,9 +1479,8 @@ export const CitizenHomeOverview = ({
               flexDirection: 'column',
               justifyContent: 'space-between',
               gap: '12px',
-              boxShadow: '-4px -4px 10px #FFFFFF, 4px 4px 10px #D1D9E6',
-              border: '1px solid rgba(255, 255, 255, 0.8)',
-              transition: 'all 0.2s ease'
+              boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+              border: '1px solid rgba(8, 43, 41, 0.10)'
             }}
           >
             <div>
@@ -1463,24 +1491,26 @@ export const CitizenHomeOverview = ({
                     width: '36px',
                     height: '36px',
                     borderRadius: '10px',
-                    color: '#2563EB',
+                    color: '#287A45',
+                    background: '#FFFFFF',
+                    border: '1px solid rgba(8, 43, 41, 0.08)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    boxShadow: 'inset -2px -2px 4px #FFFFFF, inset 2px 2px 4px #D1D9E6'
+                    boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
                   }}
                 >
                   <Newspaper size={18} />
                 </div>
               </div>
-              <h3 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#1F2937', margin: '0 0 4px' }}>
+              <h3 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#082B29', margin: '0 0 4px' }}>
                 Disaster Bulletins
               </h3>
-              <p style={{ fontSize: '0.72rem', color: '#4B5563', margin: 0, lineHeight: 1.4 }}>
+              <p style={{ fontSize: '0.72rem', color: '#718477', margin: 0, lineHeight: 1.4 }}>
                 Official advisories and weather
               </p>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#2563EB', fontSize: '0.76rem', fontWeight: 800 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#082B29', fontSize: '0.76rem', fontWeight: 800 }}>
               <span>View Bulletins</span>
               <ArrowRight size={13} />
             </div>
@@ -1489,9 +1519,9 @@ export const CitizenHomeOverview = ({
           {/* Service 3: Alert Broadcasts */}
           <button
             onClick={() => navigateTo('alerts')}
-            className="soft-surface"
+            className="soft-surface neris-card-interactive"
             style={{
-              background: '#F0F4F8',
+              background: '#F7F8F2',
               borderRadius: '16px',
               padding: '16px',
               textAlign: 'left',
@@ -1500,9 +1530,8 @@ export const CitizenHomeOverview = ({
               flexDirection: 'column',
               justifyContent: 'space-between',
               gap: '12px',
-              boxShadow: '-4px -4px 10px #FFFFFF, 4px 4px 10px #D1D9E6',
-              border: '1px solid rgba(255, 255, 255, 0.8)',
-              transition: 'all 0.2s ease'
+              boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+              border: '1px solid rgba(8, 43, 41, 0.10)'
             }}
           >
             <div>
@@ -1514,10 +1543,12 @@ export const CitizenHomeOverview = ({
                     height: '36px',
                     borderRadius: '10px',
                     color: '#EA580C',
+                    background: '#FFFFFF',
+                    border: '1px solid rgba(8, 43, 41, 0.08)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    boxShadow: 'inset -2px -2px 4px #FFFFFF, inset 2px 2px 4px #D1D9E6'
+                    boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
                   }}
                 >
                   <Bell size={18} />
@@ -1526,10 +1557,10 @@ export const CitizenHomeOverview = ({
                   {broadcastAlerts?.length || 2} Active
                 </span>
               </div>
-              <h3 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#1F2937', margin: '0 0 4px' }}>
+              <h3 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#082B29', margin: '0 0 4px' }}>
                 Alert Broadcasts
               </h3>
-              <p style={{ fontSize: '0.72rem', color: '#4B5563', margin: 0, lineHeight: 1.4 }}>
+              <p style={{ fontSize: '0.72rem', color: '#718477', margin: 0, lineHeight: 1.4 }}>
                 Current emergency alerts
               </p>
             </div>
@@ -1542,9 +1573,9 @@ export const CitizenHomeOverview = ({
           {/* Service 4: Evacuation Shelters */}
           <button
             onClick={() => navigateTo('evacuation')}
-            className="soft-surface"
+            className="soft-surface neris-card-interactive"
             style={{
-              background: '#F0F4F8',
+              background: '#F7F8F2',
               borderRadius: '16px',
               padding: '16px',
               textAlign: 'left',
@@ -1553,9 +1584,8 @@ export const CitizenHomeOverview = ({
               flexDirection: 'column',
               justifyContent: 'space-between',
               gap: '12px',
-              boxShadow: '-4px -4px 10px #FFFFFF, 4px 4px 10px #D1D9E6',
-              border: '1px solid rgba(255, 255, 255, 0.8)',
-              transition: 'all 0.2s ease'
+              boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+              border: '1px solid rgba(8, 43, 41, 0.10)'
             }}
           >
             <div>
@@ -1566,24 +1596,26 @@ export const CitizenHomeOverview = ({
                     width: '36px',
                     height: '36px',
                     borderRadius: '10px',
-                    color: '#15803D',
+                    color: '#287A45',
+                    background: '#FFFFFF',
+                    border: '1px solid rgba(8, 43, 41, 0.08)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    boxShadow: 'inset -2px -2px 4px #FFFFFF, inset 2px 2px 4px #D1D9E6'
+                    boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
                   }}
                 >
                   <MapPin size={18} />
                 </div>
               </div>
-              <h3 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#1F2937', margin: '0 0 4px' }}>
+              <h3 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#082B29', margin: '0 0 4px' }}>
                 Evacuation Shelters
               </h3>
-              <p style={{ fontSize: '0.72rem', color: '#4B5563', margin: 0, lineHeight: 1.4 }}>
+              <p style={{ fontSize: '0.72rem', color: '#718477', margin: 0, lineHeight: 1.4 }}>
                 Nearby shelters and capacity
               </p>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#15803D', fontSize: '0.76rem', fontWeight: 800 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#287A45', fontSize: '0.76rem', fontWeight: 800 }}>
               <span>Find Shelters</span>
               <ArrowRight size={13} />
             </div>
@@ -1592,6 +1624,7 @@ export const CitizenHomeOverview = ({
           {/* Service 5: Instant SOS Emergency (Image 8) */}
           <button
             onClick={() => navigateTo('sos')}
+            className="neris-card-interactive"
             style={{
               background: '#FEF2F2',
               border: '1.5px solid #F87171',
@@ -1603,8 +1636,7 @@ export const CitizenHomeOverview = ({
               flexDirection: 'column',
               justifyContent: 'space-between',
               gap: '12px',
-              boxShadow: '-4px -4px 10px #FFFFFF, 4px 4px 14px rgba(239, 68, 68, 0.18)',
-              transition: 'all 0.2s ease'
+              boxShadow: '0 5px 18px rgba(220, 38, 38, 0.12)'
             }}
           >
             <div>
@@ -1614,12 +1646,12 @@ export const CitizenHomeOverview = ({
                     width: '36px',
                     height: '36px',
                     borderRadius: '10px',
-                    background: '#EF4444',
+                    background: '#DC2626',
                     color: '#FFFFFF',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    boxShadow: '0 2px 6px rgba(239, 68, 68, 0.4)'
+                    boxShadow: '0 2px 6px rgba(220, 38, 38, 0.4)'
                   }}
                 >
                   <Radio size={18} />
@@ -1628,7 +1660,7 @@ export const CitizenHomeOverview = ({
               <h3 style={{ fontSize: '0.98rem', fontWeight: 900, color: '#B91C1C', margin: '0 0 4px' }}>
                 Instant SOS Emergency
               </h3>
-              <p style={{ fontSize: '0.72rem', color: '#4B5563', margin: 0, lineHeight: 1.4 }}>
+              <p style={{ fontSize: '0.72rem', color: '#718477', margin: 0, lineHeight: 1.4 }}>
                 Request emergency help
               </p>
             </div>

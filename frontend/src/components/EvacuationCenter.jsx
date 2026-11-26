@@ -62,168 +62,218 @@ export const EvacuationCenter = () => {
     },
     {
       id: 'SHELTER-AS-02',
-      name: 'Silchar Medical College Emergency Safe Shelter',
+      name: 'Silchar District Indoor Stadium Relief Camp',
       city: 'Silchar',
       district: 'Cachar',
       state: 'assam',
-      address: 'Ghungoor, Silchar, Cachar District, Assam 788014',
+      address: 'Near Circuit House, Tarapur, Silchar, Assam 788001',
       totalCapacity: 500,
-      occupied: 410,
-      status: 'HIGH OCCUPANCY',
-      safeRoute: 'Via Cachar Bypass High Ridge (Avoid River Embankment)',
-      facilities: ['Trauma ICU Support', 'Emergency Surgery Unit', 'Safe Drinking Water', 'Boat Rescue Dock'],
-      medicalOfficer: 'Dr. R. Nath',
+      occupied: 380,
+      status: 'HIGH OCCUPANCY (76%)',
+      safeRoute: 'Via Badarpur-Silchar Highway NH-37',
+      facilities: ['Emergency Clinic', 'Food Supply Depot', 'Boat Evacuation Point'],
+      medicalOfficer: 'Dr. S. Roy',
       officerPhone: '+91 94351 98765',
-      helpline: '03842-240222',
-      lat: 24.7865,
-      lng: 92.7932
+      helpline: '1077 / 03842-245860',
+      lat: 24.8333,
+      lng: 92.7789
     },
     {
-      id: 'SHELTER-ML-01',
-      name: 'Tura Multi-Purpose Community Evacuation Facility',
-      city: 'Tura',
-      district: 'West Garo Hills',
-      state: 'meghalaya',
-      address: 'Dakopgre Higher Ground, Tura, West Garo Hills, Meghalaya 794101',
-      totalCapacity: 450,
-      occupied: 140,
+      id: 'SHELTER-AS-03',
+      name: 'Kaziranga High Ground Wildlife & Community Refuge',
+      city: 'Bokakhat',
+      district: 'Golaghat',
+      state: 'assam',
+      address: 'Bokakhat Stadium Grounds, Golaghat, Assam 785612',
+      totalCapacity: 400,
+      occupied: 95,
       status: 'OPEN & OPERATIONAL',
-      safeRoute: 'Via Tura-Dalu Road Ridge Route',
-      facilities: ['SDRF First Responder Base', 'Emergency Sanitation Kits', 'Dry Food Stock (14 Days)'],
-      medicalOfficer: 'Dr. P. Sangma',
-      officerPhone: '+91 98620 44556',
-      helpline: '1070 / 03651-223835',
-      lat: 25.5141,
-      lng: 90.2033
+      safeRoute: 'Via NH-715 (Elevated Highway Speed Regulated)',
+      facilities: ['Veterinary Unit', 'Mobile Medical Van', 'Satellite Comms'],
+      medicalOfficer: 'Dr. P. Hazarika',
+      officerPhone: '+91 94352 45678',
+      helpline: '1077 / 03776-268007',
+      lat: 26.6022,
+      lng: 93.5932
     },
     {
       id: 'SHELTER-AR-01',
-      name: 'Naharlagun Stadium Emergency Highland Camp',
-      city: 'Naharlagun / Itanagar',
+      name: 'Itanagar Golden Jubilee Banquet Hall Relief Hub',
+      city: 'Itanagar',
       district: 'Papum Pare',
       state: 'arunachal',
-      address: 'Model Village Ground, Naharlagun, Arunachal Pradesh 791110',
-      totalCapacity: 600,
-      occupied: 180,
+      address: 'VIP Road, Bank Tinali, Itanagar, Arunachal Pradesh 791111',
+      totalCapacity: 350,
+      occupied: 85,
       status: 'OPEN & OPERATIONAL',
-      safeRoute: 'Via NH-415 Highland Bypass',
-      facilities: ['Tomo Riba Mobile Hospital Unit', 'Satellite Comms Hub', 'Blankets & Thermal Gear'],
-      medicalOfficer: 'Dr. T. Ronya',
-      officerPhone: '+91 94360 88214',
-      helpline: '0360-2244243',
-      lat: 27.1066,
-      lng: 93.6936
+      safeRoute: 'Via NH-415 Hollongi Expressway',
+      facilities: ['Heating Units', 'Helipad Access', 'Trauma First Aid', 'Oxygen Bank'],
+      medicalOfficer: 'Dr. T. Riba',
+      officerPhone: '+91 94360 23456',
+      helpline: '1077 / 0360-2212339',
+      lat: 27.0844,
+      lng: 93.6053
     },
     {
-      id: 'SHELTER-SK-01',
-      name: 'Paljor Safe Highland Evacuation Center',
-      city: 'Gangtok',
-      district: 'East Sikkim',
-      state: 'sikkim',
-      address: 'Paljor Stadium Indoor Arena, Gangtok, Sikkim 737101',
-      totalCapacity: 400,
+      id: 'SHELTER-AR-02',
+      name: 'Pasighat Outdoor Stadium Emergency Camp',
+      city: 'Pasighat',
+      district: 'East Siang',
+      state: 'arunachal',
+      address: 'Main Town Center, Pasighat, Arunachal Pradesh 791102',
+      totalCapacity: 300,
+      occupied: 40,
+      status: 'OPEN & OPERATIONAL',
+      safeRoute: 'Via Bogibeel Bridge -> Pasighat Highway NH-515',
+      facilities: ['Riverine Flood Monitoring', 'Purified Water Storage', 'NDRF Post'],
+      medicalOfficer: 'Dr. K. Perme',
+      officerPhone: '+91 94360 78901',
+      helpline: '1077 / 0368-2222234',
+      lat: 28.0667,
+      lng: 95.3333
+    },
+    {
+      id: 'SHELTER-ME-01',
+      name: 'JN Sports Complex Polo Ground Evacuation Camp',
+      city: 'Shillong',
+      district: 'East Khasi Hills',
+      state: 'meghalaya',
+      address: 'Polo Ground Road, Shillong, Meghalaya 793001',
+      totalCapacity: 600,
       occupied: 110,
       status: 'OPEN & OPERATIONAL',
-      safeRoute: 'Via Indira Bypass (Avoid Teesta Basin NH-10)',
-      facilities: ['High Altitude Thermal Shelters', 'Oxygen Concentrators', 'Army Coordination Cell'],
-      medicalOfficer: 'Dr. K. Bhutia',
-      officerPhone: '+91 94340 33129',
-      helpline: '1077 / 03592-202238',
-      lat: 27.3314,
-      lng: 88.6138
+      safeRoute: 'Via Guwahati-Shillong Expressway NH-06',
+      facilities: ['Thermal Blankets', '24/7 Civil Hospital Liaison', 'Power Gensets'],
+      medicalOfficer: 'Dr. M. Nongrum',
+      officerPhone: '+91 94361 34567',
+      helpline: '1077 / 0364-2225289',
+      lat: 25.5788,
+      lng: 91.8933
     },
     {
       id: 'SHELTER-MN-01',
-      name: 'Khuman Lampak Disaster Assembly & Relief Complex',
+      name: 'Khuman Lampak Main Stadium Evacuation Center',
       city: 'Imphal',
       district: 'Imphal East',
       state: 'manipur',
-      address: 'Sports Complex, Imphal East, Manipur 795001',
+      address: 'Khuman Lampak Sports Complex, Imphal, Manipur 795001',
       totalCapacity: 700,
-      occupied: 320,
+      occupied: 310,
       status: 'OPEN & OPERATIONAL',
-      safeRoute: 'Via Dingku Road -> National Highway 102',
-      facilities: ['Water Purification Plant', 'JNIMS Mobile Clinic', 'Secure Community Bunkers'],
+      safeRoute: 'Via Imphal-Dimapur NH-02 (Convoys escorted)',
+      facilities: ['Armed Security Guard', 'Mobile Medical Unit', 'Baby Food Depot'],
       medicalOfficer: 'Dr. L. Singh',
-      officerPhone: '+91 98622 99001',
-      helpline: '0385-2451172',
+      officerPhone: '+91 94360 45678',
+      helpline: '1077 / 0385-2458100',
       lat: 24.8170,
-      lng: 93.9482
+      lng: 93.9368
     },
     {
       id: 'SHELTER-TR-01',
-      name: 'Pragna Bhavan Safe Relief Complex',
+      name: 'Badharghat Stadium Relief Shelter',
       city: 'Agartala',
       district: 'West Tripura',
       state: 'tripura',
-      address: 'VIP Road, Kunjaban, Agartala, Tripura 799006',
-      totalCapacity: 550,
+      address: 'Badharghat, Bypass Road, Agartala, Tripura 799003',
+      totalCapacity: 450,
       occupied: 90,
       status: 'OPEN & OPERATIONAL',
-      safeRoute: 'Via VIP Road Highland Link',
-      facilities: ['24/7 Medical Staff', 'Clean Water Reverse Osmosis', 'Child Welfare Unit'],
-      medicalOfficer: 'Dr. S. Debbarma',
-      officerPhone: '+91 94361 77200',
-      helpline: '1070 / 0381-2412222',
-      lat: 23.8560,
+      safeRoute: 'Via Agartala Airport Bypass -> NH-08',
+      facilities: ['Flood Pump Operations', 'Clean Water Tankers', 'Medical Camp'],
+      medicalOfficer: 'Dr. D. Debbarma',
+      officerPhone: '+91 94361 56789',
+      helpline: '1077 / 0381-2323355',
+      lat: 23.8315,
       lng: 91.2868
     },
     {
       id: 'SHELTER-MZ-01',
-      name: 'Hawla Indoor Stadium Emergency Shelter',
+      name: 'Aizawl AR Ground Emergency Transit Shelter',
       city: 'Aizawl',
       district: 'Aizawl',
       state: 'mizoram',
-      address: 'Republic Veng, Aizawl, Mizoram 796001',
+      address: 'Lammual AR Ground, Khatla, Aizawl, Mizoram 796001',
       totalCapacity: 350,
-      occupied: 75,
+      occupied: 60,
       status: 'OPEN & OPERATIONAL',
-      safeRoute: 'Via Treasury Square Ridge Road',
-      facilities: ['Thermal Bedding', 'Emergency Oxygen', 'Civil Defence Kitchen'],
-      medicalOfficer: 'Dr. L. Sailo',
-      officerPhone: '+91 98625 33110',
-      helpline: '1077 / 0389-2322238',
+      safeRoute: 'Via Silchar-Aizawl NH-306 (Landslide patrols active)',
+      facilities: ['Landslide Response Team', 'Ration Packs', 'Satellite Phone Link'],
+      medicalOfficer: 'Dr. R. Lalrinawma',
+      officerPhone: '+91 94361 67890',
+      helpline: '1077 / 0389-2325333',
       lat: 23.7271,
       lng: 92.7176
+    },
+    {
+      id: 'SHELTER-NL-01',
+      name: 'Kohima Local Ground Indira Stadium Shelter',
+      city: 'Kohima',
+      district: 'Kohima',
+      state: 'nagaland',
+      address: 'Khuochiezie, Local Ground, Kohima, Nagaland 797001',
+      totalCapacity: 400,
+      occupied: 130,
+      status: 'OPEN & OPERATIONAL',
+      safeRoute: 'Via Dimapur-Kohima 4-Lane NH-29',
+      facilities: ['Heating Stations', 'Heavy Earthmovers Standby', 'Medical ICU Unit'],
+      medicalOfficer: 'Dr. K. Angami',
+      officerPhone: '+91 94360 89012',
+      helpline: '1077 / 0370-2290028',
+      lat: 25.6751,
+      lng: 94.1086
+    },
+    {
+      id: 'SHELTER-SK-01',
+      name: 'Paljor Stadium Emergency Civilian Refuge',
+      city: 'Gangtok',
+      district: 'East Sikkim',
+      state: 'sikkim',
+      address: 'Paljor Stadium Road, Gangtok, Sikkim 737101',
+      totalCapacity: 500,
+      occupied: 140,
+      status: 'OPEN & OPERATIONAL',
+      safeRoute: 'Via Siliguri-Gangtok NH-10 (Controlled Traffic)',
+      facilities: ['GLOF Early Warning Display', 'Army Medical Team', 'Thermal Sleeping Bags'],
+      medicalOfficer: 'Dr. P. Bhutia',
+      officerPhone: '+91 94340 12345',
+      helpline: '1077 / 03592-202664',
+      lat: 27.3389,
+      lng: 88.6065
     }
   ];
 
   const evacuationCorridors = [
     {
-      id: 'EC-01',
-      corridor: 'Guwahati -> Nagaon Safe Transit',
-      highway: 'NH-27',
-      status: 'CLEAR',
-      advisory: '4-lane divided highway fully open. Emergency fuel and repair stations active every 20km.',
-      state: 'Assam',
-      color: '#20C9BD'
-    },
-    {
-      id: 'EC-02',
-      corridor: 'Shillong -> Jowai Evacuation Sector',
+      id: 'CORR-01',
+      corridor: 'Guwahati - Shillong Safe Transit',
       highway: 'NH-06',
-      status: 'CAUTION',
-      advisory: 'Single-lane escort convoy in place due to mudslide clearing near Umling. Heavy rains forecast.',
-      state: 'Meghalaya',
-      color: '#F59E0B'
+      status: 'CLEAR & MONITORED',
+      color: '#287A45',
+      advisory: '4-lane expressway dry and fully navigable. Police escorts active at Byrnihat.'
     },
     {
-      id: 'EC-03',
-      corridor: 'Siliguri -> Gangtok Teesta Valley Corridor',
-      highway: 'NH-10',
-      status: 'BLOCKED',
-      advisory: 'Severe river scour and rockfall at 29th Mile. Evacuees MUST use alternate detour via Lava & Kalimpong.',
-      state: 'Sikkim',
-      color: '#EF4444'
+      id: 'CORR-02',
+      corridor: 'Jorhat - Kaziranga - Nagaon Corridor',
+      highway: 'NH-715',
+      status: 'CAUTION - ANIMAL CROSSING',
+      color: '#D97706',
+      advisory: 'Speed restricted to 40 km/h due to flood-driven animal movement. Road surface clear.'
     },
     {
-      id: 'EC-04',
-      corridor: 'Itanagar -> Banderdewa Safe Exit',
-      highway: 'NH-415',
+      id: 'CORR-03',
+      corridor: 'Dimapur - Kohima Express Link',
+      highway: 'NH-29',
       status: 'CLEAR',
-      advisory: 'Passable for all civilian vehicles and emergency evacuation buses.',
-      state: 'Arunachal Pradesh',
-      color: '#20C9BD'
+      color: '#287A45',
+      advisory: 'Single-lane managed at Pakala Pahar debris clearing site. Travel before 19:00 IST advised.'
+    },
+    {
+      id: 'CORR-04',
+      corridor: 'Siliguri - Sevoke - Gangtok Route',
+      highway: 'NH-10',
+      status: 'ESCORT ONLY',
+      color: '#D97706',
+      advisory: 'Periodic rock-clearing near 29th Mile. Convoy movement operates in batches of 40 vehicles.'
     }
   ];
 
@@ -255,25 +305,24 @@ export const EvacuationCenter = () => {
     <div
       className="evacuation-container"
       style={{
-        padding: '24px 28px',
-        maxWidth: '1280px',
+        padding: '28px 32px',
+        maxWidth: '1360px',
         margin: '0 auto',
         display: 'flex',
         flexDirection: 'column',
         gap: '24px',
-        color: '#FFFFFF'
+        color: '#082B29'
       }}
     >
       {/* 1. TOP HERO BANNER */}
       <div
+        className="neris-card"
         style={{
-          background: 'rgba(14, 38, 32, 0.78)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          border: '1px solid rgba(16, 185, 129, 0.35)',
-          borderRadius: '20px',
-          padding: '22px 28px',
-          boxShadow: '0 12px 36px rgba(0, 0, 0, 0.45)',
+          background: '#F7F8F2',
+          borderRadius: '16px',
+          border: '1px solid rgba(8, 43, 41, 0.10)',
+          padding: '24px 28px',
+          boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -286,10 +335,10 @@ export const EvacuationCenter = () => {
             style={{
               width: '48px',
               height: '48px',
-              borderRadius: '14px',
-              background: 'rgba(16, 185, 129, 0.25)',
-              border: '1px solid rgba(16, 185, 129, 0.5)',
-              color: '#75E5D2',
+              borderRadius: '12px',
+              background: '#EAF1E8',
+              border: '1px solid rgba(8, 43, 41, 0.12)',
+              color: '#287A45',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -303,10 +352,10 @@ export const EvacuationCenter = () => {
               <span
                 style={{
                   fontSize: '0.68rem',
-                  fontWeight: 900,
-                  color: '#75E5D2',
-                  background: 'rgba(16, 185, 129, 0.2)',
-                  border: '1px solid rgba(16, 185, 129, 0.4)',
+                  fontWeight: 800,
+                  color: '#082B29',
+                  background: '#D6FB00',
+                  border: '1px solid rgba(8, 43, 41, 0.15)',
                   padding: '2px 8px',
                   borderRadius: '12px',
                   letterSpacing: '0.06em'
@@ -314,7 +363,7 @@ export const EvacuationCenter = () => {
               >
                 CIVILIAN SAFETY NETWORK
               </span>
-              <span style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.6)' }}>
+              <span style={{ fontSize: '0.74rem', color: '#718477', fontWeight: 600 }}>
                 8 State Shelters • Real-Time Occupancy Live
               </span>
             </div>
@@ -322,14 +371,14 @@ export const EvacuationCenter = () => {
               style={{
                 fontSize: '1.45rem',
                 fontWeight: 900,
-                color: '#FFFFFF',
+                color: '#082B29',
                 margin: 0,
                 letterSpacing: '-0.02em'
               }}
             >
               Emergency Evacuation Shelters & Safe Corridors
             </h1>
-            <p style={{ fontSize: '0.82rem', color: 'rgba(255, 255, 255, 0.8)', margin: '4px 0 0' }}>
+            <p style={{ fontSize: '0.84rem', color: '#718477', margin: '4px 0 0' }}>
               Authorized relief centers, verified bed capacity, on-site medical staff, and safe ingress routes.
             </p>
           </div>
@@ -338,10 +387,10 @@ export const EvacuationCenter = () => {
         <button
           onClick={() => setActiveTab('sos')}
           style={{
-            background: 'linear-gradient(135deg, #EF4444, #DC2626)',
+            background: '#DC2626',
             color: '#FFFFFF',
             border: 'none',
-            borderRadius: '12px',
+            borderRadius: '10px',
             padding: '11px 20px',
             fontWeight: 800,
             fontSize: '0.82rem',
@@ -349,7 +398,7 @@ export const EvacuationCenter = () => {
             alignItems: 'center',
             gap: '8px',
             cursor: 'pointer',
-            boxShadow: '0 0 20px rgba(239, 68, 68, 0.45)',
+            boxShadow: '0 4px 12px rgba(220, 38, 38, 0.3)',
             transition: 'all 0.2s ease'
           }}
         >
@@ -368,14 +417,13 @@ export const EvacuationCenter = () => {
       >
         {/* Civilian Emergency Go-Bag Checklist Card */}
         <div
+          className="neris-card"
           style={{
-            background: 'rgba(14, 38, 32, 0.72)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid rgba(245, 158, 11, 0.35)',
-            borderRadius: '18px',
-            padding: '20px 24px',
-            boxShadow: '0 8px 30px rgba(0, 0, 0, 0.35)',
+            background: '#F7F8F2',
+            borderRadius: '16px',
+            border: '1px solid rgba(8, 43, 41, 0.10)',
+            padding: '22px 24px',
+            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -385,8 +433,8 @@ export const EvacuationCenter = () => {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <HeartPulse size={18} color="#FBBF24" />
-                <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#FFFFFF', margin: 0 }}>
+                <HeartPulse size={18} color="#287A45" />
+                <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#082B29', margin: 0 }}>
                   Emergency Evacuation Go-Bag
                 </h3>
               </div>
@@ -394,18 +442,18 @@ export const EvacuationCenter = () => {
                 style={{
                   fontSize: '0.68rem',
                   fontWeight: 800,
-                  padding: '2px 8px',
+                  padding: '3px 8px',
                   borderRadius: '10px',
-                  background: 'rgba(245, 158, 11, 0.2)',
-                  color: '#FBBF24',
-                  border: '1px solid rgba(245, 158, 11, 0.4)'
+                  background: packedPct === 100 ? '#287A45' : '#FEF3C7',
+                  color: packedPct === 100 ? '#FFFFFF' : '#92400E',
+                  border: `1px solid ${packedPct === 100 ? '#287A45' : '#FCD34D'}`
                 }}
               >
                 {packedCount}/{totalCount} PACKED ({packedPct}%)
               </span>
             </div>
 
-            <p style={{ fontSize: '0.78rem', color: 'rgba(255, 255, 255, 0.75)', margin: '0 0 12px' }}>
+            <p style={{ fontSize: '0.80rem', color: '#718477', margin: '0 0 12px' }}>
               Essential survival items to pack in a waterproof bag before evacuating your home.
             </p>
 
@@ -429,14 +477,15 @@ export const EvacuationCenter = () => {
                   key={item.key}
                   onClick={() => toggleCheck(item.key)}
                   style={{
-                    background: checklist[item.key] ? 'rgba(16, 185, 129, 0.2)' : 'rgba(0, 0, 0, 0.25)',
-                    border: `1px solid ${checklist[item.key] ? '#20C9BD' : 'rgba(255, 255, 255, 0.1)'}`,
+                    background: checklist[item.key] ? '#EAF1E8' : '#FFFFFF',
+                    border: checklist[item.key] ? '1px solid #287A45' : '1px solid rgba(8, 43, 41, 0.08)',
                     borderRadius: '10px',
                     padding: '8px 12px',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '10px',
                     cursor: 'pointer',
+                    boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)',
                     transition: 'all 0.18s ease'
                   }}
                 >
@@ -445,8 +494,8 @@ export const EvacuationCenter = () => {
                       width: '18px',
                       height: '18px',
                       borderRadius: '5px',
-                      background: checklist[item.key] ? '#20C9BD' : 'transparent',
-                      border: `1.5px solid ${checklist[item.key] ? '#20C9BD' : 'rgba(255, 255, 255, 0.4)'}`,
+                      background: checklist[item.key] ? '#287A45' : '#FFFFFF',
+                      border: `1.5px solid ${checklist[item.key] ? '#287A45' : 'rgba(8, 43, 41, 0.3)'}`,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -455,7 +504,7 @@ export const EvacuationCenter = () => {
                   >
                     {checklist[item.key] && <Check size={12} color="#FFFFFF" strokeWidth={3} />}
                   </div>
-                  <span style={{ fontSize: '0.74rem', fontWeight: 600, color: checklist[item.key] ? '#FFFFFF' : 'rgba(255, 255, 255, 0.7)' }}>
+                  <span style={{ fontSize: '0.74rem', fontWeight: 600, color: checklist[item.key] ? '#082B29' : '#718477' }}>
                     {item.label}
                   </span>
                 </div>
@@ -468,7 +517,7 @@ export const EvacuationCenter = () => {
             style={{
               width: '100%',
               height: '6px',
-              background: 'rgba(255, 255, 255, 0.1)',
+              background: '#EAF1E8',
               borderRadius: '4px',
               overflow: 'hidden'
             }}
@@ -477,7 +526,7 @@ export const EvacuationCenter = () => {
               style={{
                 width: `${packedPct}%`,
                 height: '100%',
-                background: packedPct === 100 ? '#20C9BD' : '#F59E0B',
+                background: packedPct === 100 ? '#287A45' : '#D97706',
                 borderRadius: '4px',
                 transition: 'width 0.4s ease'
               }}
@@ -487,14 +536,13 @@ export const EvacuationCenter = () => {
 
         {/* Civilian Safe Transit Corridors Status */}
         <div
+          className="neris-card"
           style={{
-            background: 'rgba(14, 38, 32, 0.72)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid rgba(56, 189, 248, 0.35)',
-            borderRadius: '18px',
-            padding: '20px 24px',
-            boxShadow: '0 8px 30px rgba(0, 0, 0, 0.35)',
+            background: '#F7F8F2',
+            borderRadius: '16px',
+            border: '1px solid rgba(8, 43, 41, 0.10)',
+            padding: '22px 24px',
+            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
             display: 'flex',
             flexDirection: 'column',
             gap: '12px'
@@ -502,8 +550,8 @@ export const EvacuationCenter = () => {
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Navigation size={18} color="#38BDF8" />
-              <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#FFFFFF', margin: 0 }}>
+              <Navigation size={18} color="#287A45" />
+              <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#082B29', margin: 0 }}>
                 Civilian Safe Transit Corridors
               </h3>
             </div>
@@ -513,9 +561,9 @@ export const EvacuationCenter = () => {
                 fontWeight: 800,
                 padding: '2px 8px',
                 borderRadius: '10px',
-                background: 'rgba(56, 189, 248, 0.2)',
-                color: '#38BDF8',
-                border: '1px solid rgba(56, 189, 248, 0.4)'
+                background: '#EAF1E8',
+                color: '#287A45',
+                border: '1px solid rgba(40, 122, 69, 0.25)'
               }}
             >
               TRAFFIC RADAR
@@ -527,10 +575,11 @@ export const EvacuationCenter = () => {
               <div
                 key={corridor.id}
                 style={{
-                  background: 'rgba(0, 0, 0, 0.24)',
+                  background: '#FFFFFF',
                   padding: '10px 14px',
                   borderRadius: '12px',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  border: '1px solid rgba(8, 43, 41, 0.08)',
+                  boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -539,14 +588,14 @@ export const EvacuationCenter = () => {
               >
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#FFFFFF' }}>
+                    <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#082B29' }}>
                       {corridor.corridor}
                     </span>
-                    <span style={{ fontSize: '0.65rem', color: '#38BDF8', fontWeight: 700 }}>
+                    <span style={{ fontSize: '0.68rem', color: '#287A45', fontWeight: 700 }}>
                       [{corridor.highway}]
                     </span>
                   </div>
-                  <p style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.7)', margin: '2px 0 0', lineHeight: 1.35 }}>
+                  <p style={{ fontSize: '0.74rem', color: '#718477', margin: '2px 0 0', lineHeight: 1.35 }}>
                     {corridor.advisory}
                   </p>
                 </div>
@@ -554,12 +603,12 @@ export const EvacuationCenter = () => {
                 <span
                   style={{
                     fontSize: '0.68rem',
-                    fontWeight: 900,
+                    fontWeight: 800,
                     padding: '3px 10px',
                     borderRadius: '10px',
-                    background: `${corridor.color}25`,
+                    background: `${corridor.color}15`,
                     color: corridor.color,
-                    border: `1px solid ${corridor.color}66`,
+                    border: `1px solid ${corridor.color}40`,
                     flexShrink: 0
                   }}
                 >
@@ -589,8 +638,8 @@ export const EvacuationCenter = () => {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Home size={20} color="#75E5D2" />
-            <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#FFFFFF', margin: 0 }}>
+            <Home size={20} color="#287A45" />
+            <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#082B29', margin: 0 }}>
               Designated Emergency Shelters
             </h2>
             <span
@@ -599,9 +648,9 @@ export const EvacuationCenter = () => {
                 fontWeight: 800,
                 padding: '2px 8px',
                 borderRadius: '10px',
-                background: 'rgba(16, 185, 129, 0.2)',
-                color: '#75E5D2',
-                border: '1px solid rgba(16, 185, 129, 0.4)'
+                background: '#EAF1E8',
+                color: '#287A45',
+                border: '1px solid rgba(40, 122, 69, 0.25)'
               }}
             >
               {filteredShelters.length} Available
@@ -614,24 +663,29 @@ export const EvacuationCenter = () => {
               { id: 'ALL', label: 'All Shelters' },
               { id: 'AVAILABLE', label: 'High Capacity (>100 beds)' },
               { id: 'MEDICAL', label: 'Medical Ward Ready' }
-            ].map((f) => (
-              <button
-                key={f.id}
-                onClick={() => setStatusFilter(f.id)}
-                style={{
-                  background: statusFilter === f.id ? 'rgba(52, 211, 153, 0.25)' : 'rgba(255, 255, 255, 0.08)',
-                  border: `1px solid ${statusFilter === f.id ? '#75E5D2' : 'rgba(255, 255, 255, 0.15)'}`,
-                  borderRadius: '8px',
-                  padding: '4px 10px',
-                  color: statusFilter === f.id ? '#75E5D2' : 'rgba(255, 255, 255, 0.75)',
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                  cursor: 'pointer'
-                }}
-              >
-                {f.label}
-              </button>
-            ))}
+            ].map((f) => {
+              const isActive = statusFilter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  onClick={() => setStatusFilter(f.id)}
+                  style={{
+                    background: isActive ? '#082B29' : '#FFFFFF',
+                    border: `1px solid ${isActive ? '#082B29' : 'rgba(8, 43, 41, 0.12)'}`,
+                    borderRadius: '8px',
+                    padding: '6px 12px',
+                    color: isActive ? '#D6FB00' : '#718477',
+                    fontSize: '0.74rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)',
+                    transition: 'all 0.18s ease'
+                  }}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -654,7 +708,7 @@ export const EvacuationCenter = () => {
           >
             <Search
               size={16}
-              color="rgba(255, 255, 255, 0.5)"
+              color="#718477"
               style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)' }}
             />
             <input
@@ -664,14 +718,15 @@ export const EvacuationCenter = () => {
               placeholder="Search by city, district, or relief camp name..."
               style={{
                 width: '100%',
-                background: 'rgba(10, 28, 22, 0.8)',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
+                background: '#FFFFFF',
+                border: '1px solid rgba(8, 43, 41, 0.15)',
                 borderRadius: '12px',
                 padding: '10px 14px 10px 38px',
-                color: '#FFFFFF',
-                fontSize: '0.8rem',
+                color: '#082B29',
+                fontSize: '0.84rem',
                 outline: 'none',
-                boxSizing: 'border-box'
+                boxSizing: 'border-box',
+                boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
               }}
             />
           </div>
@@ -684,41 +739,46 @@ export const EvacuationCenter = () => {
                 setStateFilter('all');
               }}
               style={{
-                background: selectedState === 'all' ? '#20C9BD' : 'rgba(255, 255, 255, 0.08)',
-                border: 'none',
+                background: selectedState === 'all' ? '#082B29' : '#FFFFFF',
+                border: `1px solid ${selectedState === 'all' ? '#082B29' : 'rgba(8, 43, 41, 0.12)'}`,
                 borderRadius: '8px',
                 padding: '6px 12px',
-                color: '#FFFFFF',
+                color: selectedState === 'all' ? '#D6FB00' : '#718477',
                 fontSize: '0.74rem',
                 fontWeight: 700,
                 cursor: 'pointer',
-                whiteSpace: 'nowrap'
+                whiteSpace: 'nowrap',
+                boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
               }}
             >
               All 8 States
             </button>
-            {nerStates?.filter(s => s.id !== 'all').map((st) => (
-              <button
-                key={st.id}
-                onClick={() => {
-                  setSelectedState(st.id);
-                  setStateFilter(st.id);
-                }}
-                style={{
-                  background: selectedState === st.id ? '#20C9BD' : 'rgba(255, 255, 255, 0.08)',
-                  border: 'none',
-                  borderRadius: '8px',
-                  padding: '6px 12px',
-                  color: '#FFFFFF',
-                  fontSize: '0.74rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap'
-                }}
-              >
-                {st.name}
-              </button>
-            ))}
+            {nerStates?.filter(s => s.id !== 'all').map((st) => {
+              const isActive = selectedState === st.id;
+              return (
+                <button
+                  key={st.id}
+                  onClick={() => {
+                    setSelectedState(st.id);
+                    setStateFilter(st.id);
+                  }}
+                  style={{
+                    background: isActive ? '#082B29' : '#FFFFFF',
+                    border: `1px solid ${isActive ? '#082B29' : 'rgba(8, 43, 41, 0.12)'}`,
+                    borderRadius: '8px',
+                    padding: '6px 12px',
+                    color: isActive ? '#D6FB00' : '#718477',
+                    fontSize: '0.74rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
+                  }}
+                >
+                  {st.name}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -739,14 +799,13 @@ export const EvacuationCenter = () => {
           return (
             <div
               key={shelter.id}
+              className="neris-card neris-card-interactive"
               style={{
-                background: 'rgba(14, 38, 32, 0.72)',
-                backdropFilter: 'blur(20px)',
-                WebkitBackdropFilter: 'blur(20px)',
-                border: '1px solid rgba(255, 255, 255, 0.14)',
-                borderRadius: '18px',
+                background: '#F7F8F2',
+                borderRadius: '16px',
+                border: '1px solid rgba(8, 43, 41, 0.10)',
                 padding: '22px',
-                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
+                boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
@@ -760,29 +819,29 @@ export const EvacuationCenter = () => {
                   <div>
                     <span
                       style={{
-                        fontSize: '0.65rem',
-                        fontWeight: 900,
-                        color: '#75E5D2',
+                        fontSize: '0.66rem',
+                        fontWeight: 800,
+                        color: '#718477',
                         textTransform: 'uppercase',
                         letterSpacing: '0.05em'
                       }}
                     >
                       {shelter.district}, {shelter.state.toUpperCase()}
                     </span>
-                    <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#FFFFFF', margin: '2px 0 0' }}>
+                    <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#082B29', margin: '2px 0 0' }}>
                       {shelter.name}
                     </h3>
                   </div>
 
                   <span
                     style={{
-                      fontSize: '0.65rem',
-                      fontWeight: 900,
+                      fontSize: '0.66rem',
+                      fontWeight: 800,
                       padding: '3px 8px',
-                      borderRadius: '10px',
-                      background: isHighOcc ? 'rgba(245, 158, 11, 0.2)' : 'rgba(16, 185, 129, 0.2)',
-                      color: isHighOcc ? '#F59E0B' : '#20C9BD',
-                      border: `1px solid ${isHighOcc ? '#F59E0B' : '#20C9BD'}55`,
+                      borderRadius: '8px',
+                      background: isHighOcc ? '#FEF3C7' : '#DCFCE7',
+                      color: isHighOcc ? '#92400E' : '#166534',
+                      border: `1px solid ${isHighOcc ? '#FCD34D' : '#86EFAC'}`,
                       whiteSpace: 'nowrap'
                     }}
                   >
@@ -790,27 +849,28 @@ export const EvacuationCenter = () => {
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.74rem', color: 'rgba(255, 255, 255, 0.7)', marginBottom: '12px' }}>
-                  <MapPin size={14} color="#75E5D2" />
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.74rem', color: '#718477', marginBottom: '12px' }}>
+                  <MapPin size={14} color="#287A45" />
                   <span>{shelter.address}</span>
                 </div>
 
                 {/* Real-Time Capacity Bar */}
                 <div
                   style={{
-                    background: 'rgba(0, 0, 0, 0.25)',
+                    background: '#FFFFFF',
                     padding: '12px 14px',
                     borderRadius: '12px',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    border: '1px solid rgba(8, 43, 41, 0.08)',
+                    boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)',
                     marginBottom: '12px'
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                    <span style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.75)' }}>
+                    <span style={{ fontSize: '0.72rem', color: '#718477', fontWeight: 600 }}>
                       Bed Availability:
                     </span>
-                    <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#FFFFFF' }}>
-                      <strong style={{ color: '#75E5D2' }}>{freeBeds} FREE</strong> / {shelter.totalCapacity} Total
+                    <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#082B29' }}>
+                      <strong style={{ color: '#287A45' }}>{freeBeds} FREE</strong> / {shelter.totalCapacity} Total
                     </span>
                   </div>
 
@@ -818,7 +878,7 @@ export const EvacuationCenter = () => {
                     style={{
                       width: '100%',
                       height: '7px',
-                      background: 'rgba(255, 255, 255, 0.1)',
+                      background: '#EAF1E8',
                       borderRadius: '4px',
                       overflow: 'hidden'
                     }}
@@ -827,7 +887,7 @@ export const EvacuationCenter = () => {
                       style={{
                         width: `${occPct}%`,
                         height: '100%',
-                        background: isHighOcc ? '#F59E0B' : '#20C9BD',
+                        background: isHighOcc ? '#D97706' : '#287A45',
                         borderRadius: '4px'
                       }}
                     />
@@ -837,19 +897,19 @@ export const EvacuationCenter = () => {
                 {/* Safe Ingress Route Notice */}
                 <div
                   style={{
-                    background: 'rgba(56, 189, 248, 0.1)',
-                    border: '1px solid rgba(56, 189, 248, 0.3)',
+                    background: '#EFF6FF',
+                    border: '1px solid rgba(59, 130, 246, 0.25)',
                     borderRadius: '10px',
                     padding: '8px 12px',
-                    fontSize: '0.72rem',
-                    color: '#BAE6FD',
+                    fontSize: '0.74rem',
+                    color: '#1E40AF',
                     marginBottom: '12px',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '8px'
                   }}
                 >
-                  <Navigation size={14} color="#38BDF8" style={{ flexShrink: 0 }} />
+                  <Navigation size={14} color="#2563EB" style={{ flexShrink: 0 }} />
                   <span><strong>Safe Route:</strong> {shelter.safeRoute}</span>
                 </div>
 
@@ -859,13 +919,14 @@ export const EvacuationCenter = () => {
                     <span
                       key={fac}
                       style={{
-                        fontSize: '0.65rem',
+                        fontSize: '0.66rem',
                         fontWeight: 700,
-                        padding: '2px 8px',
-                        borderRadius: '8px',
-                        background: 'rgba(255, 255, 255, 0.08)',
-                        color: 'rgba(255, 255, 255, 0.85)',
-                        border: '1px solid rgba(255, 255, 255, 0.1)'
+                        padding: '3px 8px',
+                        borderRadius: '6px',
+                        background: '#FFFFFF',
+                        color: '#082B29',
+                        border: '1px solid rgba(8, 43, 41, 0.10)',
+                        boxShadow: '0 1px 3px rgba(8, 43, 41, 0.03)'
                       }}
                     >
                       {fac}
@@ -881,27 +942,28 @@ export const EvacuationCenter = () => {
                   gridTemplateColumns: '1fr 1fr',
                   gap: '8px',
                   paddingTop: '12px',
-                  borderTop: '1px solid rgba(255, 255, 255, 0.1)'
+                  borderTop: '1px solid rgba(8, 43, 41, 0.10)'
                 }}
               >
                 <a
                   href={`tel:${shelter.officerPhone}`}
                   style={{
-                    background: 'rgba(255, 255, 255, 0.08)',
-                    border: '1px solid rgba(255, 255, 255, 0.15)',
+                    background: '#FFFFFF',
+                    border: '1px solid rgba(8, 43, 41, 0.15)',
                     borderRadius: '10px',
                     padding: '9px 12px',
-                    color: '#FFFFFF',
+                    color: '#082B29',
                     fontSize: '0.74rem',
                     fontWeight: 700,
                     textDecoration: 'none',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '6px'
+                    gap: '6px',
+                    boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
                   }}
                 >
-                  <Phone size={14} color="#75E5D2" />
+                  <Phone size={14} color="#287A45" />
                   <span>Call Officer</span>
                 </a>
 
@@ -911,21 +973,22 @@ export const EvacuationCenter = () => {
                     setStateFilter(shelter.state);
                   }}
                   style={{
-                    background: '#20C9BD',
+                    background: '#082B29',
                     border: 'none',
                     borderRadius: '10px',
                     padding: '9px 12px',
-                    color: '#FFFFFF',
+                    color: '#D6FB00',
                     fontSize: '0.74rem',
                     fontWeight: 800,
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '6px'
+                    gap: '6px',
+                    boxShadow: '0 4px 12px rgba(8, 43, 41, 0.15)'
                   }}
                 >
-                  <MapPin size={14} />
+                  <MapPin size={14} color="#D6FB00" />
                   <span>View on Map</span>
                 </button>
               </div>

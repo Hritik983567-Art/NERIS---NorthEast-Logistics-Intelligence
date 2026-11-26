@@ -135,8 +135,8 @@ export const Navbar = () => {
                     onClick={() => handleSelectTab(tab.id)}
                     style={{
                       width: '100%',
-                      background: isActive ? 'linear-gradient(135deg, #087F83, #20C9BD)' : tab.highlight ? 'rgba(220, 38, 38, 0.12)' : 'transparent',
-                      color: isActive ? '#FFFFFF' : tab.highlight ? '#DC2626' : 'var(--color-text)',
+                      background: isActive ? 'linear-gradient(135deg, #082B29, #287A45)' : tab.highlight ? 'rgba(220, 38, 38, 0.12)' : 'transparent',
+                      color: isActive ? '#D6FB00' : tab.highlight ? '#DC2626' : 'var(--color-text)',
                       fontWeight: isActive || tab.highlight ? 800 : 600
                     }}
                   >
@@ -208,12 +208,12 @@ export const Navbar = () => {
             {/* Authentic NERIS Mountain Triad Logo */}
             <div style={{ flexShrink: 0 }}>
               <svg width="28" height="20" viewBox="0 0 68 38" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <polygon points="12,36 24,14 36,36" stroke="#75E5D2" strokeWidth="2.8" fill="none" strokeLinejoin="round" />
-                <polygon points="24,14 20,22 28,22" fill="#20C9BD" />
-                <polygon points="22,36 38,4 54,36" stroke="#E5F5F2" strokeWidth="3.2" fill="none" strokeLinejoin="round" />
-                <polygon points="38,4 32,16 44,16" fill="#75E5D2" />
-                <polygon points="40,36 52,18 64,36" stroke="#75E5D2" strokeWidth="2.8" fill="none" strokeLinejoin="round" />
-                <polygon points="52,18 48,24 56,24" fill="#20C9BD" />
+                <polygon points="12,36 24,14 36,36" stroke="#D6FB00" strokeWidth="2.8" fill="none" strokeLinejoin="round" />
+                <polygon points="24,14 20,22 28,22" fill="#ECFFB6" />
+                <polygon points="22,36 38,4 54,36" stroke="#D6FB00" strokeWidth="3.2" fill="none" strokeLinejoin="round" />
+                <polygon points="38,4 32,16 44,16" fill="#ECFFB6" />
+                <polygon points="40,36 52,18 64,36" stroke="#D6FB00" strokeWidth="2.8" fill="none" strokeLinejoin="round" />
+                <polygon points="52,18 48,24 56,24" fill="#ECFFB6" />
               </svg>
             </div>
 
@@ -224,7 +224,7 @@ export const Navbar = () => {
                   style={{
                     fontSize: '1.15rem',
                     fontWeight: 900,
-                    color: '#E5F5F2',
+                    color: '#FFFFFF',
                     letterSpacing: '0.08em',
                     margin: 0
                   }}
@@ -237,7 +237,7 @@ export const Navbar = () => {
                     fontWeight: 800,
                     padding: '1px 5px',
                     borderRadius: '8px',
-                    background: isCitizen ? '#087F83' : '#20C9BD',
+                    background: isCitizen ? '#287A45' : '#087F83',
                     color: '#FFFFFF',
                     textTransform: 'uppercase'
                   }}
@@ -248,7 +248,7 @@ export const Navbar = () => {
               <p
                 style={{
                   fontSize: '0.62rem',
-                  color: '#91AAA9',
+                  color: 'rgba(255, 255, 255, 0.65)',
                   margin: '2px 0 0',
                   fontWeight: 600,
                   whiteSpace: 'nowrap',
@@ -299,21 +299,21 @@ export const Navbar = () => {
                 title={tab.label}
                 style={{
                   background: isActive
-                    ? 'linear-gradient(135deg, rgba(8, 127, 131, 0.9), rgba(32, 201, 189, 0.75))'
+                    ? 'linear-gradient(135deg, rgba(8, 43, 41, 0.95), rgba(40, 122, 69, 0.85))'
                     : isSos
                       ? 'rgba(239, 68, 68, 0.25)'
                       : 'rgba(18, 60, 67, 0.45)',
                   color: isActive
-                    ? '#FFFFFF'
+                    ? '#D6FB00'
                     : isSos
                       ? '#FCA5A5'
                       : '#E5F5F2',
                   border: isActive
-                    ? '1px solid rgba(117, 229, 210, 0.75)'
+                    ? '1px solid #D6FB00'
                     : isSos
                       ? '1px solid rgba(239, 68, 68, 0.5)'
                       : '1px solid rgba(117, 229, 210, 0.14)',
-                  boxShadow: isActive ? '0 4px 16px rgba(32, 201, 189, 0.4)' : 'none',
+                  boxShadow: isActive ? '0 0 12px rgba(214, 251, 0, 0.35)' : 'none',
                   borderRadius: '10px',
                   fontWeight: isActive || isSos ? 800 : 600,
                   transition: 'all 0.18s ease'
@@ -441,7 +441,7 @@ export const Navbar = () => {
                   height: '26px',
                   borderRadius: '50%',
                   background: isCitizen
-                    ? 'linear-gradient(135deg, #087F83, #20C9BD)'
+                    ? 'linear-gradient(135deg, #082B29, #287A45)'
                     : 'linear-gradient(135deg, #123C43, #087F83)',
                   color: '#FFF',
                   display: 'flex',

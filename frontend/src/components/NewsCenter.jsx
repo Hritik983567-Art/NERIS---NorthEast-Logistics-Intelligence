@@ -525,8 +525,8 @@ export const NewsCenter = () => {
         display: 'flex',
         flexDirection: 'column',
         gap: '20px',
-        backgroundColor: '#F0F4F8',
-        color: '#1F2937',
+        backgroundColor: '#EAF1E8',
+        color: '#082B29',
         fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
       }}
     >
@@ -542,10 +542,10 @@ export const NewsCenter = () => {
           justifyContent: 'space-between',
           flexWrap: 'wrap',
           gap: '16px',
-          background: '#F0F4F8',
-          borderRadius: '20px',
-          boxShadow: '-6px -6px 15px #FFFFFF, 6px 6px 15px #D1D9E6',
-          border: '1px solid rgba(255, 255, 255, 0.8)'
+          background: '#F7F8F2',
+          borderRadius: '16px',
+          boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+          border: '1px solid rgba(8, 43, 41, 0.10)'
         }}
       >
         {/* Left: Heading & Dynamic Article Count */}
@@ -559,8 +559,10 @@ export const NewsCenter = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: 'var(--news-green, #287A45)',
-              boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6'
+              color: '#287A45',
+              background: '#FFFFFF',
+              border: '1px solid rgba(8, 43, 41, 0.08)',
+              boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)'
             }}
           >
             <Newspaper size={22} />
@@ -572,7 +574,7 @@ export const NewsCenter = () => {
                   fontSize: 'clamp(1.35rem, 2.4vw, 1.65rem)',
                   fontWeight: 800,
                   margin: 0,
-                  color: '#1F2937',
+                  color: '#082B29',
                   letterSpacing: '-0.02em',
                   lineHeight: 1.2
                 }}
@@ -605,9 +607,9 @@ export const NewsCenter = () => {
               style={{
                 padding: '8px 16px',
                 borderRadius: '12px',
-                background: '#F0F4F8',
-                border: '1px solid rgba(209, 217, 230, 0.8)',
-                color: '#2563EB',
+                background: '#FFFFFF',
+                border: '1px solid rgba(8, 43, 41, 0.10)',
+                color: '#082B29',
                 fontSize: '0.78rem',
                 fontWeight: 700,
                 display: 'flex',
@@ -616,7 +618,7 @@ export const NewsCenter = () => {
                 cursor: 'pointer'
               }}
             >
-              <UploadCloud size={14} />
+              <UploadCloud size={14} color="#287A45" />
               <span>Upload Bulletin</span>
             </button>
           )}
@@ -629,9 +631,9 @@ export const NewsCenter = () => {
             style={{
               padding: '8px 18px',
               borderRadius: '12px',
-              background: '#F0F4F8',
-              border: '1px solid rgba(209, 217, 230, 0.8)',
-              color: 'var(--news-green, #287A45)',
+              background: '#FFFFFF',
+              border: '1px solid rgba(8, 43, 41, 0.10)',
+              color: '#082B29',
               fontSize: '0.78rem',
               fontWeight: 800,
               cursor: isLoading ? 'not-allowed' : 'pointer',
@@ -639,8 +641,8 @@ export const NewsCenter = () => {
               alignItems: 'center',
               gap: '6px',
               boxShadow: isLoading
-                ? 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6'
-                : '-3px -3px 8px #FFFFFF, 3px 3px 8px #D1D9E6',
+                ? 'inset 0 1px 3px rgba(8, 43, 41, 0.12)'
+                : '0 2px 8px rgba(8, 43, 41, 0.04)',
               transition: 'all 0.15s ease'
             }}
             title="Synchronize live regional news feed"
@@ -732,10 +734,10 @@ export const NewsCenter = () => {
         className="soft-surface"
         style={{
           padding: '16px 20px',
-          background: '#F0F4F8',
-          borderRadius: '18px',
-          boxShadow: '-6px -6px 15px #FFFFFF, 6px 6px 15px #D1D9E6',
-          border: '1px solid rgba(255, 255, 255, 0.8)'
+          background: '#F7F8F2',
+          borderRadius: '16px',
+          boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+          border: '1px solid rgba(8, 43, 41, 0.10)'
         }}
         aria-label="News Categories Navigation"
       >
@@ -758,6 +760,7 @@ export const NewsCenter = () => {
                 onClick={() => setSelectedCategory(cat.id)}
                 title={categoryLabel}
                 aria-label={categoryLabel}
+                className={`neris-card-interactive ${isSelected ? 'neris-card-selected' : ''}`}
                 style={{
                   width: '44px',
                   height: '44px',
@@ -767,15 +770,15 @@ export const NewsCenter = () => {
                   justifyContent: 'center',
                   cursor: 'pointer',
                   flexShrink: 0,
-                  background: isSelected ? 'var(--news-light-green, #EAF7EF)' : '#F0F4F8',
-                  color: isSelected ? 'var(--news-green, #287A45)' : '#526456',
+                  background: isSelected ? '#082B29' : '#FFFFFF',
+                  color: isSelected ? '#D6FB00' : '#718477',
                   border: isSelected
-                    ? '2px solid var(--news-green, #287A45)'
-                    : '1px solid rgba(214, 227, 211, 0.8)',
+                    ? '2px solid #D6FB00'
+                    : '1px solid rgba(8, 43, 41, 0.10)',
                   boxShadow: isSelected
-                    ? 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px rgba(40, 122, 69, 0.25)'
-                    : '-2px -2px 5px #FFFFFF, 2px 2px 5px #D1D9E6',
-                  transition: 'all 0.15s ease'
+                    ? '0 0 0 2px rgba(214, 251, 0, 0.35), 0 4px 12px rgba(8, 43, 41, 0.15)'
+                    : '0 2px 6px rgba(8, 43, 41, 0.04)',
+                  transition: 'all 0.18s ease'
                 }}
               >
                 <IconComponent size={20} />
@@ -792,10 +795,10 @@ export const NewsCenter = () => {
         className="soft-surface"
         style={{
           padding: '16px 20px',
-          background: '#F0F4F8',
-          borderRadius: '18px',
-          boxShadow: '-6px -6px 15px #FFFFFF, 6px 6px 15px #D1D9E6',
-          border: '1px solid rgba(255, 255, 255, 0.8)',
+          background: '#F7F8F2',
+          borderRadius: '16px',
+          boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+          border: '1px solid rgba(8, 43, 41, 0.10)',
           display: 'flex',
           flexDirection: 'column',
           gap: '12px'
@@ -811,7 +814,7 @@ export const NewsCenter = () => {
         >
           {/* Location Filter */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <label style={{ fontSize: '0.68rem', fontWeight: 800, color: '#4B5563', textTransform: 'uppercase' }}>
+            <label style={{ fontSize: '0.68rem', fontWeight: 800, color: '#718477', textTransform: 'uppercase' }}>
               Location
             </label>
             <select
@@ -829,12 +832,12 @@ export const NewsCenter = () => {
                 height: '38px',
                 padding: '0 12px',
                 borderRadius: '10px',
-                border: '1px solid rgba(209, 217, 230, 0.8)',
-                background: '#F0F4F8',
-                color: '#1F2937',
+                border: '1px solid rgba(8, 43, 41, 0.10)',
+                background: '#FFFFFF',
+                color: '#082B29',
                 fontSize: '0.80rem',
                 fontWeight: 700,
-                boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6',
+                boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
                 cursor: 'pointer'
               }}
             >
@@ -848,7 +851,7 @@ export const NewsCenter = () => {
 
           {/* Severity Filter */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <label style={{ fontSize: '0.68rem', fontWeight: 800, color: '#4B5563', textTransform: 'uppercase' }}>
+            <label style={{ fontSize: '0.68rem', fontWeight: 800, color: '#718477', textTransform: 'uppercase' }}>
               Severity
             </label>
             <select
@@ -858,12 +861,12 @@ export const NewsCenter = () => {
                 height: '38px',
                 padding: '0 12px',
                 borderRadius: '10px',
-                border: '1px solid rgba(209, 217, 230, 0.8)',
-                background: '#F0F4F8',
-                color: '#1F2937',
+                border: '1px solid rgba(8, 43, 41, 0.10)',
+                background: '#FFFFFF',
+                color: '#082B29',
                 fontSize: '0.80rem',
                 fontWeight: 700,
-                boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6',
+                boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
                 cursor: 'pointer'
               }}
             >
@@ -877,7 +880,7 @@ export const NewsCenter = () => {
 
           {/* Language Filter */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <label style={{ fontSize: '0.68rem', fontWeight: 800, color: '#4B5563', textTransform: 'uppercase' }}>
+            <label style={{ fontSize: '0.68rem', fontWeight: 800, color: '#718477', textTransform: 'uppercase' }}>
               Language
             </label>
             <select
@@ -887,12 +890,12 @@ export const NewsCenter = () => {
                 height: '38px',
                 padding: '0 12px',
                 borderRadius: '10px',
-                border: '1px solid rgba(209, 217, 230, 0.8)',
-                background: '#F0F4F8',
-                color: '#1F2937',
+                border: '1px solid rgba(8, 43, 41, 0.10)',
+                background: '#FFFFFF',
+                color: '#082B29',
                 fontSize: '0.80rem',
                 fontWeight: 700,
-                boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6',
+                boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
                 cursor: 'pointer'
               }}
             >
@@ -909,7 +912,7 @@ export const NewsCenter = () => {
         {/* Row 2: Sort By */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', paddingTop: '4px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: '220px' }}>
-            <label style={{ fontSize: '0.68rem', fontWeight: 800, color: '#4B5563', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
+            <label style={{ fontSize: '0.68rem', fontWeight: 800, color: '#718477', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
               Sort By:
             </label>
             <select
@@ -921,12 +924,12 @@ export const NewsCenter = () => {
                 maxWidth: '320px',
                 padding: '0 12px',
                 borderRadius: '10px',
-                border: '1px solid rgba(209, 217, 230, 0.8)',
-                background: '#F0F4F8',
-                color: '#1F2937',
+                border: '1px solid rgba(8, 43, 41, 0.10)',
+                background: '#FFFFFF',
+                color: '#082B29',
                 fontSize: '0.80rem',
                 fontWeight: 700,
-                boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6',
+                boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
                 cursor: 'pointer'
               }}
             >
@@ -948,7 +951,7 @@ export const NewsCenter = () => {
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#2563EB',
+                color: '#287A45',
                 fontSize: '0.74rem',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -969,8 +972,9 @@ export const NewsCenter = () => {
         style={{
           padding: '10px 18px',
           borderRadius: '14px',
-          background: '#F0F4F8',
-          boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6',
+          background: '#FFFFFF',
+          boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
+          border: '1px solid rgba(8, 43, 41, 0.08)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -981,7 +985,7 @@ export const NewsCenter = () => {
       >
         {/* Left: Concise Source Disclaimer */}
         <div
-          style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#4B5563' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#718477' }}
           title="External reports are informational and should be independently verified with official disaster authorities."
         >
           <Info size={15} color="#854D0E" />
@@ -1005,7 +1009,7 @@ export const NewsCenter = () => {
           >
             Scheduled Sync: Active
           </span>
-          <span style={{ color: '#4B5563', fontSize: '0.72rem' }}>
+          <span style={{ color: '#718477', fontSize: '0.72rem' }}>
             Updated {formatSyncTime(lastRetrievedAt)}
           </span>
           <span style={{ fontWeight: 800, color: 'var(--news-green, #287A45)', fontSize: '0.74rem' }}>
@@ -1019,12 +1023,12 @@ export const NewsCenter = () => {
       {/* ================================================================== */}
       {featuredArticle && !isLoading && (
         <section
-          className="soft-surface"
+          className="soft-surface neris-card-interactive"
           style={{
-            background: '#F0F4F8',
-            borderRadius: '20px',
-            boxShadow: '-6px -6px 15px #FFFFFF, 6px 6px 15px #D1D9E6',
-            border: '1px solid rgba(255, 255, 255, 0.8)',
+            background: '#F7F8F2',
+            borderRadius: '16px',
+            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+            border: '1px solid rgba(8, 43, 41, 0.10)',
             padding: '22px',
             position: 'relative'
           }}
@@ -1066,7 +1070,7 @@ export const NewsCenter = () => {
                 >
                   {getLocalizedCategory(featuredArticle.category, lang)} · {getLocalizedSeverity(featuredArticle.severity, lang)}
                 </span>
-                <span style={{ fontSize: '0.72rem', color: '#4B5563', fontWeight: 700 }}>
+                <span style={{ fontSize: '0.72rem', color: '#718477', fontWeight: 700 }}>
                   📍 {getLocalizedLocation(featuredArticle.location, lang)}
                 </span>
                 {featuredArticle.original_language && (
@@ -1090,7 +1094,7 @@ export const NewsCenter = () => {
                 style={{
                   fontSize: 'clamp(1.15rem, 2vw, 1.4rem)',
                   fontWeight: 800,
-                  color: '#1F2937',
+                  color: '#082B29',
                   lineHeight: 1.35,
                   margin: 0,
                   cursor: 'pointer'
@@ -1100,13 +1104,13 @@ export const NewsCenter = () => {
               </h2>
 
               {/* Clean Summary (no title repetition, no boilerplate) */}
-              <p style={{ fontSize: '0.82rem', color: '#4B5563', lineHeight: 1.5, margin: 0 }}>
+              <p style={{ fontSize: '0.82rem', color: '#718477', lineHeight: 1.5, margin: 0 }}>
                 {cleanSummary(getLocalizedNewsText(featuredArticle.summary, lang), featuredArticle.title)}
               </p>
 
               {/* Publisher & Clean Publication Date */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.74rem', color: '#6B7280' }}>
-                <span>Source: <strong style={{ color: '#1F2937' }}>{featuredArticle.source}</strong></span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.74rem', color: '#718477' }}>
+                <span>Source: <strong style={{ color: '#082B29' }}>{featuredArticle.source}</strong></span>
                 <span>•</span>
                 <span>{formatDisplayDate(featuredArticle.published_at)}</span>
               </div>
@@ -1119,8 +1123,8 @@ export const NewsCenter = () => {
                   style={{
                     padding: '8px 18px',
                     borderRadius: '10px',
-                    background: 'var(--news-green, #287A45)',
-                    color: '#FFFFFF',
+                    background: '#082B29',
+                    color: '#D6FB00',
                     fontSize: '0.78rem',
                     fontWeight: 800,
                     border: 'none',
@@ -1128,7 +1132,7 @@ export const NewsCenter = () => {
                     alignItems: 'center',
                     gap: '6px',
                     cursor: 'pointer',
-                    boxShadow: '-2px -2px 6px #FFFFFF, 2px 2px 6px rgba(40, 122, 69, 0.35)'
+                    boxShadow: '0 2px 8px rgba(8, 43, 41, 0.20)'
                   }}
                 >
                   <BookOpen size={14} />
@@ -1143,9 +1147,9 @@ export const NewsCenter = () => {
                   style={{
                     padding: '8px 14px',
                     borderRadius: '10px',
-                    background: '#F0F4F8',
-                    border: '1px solid rgba(209, 217, 230, 0.8)',
-                    color: 'var(--news-green, #287A45)',
+                    background: '#FFFFFF',
+                    border: '1px solid rgba(8, 43, 41, 0.10)',
+                    color: '#082B29',
                     fontSize: '0.78rem',
                     fontWeight: 700,
                     textDecoration: 'none',
@@ -1154,7 +1158,7 @@ export const NewsCenter = () => {
                     gap: '6px'
                   }}
                 >
-                  <ExternalLink size={13} />
+                  <ExternalLink size={13} color="#287A45" />
                   <span>Source</span>
                 </a>
 
@@ -1164,8 +1168,8 @@ export const NewsCenter = () => {
                   style={{
                     padding: '8px 12px',
                     borderRadius: '10px',
-                    background: '#F0F4F8',
-                    border: '1px solid rgba(209, 217, 230, 0.8)',
+                    background: '#FFFFFF',
+                    border: '1px solid rgba(8, 43, 41, 0.10)',
                     color: '#854D0E',
                     fontSize: '0.76rem',
                     fontWeight: 700,
@@ -1176,7 +1180,7 @@ export const NewsCenter = () => {
                   }}
                   title="Flag as Unverified Report for Field Investigation"
                 >
-                  <FileWarning size={13} />
+                  <FileWarning size={13} color="#D97706" />
                   <span>Investigate</span>
                 </button>
               </div>
@@ -1191,7 +1195,7 @@ export const NewsCenter = () => {
                 borderRadius: '14px',
                 overflow: 'hidden',
                 cursor: 'pointer',
-                boxShadow: '-3px -3px 8px #FFFFFF, 3px 3px 8px #D1D9E6'
+                boxShadow: '0 2px 8px rgba(8, 43, 41, 0.08)'
               }}
             >
               <img
@@ -1211,9 +1215,11 @@ export const NewsCenter = () => {
           style={{
             padding: '40px',
             textAlign: 'center',
-            color: '#4B5563',
-            background: '#F0F4F8',
-            borderRadius: '18px'
+            color: '#718477',
+            background: '#F7F8F2',
+            borderRadius: '16px',
+            border: '1px solid rgba(8, 43, 41, 0.10)',
+            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)'
           }}
         >
           <RefreshCw size={28} className="spin-animation" style={{ margin: '0 auto 10px', color: 'var(--news-green, #287A45)' }} />
@@ -1228,17 +1234,18 @@ export const NewsCenter = () => {
           style={{
             padding: '40px 24px',
             textAlign: 'center',
-            color: '#4B5563',
-            background: '#F0F4F8',
-            borderRadius: '18px',
-            boxShadow: '-4px -4px 10px #FFFFFF, 4px 4px 10px #D1D9E6'
+            color: '#718477',
+            background: '#F7F8F2',
+            borderRadius: '16px',
+            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+            border: '1px solid rgba(8, 43, 41, 0.10)'
           }}
         >
-          <FileWarning size={36} color="#9CA3AF" style={{ margin: '0 auto 10px' }} />
-          <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1F2937', margin: 0 }}>
+          <FileWarning size={36} color="#718477" style={{ margin: '0 auto 10px' }} />
+          <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#082B29', margin: 0 }}>
             No Matching News Reports
           </h3>
-          <p style={{ fontSize: '0.80rem', margin: '6px 0 16px', color: '#6B7280' }}>
+          <p style={{ fontSize: '0.80rem', margin: '6px 0 16px', color: '#718477' }}>
             No reports matched your selected category, location, or severity filter.
           </p>
           <button
@@ -1252,8 +1259,8 @@ export const NewsCenter = () => {
             style={{
               padding: '8px 18px',
               borderRadius: '10px',
-              background: 'var(--news-green, #287A45)',
-              color: '#FFFFFF',
+              background: '#082B29',
+              color: '#D6FB00',
               fontSize: '0.78rem',
               fontWeight: 800,
               border: 'none',
@@ -1286,20 +1293,20 @@ export const NewsCenter = () => {
             return (
               <article
                 key={article.id}
-                className="soft-surface"
+                className="soft-surface neris-card-interactive"
                 onClick={() => setActiveArticleModal(article)}
                 style={{
-                  background: '#F0F4F8',
-                  borderRadius: '18px',
-                  boxShadow: '-4px -4px 10px #FFFFFF, 4px 4px 10px #D1D9E6',
-                  border: '1px solid rgba(255, 255, 255, 0.8)',
+                  background: '#F7F8F2',
+                  borderRadius: '16px',
+                  boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+                  border: '1px solid rgba(8, 43, 41, 0.10)',
                   padding: '20px',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
                   gap: '14px',
                   cursor: 'pointer',
-                  transition: 'transform 0.15s ease'
+                  transition: 'all 0.2s ease'
                 }}
               >
                 <div>
@@ -1317,7 +1324,7 @@ export const NewsCenter = () => {
                       >
                         {getLocalizedCategory(article.category, lang)} · {getLocalizedSeverity(article.severity, lang)}
                       </span>
-                      <span style={{ fontSize: '0.68rem', color: '#4B5563', fontWeight: 600 }}>
+                      <span style={{ fontSize: '0.68rem', color: '#718477', fontWeight: 600 }}>
                         📍 {getLocalizedLocation(article.location, lang)}
                       </span>
                     </div>
@@ -1342,7 +1349,7 @@ export const NewsCenter = () => {
                       borderRadius: '12px',
                       overflow: 'hidden',
                       marginBottom: '12px',
-                      boxShadow: 'inset -1px -1px 3px #FFFFFF, inset 1px 1px 3px #D1D9E6'
+                      boxShadow: '0 2px 6px rgba(8, 43, 41, 0.06)'
                     }}
                   >
                     <img
@@ -1357,7 +1364,7 @@ export const NewsCenter = () => {
                     style={{
                       fontSize: '0.98rem',
                       fontWeight: 800,
-                      color: '#1F2937',
+                      color: '#082B29',
                       lineHeight: 1.35,
                       margin: '0 0 6px',
                       display: '-webkit-box',
@@ -1373,7 +1380,7 @@ export const NewsCenter = () => {
                   <p
                     style={{
                       fontSize: '0.78rem',
-                      color: '#4B5563',
+                      color: '#718477',
                       lineHeight: 1.45,
                       margin: 0,
                       display: '-webkit-box',
@@ -1387,10 +1394,10 @@ export const NewsCenter = () => {
                 </div>
 
                 {/* Bottom Metadata & Actions */}
-                <div style={{ paddingTop: '10px', borderTop: '1px solid rgba(209, 217, 230, 0.7)' }}>
+                <div style={{ paddingTop: '10px', borderTop: '1px solid rgba(8, 43, 41, 0.10)' }}>
                   {/* Publisher & Clean Publication Date (NO Raw UTC Timestamps!) */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.72rem', color: '#6B7280', marginBottom: '10px' }}>
-                    <span style={{ fontWeight: 700, color: '#1F2937' }}>{article.source}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.72rem', color: '#718477', marginBottom: '10px' }}>
+                    <span style={{ fontWeight: 700, color: '#082B29' }}>{article.source}</span>
                     <span>{formatDisplayDate(article.published_at)}</span>
                   </div>
 
@@ -1406,8 +1413,8 @@ export const NewsCenter = () => {
                         flex: 1,
                         height: '34px',
                         borderRadius: '10px',
-                        background: 'var(--news-green, #287A45)',
-                        color: '#FFFFFF',
+                        background: '#082B29',
+                        color: '#D6FB00',
                         fontSize: '0.76rem',
                         fontWeight: 800,
                         border: 'none',
@@ -1416,7 +1423,7 @@ export const NewsCenter = () => {
                         justifyContent: 'center',
                         gap: '6px',
                         cursor: 'pointer',
-                        boxShadow: '-2px -2px 5px #FFFFFF, 2px 2px 5px rgba(40, 122, 69, 0.3)'
+                        boxShadow: '0 2px 8px rgba(8, 43, 41, 0.20)'
                       }}
                     >
                       <BookOpen size={13} />
@@ -1433,9 +1440,9 @@ export const NewsCenter = () => {
                         height: '34px',
                         padding: '0 12px',
                         borderRadius: '10px',
-                        background: '#F0F4F8',
-                        border: '1px solid rgba(209, 217, 230, 0.8)',
-                        color: 'var(--news-green, #287A45)',
+                        background: '#FFFFFF',
+                        border: '1px solid rgba(8, 43, 41, 0.10)',
+                        color: '#082B29',
                         fontSize: '0.74rem',
                         fontWeight: 700,
                         display: 'flex',
@@ -1444,7 +1451,7 @@ export const NewsCenter = () => {
                         textDecoration: 'none'
                       }}
                     >
-                      <ExternalLink size={13} />
+                      <ExternalLink size={13} color="#287A45" />
                       <span>Source</span>
                     </a>
 
@@ -1458,8 +1465,8 @@ export const NewsCenter = () => {
                         height: '34px',
                         padding: '0 10px',
                         borderRadius: '10px',
-                        background: isLeadAdded ? 'var(--news-light-green, #EAF7EF)' : '#F0F4F8',
-                        border: `1px solid ${isLeadAdded ? '#BBF7D0' : 'rgba(209, 217, 230, 0.8)'}`,
+                        background: isLeadAdded ? 'var(--news-light-green, #EAF7EF)' : '#FFFFFF',
+                        border: `1px solid ${isLeadAdded ? '#BBF7D0' : 'rgba(8, 43, 41, 0.10)'}`,
                         color: isLeadAdded ? 'var(--news-green, #287A45)' : '#854D0E',
                         fontSize: '0.72rem',
                         fontWeight: 700,
@@ -1470,7 +1477,7 @@ export const NewsCenter = () => {
                       }}
                       title="Flag as Unverified Report for Field Investigation"
                     >
-                      {isLeadAdded ? <CheckCircle2 size={13} /> : <FileWarning size={13} />}
+                      {isLeadAdded ? <CheckCircle2 size={13} /> : <FileWarning size={13} color="#D97706" />}
                       <span>{isLeadAdded ? 'Logged' : 'Investigate'}</span>
                     </button>
                   </div>
@@ -1487,12 +1494,13 @@ export const NewsCenter = () => {
       {!isLoading && feedArticles.length > PAGE_SIZE && (
         <nav
           aria-label="News Page Navigation"
-          className="soft-well"
+          className="soft-surface"
           style={{
             padding: '14px 20px',
             borderRadius: '16px',
-            background: '#F0F4F8',
-            boxShadow: 'inset -2px -2px 6px #FFFFFF, inset 2px 2px 6px #D1D9E6',
+            background: '#F7F8F2',
+            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+            border: '1px solid rgba(8, 43, 41, 0.10)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -1501,7 +1509,7 @@ export const NewsCenter = () => {
           }}
         >
           {/* Article count summary */}
-          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#4B5563' }}>
+          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#718477' }}>
             Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, feedArticles.length)} of {feedArticles.length} reports
           </span>
 
@@ -1517,9 +1525,9 @@ export const NewsCenter = () => {
                 borderRadius: '8px',
                 fontSize: '0.78rem',
                 fontWeight: 700,
-                background: '#F0F4F8',
-                border: '1px solid rgba(209, 217, 230, 0.8)',
-                color: currentPage === 1 ? '#9CA3AF' : '#1F2937',
+                background: '#FFFFFF',
+                border: '1px solid rgba(8, 43, 41, 0.10)',
+                color: currentPage === 1 ? '#9CA3AF' : '#082B29',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '4px',
@@ -1548,12 +1556,12 @@ export const NewsCenter = () => {
                     fontSize: '0.80rem',
                     fontWeight: 800,
                     cursor: 'pointer',
-                    background: isCurrent ? 'var(--news-green, #287A45)' : '#F0F4F8',
-                    color: isCurrent ? '#FFFFFF' : '#4B5563',
-                    border: isCurrent ? 'none' : '1px solid rgba(209, 217, 230, 0.8)',
+                    background: isCurrent ? '#082B29' : '#FFFFFF',
+                    color: isCurrent ? '#D6FB00' : '#082B29',
+                    border: isCurrent ? '1.5px solid #082B29' : '1px solid rgba(8, 43, 41, 0.10)',
                     boxShadow: isCurrent
-                      ? 'inset 1px 1px 3px rgba(0,0,0,0.2)'
-                      : '-2px -2px 4px #FFFFFF, 2px 2px 4px #D1D9E6',
+                      ? '0 2px 8px rgba(8, 43, 41, 0.20)'
+                      : '0 2px 6px rgba(8, 43, 41, 0.04)',
                     transition: 'all 0.15s ease'
                   }}
                 >
@@ -1572,9 +1580,9 @@ export const NewsCenter = () => {
                 borderRadius: '8px',
                 fontSize: '0.78rem',
                 fontWeight: 700,
-                background: '#F0F4F8',
-                border: '1px solid rgba(209, 217, 230, 0.8)',
-                color: currentPage === totalPages ? '#9CA3AF' : '#1F2937',
+                background: '#FFFFFF',
+                border: '1px solid rgba(8, 43, 41, 0.10)',
+                color: currentPage === totalPages ? '#9CA3AF' : '#082B29',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '4px',
@@ -1597,7 +1605,7 @@ export const NewsCenter = () => {
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(0,0,0,0.5)',
+            background: 'rgba(8, 43, 41, 0.5)',
             backdropFilter: 'blur(4px)',
             zIndex: 1000,
             display: 'flex',
@@ -1616,13 +1624,13 @@ export const NewsCenter = () => {
             style={{
               width: '100%',
               maxWidth: '680px',
-              background: '#F0F4F8',
+              background: '#F7F8F2',
               padding: '24px',
-              borderRadius: '20px',
-              boxShadow: '-8px -8px 20px #FFFFFF, 8px 8px 20px rgba(0,0,0,0.2)',
+              borderRadius: '16px',
+              boxShadow: '0 12px 36px rgba(8, 43, 41, 0.20)',
               maxHeight: '90vh',
               overflowY: 'auto',
-              border: '1px solid rgba(255, 255, 255, 0.9)'
+              border: '1px solid rgba(8, 43, 41, 0.10)'
             }}
           >
             {/* Modal Header */}
@@ -1640,12 +1648,12 @@ export const NewsCenter = () => {
                   >
                     {getLocalizedCategory(activeArticleModal.category, lang)} · {getLocalizedSeverity(activeArticleModal.severity, lang)}
                   </span>
-                  <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#4B5563' }}>
+                  <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#718477' }}>
                     📍 {getLocalizedLocation(activeArticleModal.location, lang)}
                   </span>
                 </div>
 
-                <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#1F2937', lineHeight: 1.35, margin: 0 }}>
+                <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#082B29', lineHeight: 1.35, margin: 0 }}>
                   {stripHtmlTags(getLocalizedNewsText(activeArticleModal.title, lang))}
                 </h2>
               </div>
@@ -1660,7 +1668,7 @@ export const NewsCenter = () => {
                   border: 'none',
                   fontSize: '1.2rem',
                   cursor: 'pointer',
-                  color: '#6B7280',
+                  color: '#718477',
                   padding: '4px'
                 }}
               >
@@ -1678,7 +1686,7 @@ export const NewsCenter = () => {
             </div>
 
             {/* Summary */}
-            <p style={{ fontSize: '0.88rem', color: '#1F2937', lineHeight: 1.6, margin: '0 0 16px', fontWeight: 500 }}>
+            <p style={{ fontSize: '0.88rem', color: '#374151', lineHeight: 1.6, margin: '0 0 16px', fontWeight: 500 }}>
               {cleanSummary(getLocalizedNewsText(activeArticleModal.summary, lang), activeArticleModal.title)}
             </p>
 
@@ -1735,19 +1743,20 @@ export const NewsCenter = () => {
               style={{
                 padding: '10px 14px',
                 borderRadius: '10px',
-                background: '#F0F4F8',
-                boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6',
+                background: '#FFFFFF',
+                boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)',
+                border: '1px solid rgba(8, 43, 41, 0.08)',
                 fontSize: '0.74rem',
-                color: '#6B7280',
+                color: '#718477',
                 marginBottom: '16px'
               }}
             >
-              <div>Publisher: <strong style={{ color: '#1F2937' }}>{activeArticleModal.source}</strong></div>
-              <div>Published: <strong style={{ color: '#1F2937' }}>{formatDisplayDate(activeArticleModal.published_at)}</strong></div>
+              <div>Publisher: <strong style={{ color: '#082B29' }}>{activeArticleModal.source}</strong></div>
+              <div>Published: <strong style={{ color: '#082B29' }}>{formatDisplayDate(activeArticleModal.published_at)}</strong></div>
             </div>
 
             {/* Actions */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', paddingTop: '10px', borderTop: '1px solid rgba(209, 217, 230, 0.8)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', paddingTop: '10px', borderTop: '1px solid rgba(8, 43, 41, 0.10)' }}>
               <a
                 href={resolveSourceUrl(activeArticleModal)}
                 target="_blank"
@@ -1756,14 +1765,16 @@ export const NewsCenter = () => {
                 style={{
                   padding: '8px 16px',
                   borderRadius: '10px',
-                  background: 'var(--news-green, #287A45)',
-                  color: '#FFFFFF',
+                  background: '#082B29',
+                  color: '#D6FB00',
                   fontSize: '0.78rem',
                   fontWeight: 800,
                   textDecoration: 'none',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px'
+                  gap: '6px',
+                  border: 'none',
+                  boxShadow: '0 2px 8px rgba(8, 43, 41, 0.20)'
                 }}
               >
                 <ExternalLink size={14} />
@@ -1776,7 +1787,7 @@ export const NewsCenter = () => {
                 style={{
                   padding: '8px 14px',
                   borderRadius: '10px',
-                  background: '#F0F4F8',
+                  background: '#FFFFFF',
                   border: '1px solid #D97706',
                   color: '#854D0E',
                   fontSize: '0.76rem',
@@ -1787,7 +1798,7 @@ export const NewsCenter = () => {
                   cursor: 'pointer'
                 }}
               >
-                <FileWarning size={14} />
+                <FileWarning size={14} color="#D97706" />
                 <span>Flag for Field Investigation</span>
               </button>
             </div>
@@ -1803,7 +1814,7 @@ export const NewsCenter = () => {
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(0,0,0,0.5)',
+            background: 'rgba(8, 43, 41, 0.5)',
             backdropFilter: 'blur(4px)',
             zIndex: 1000,
             display: 'flex',
@@ -1820,24 +1831,24 @@ export const NewsCenter = () => {
               maxWidth: '620px',
               width: '100%',
               padding: '24px',
-              borderRadius: '20px',
-              background: '#F0F4F8',
-              boxShadow: '-8px -8px 20px #FFFFFF, 8px 8px 20px rgba(0,0,0,0.2)',
+              borderRadius: '16px',
+              background: '#F7F8F2',
+              boxShadow: '0 12px 36px rgba(8, 43, 41, 0.20)',
               maxHeight: '90vh',
               overflowY: 'auto',
-              border: '1px solid rgba(255, 255, 255, 0.9)'
+              border: '1px solid rgba(8, 43, 41, 0.10)'
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid #D1D9E6', paddingBottom: '12px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid rgba(8, 43, 41, 0.10)', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <UploadCloud size={22} color="var(--news-green, #287A45)" />
-                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#1F2937' }}>
+                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#082B29' }}>
                   Upload Field News Bulletin
                 </h3>
               </div>
               <button
                 onClick={() => setShowUploadModal(false)}
-                style={{ background: 'none', border: 'none', color: '#6B7280', cursor: 'pointer', padding: '4px' }}
+                style={{ background: 'none', border: 'none', color: '#718477', cursor: 'pointer', padding: '4px' }}
               >
                 <X size={20} />
               </button>
@@ -1845,7 +1856,7 @@ export const NewsCenter = () => {
 
             <form onSubmit={handleUploadNewsSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 800, marginBottom: '4px', color: '#4B5563' }}>
+                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 800, marginBottom: '4px', color: '#718477' }}>
                   Headline <span style={{ color: '#DC2626' }}>*</span>
                 </label>
                 <input
@@ -1854,12 +1865,12 @@ export const NewsCenter = () => {
                   placeholder="e.g. Sela Pass Clearance Operations Accelerated by BRO"
                   value={uploadForm.title}
                   onChange={(e) => setUploadForm({ ...uploadForm, title: e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #D1D9E6', background: '#F0F4F8', fontSize: '0.82rem', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(8, 43, 41, 0.12)', background: '#FFFFFF', color: '#082B29', fontSize: '0.82rem', boxSizing: 'border-box' }}
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 800, marginBottom: '4px', color: '#4B5563' }}>
+                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 800, marginBottom: '4px', color: '#718477' }}>
                   Field Summary <span style={{ color: '#DC2626' }}>*</span>
                 </label>
                 <textarea
@@ -1868,19 +1879,19 @@ export const NewsCenter = () => {
                   placeholder="Detailed situation assessment regarding road blockages or weather..."
                   value={uploadForm.summary}
                   onChange={(e) => setUploadForm({ ...uploadForm, summary: e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #D1D9E6', background: '#F0F4F8', fontSize: '0.82rem', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(8, 43, 41, 0.12)', background: '#FFFFFF', color: '#082B29', fontSize: '0.82rem', boxSizing: 'border-box' }}
                 />
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 800, marginBottom: '4px', color: '#4B5563' }}>
+                  <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 800, marginBottom: '4px', color: '#718477' }}>
                     State / Region
                   </label>
                   <select
                     value={uploadForm.location}
                     onChange={(e) => setUploadForm({ ...uploadForm, location: e.target.value })}
-                    style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #D1D9E6', background: '#F0F4F8', fontSize: '0.80rem', fontWeight: 700 }}
+                    style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid rgba(8, 43, 41, 0.12)', background: '#FFFFFF', color: '#082B29', fontSize: '0.80rem', fontWeight: 700 }}
                   >
                     <option value="ASSAM">ASSAM</option>
                     <option value="ARUNACHAL PRADESH">ARUNACHAL PRADESH</option>
@@ -1894,13 +1905,13 @@ export const NewsCenter = () => {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 800, marginBottom: '4px', color: '#4B5563' }}>
+                  <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 800, marginBottom: '4px', color: '#718477' }}>
                     Category
                   </label>
                   <select
                     value={uploadForm.category}
                     onChange={(e) => setUploadForm({ ...uploadForm, category: e.target.value })}
-                    style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #D1D9E6', background: '#F0F4F8', fontSize: '0.80rem', fontWeight: 700 }}
+                    style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid rgba(8, 43, 41, 0.12)', background: '#FFFFFF', color: '#082B29', fontSize: '0.80rem', fontWeight: 700 }}
                   >
                     <option value="DISASTER">Disaster</option>
                     <option value="WEATHER">Weather</option>
@@ -1916,13 +1927,13 @@ export const NewsCenter = () => {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 800, marginBottom: '4px', color: '#4B5563' }}>
+                  <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 800, marginBottom: '4px', color: '#718477' }}>
                     Severity Level
                   </label>
                   <select
                     value={uploadForm.severity}
                     onChange={(e) => setUploadForm({ ...uploadForm, severity: e.target.value })}
-                    style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #D1D9E6', background: '#F0F4F8', fontSize: '0.80rem', fontWeight: 700 }}
+                    style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid rgba(8, 43, 41, 0.12)', background: '#FFFFFF', color: '#082B29', fontSize: '0.80rem', fontWeight: 700 }}
                   >
                     <option value="CRITICAL">Critical</option>
                     <option value="HIGH">High</option>
@@ -1932,12 +1943,12 @@ export const NewsCenter = () => {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '10px', paddingTop: '12px', borderTop: '1px solid #D1D9E6' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '10px', paddingTop: '12px', borderTop: '1px solid rgba(8, 43, 41, 0.10)' }}>
                 <button
                   type="button"
                   onClick={() => setShowUploadModal(false)}
                   className="soft-button"
-                  style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid #D1D9E6', background: '#F0F4F8', fontSize: '0.78rem', cursor: 'pointer' }}
+                  style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid rgba(8, 43, 41, 0.12)', background: '#FFFFFF', color: '#082B29', fontSize: '0.78rem', cursor: 'pointer' }}
                 >
                   Cancel
                 </button>
@@ -1945,7 +1956,7 @@ export const NewsCenter = () => {
                   type="submit"
                   disabled={isSubmittingNews}
                   className="soft-button"
-                  style={{ padding: '8px 20px', borderRadius: '8px', background: 'var(--news-green, #287A45)', color: '#FFFFFF', border: 'none', fontSize: '0.78rem', fontWeight: 800, cursor: 'pointer' }}
+                  style={{ padding: '8px 20px', borderRadius: '8px', background: '#082B29', color: '#D6FB00', border: 'none', fontSize: '0.78rem', fontWeight: 800, cursor: 'pointer', boxShadow: '0 2px 8px rgba(8, 43, 41, 0.20)' }}
                 >
                   {isSubmittingNews ? 'Publishing...' : 'Publish Bulletin'}
                 </button>

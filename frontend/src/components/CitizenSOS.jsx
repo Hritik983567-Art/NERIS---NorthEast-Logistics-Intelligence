@@ -123,25 +123,24 @@ export const CitizenSOS = () => {
     <div
       className="citizen-sos-container"
       style={{
-        padding: '24px 28px',
-        maxWidth: '1280px',
+        padding: '28px 32px',
+        maxWidth: '1360px',
         margin: '0 auto',
         display: 'flex',
         flexDirection: 'column',
         gap: '24px',
-        color: '#FFFFFF'
+        color: '#082B29'
       }}
     >
       {/* 1. TOP EMERGENCY BANNER */}
       <div
+        className="neris-card"
         style={{
-          background: 'rgba(239, 68, 68, 0.18)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          border: '1px solid rgba(239, 68, 68, 0.45)',
-          borderRadius: '20px',
-          padding: '22px 28px',
-          boxShadow: '0 12px 36px rgba(239, 68, 68, 0.25)',
+          background: '#F7F8F2',
+          borderRadius: '16px',
+          border: '1px solid rgba(220, 38, 38, 0.35)',
+          padding: '24px 28px',
+          boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -154,15 +153,15 @@ export const CitizenSOS = () => {
             style={{
               width: '48px',
               height: '48px',
-              borderRadius: '14px',
-              background: 'rgba(239, 68, 68, 0.3)',
-              border: '1px solid rgba(239, 68, 68, 0.6)',
-              color: '#F87171',
+              borderRadius: '12px',
+              background: '#FEE2E2',
+              border: '1px solid #FCA5A5',
+              color: '#DC2626',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              boxShadow: '0 0 16px rgba(239, 68, 68, 0.4)'
+              boxShadow: '0 2px 8px rgba(220, 38, 38, 0.15)'
             }}
           >
             <Radio size={26} />
@@ -174,7 +173,7 @@ export const CitizenSOS = () => {
                   fontSize: '0.68rem',
                   fontWeight: 900,
                   color: '#FFFFFF',
-                  background: '#EF4444',
+                  background: '#DC2626',
                   padding: '2px 8px',
                   borderRadius: '12px',
                   letterSpacing: '0.06em'
@@ -182,7 +181,7 @@ export const CitizenSOS = () => {
               >
                 PRIORITY 1 RESCUE BEACON
               </span>
-              <span style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.7)' }}>
+              <span style={{ fontSize: '0.74rem', color: '#718477', fontWeight: 600 }}>
                 GPS Locked: {gpsCoords.lat.toFixed(4)}° N, {gpsCoords.lng.toFixed(4)}° E
               </span>
             </div>
@@ -190,14 +189,14 @@ export const CitizenSOS = () => {
               style={{
                 fontSize: '1.45rem',
                 fontWeight: 900,
-                color: '#FFFFFF',
+                color: '#082B29',
                 margin: 0,
                 letterSpacing: '-0.02em'
               }}
             >
               Instant Emergency SOS Distress Center
             </h1>
-            <p style={{ fontSize: '0.82rem', color: 'rgba(255, 255, 255, 0.85)', margin: '4px 0 0' }}>
+            <p style={{ fontSize: '0.84rem', color: '#718477', margin: '4px 0 0' }}>
               1-Tap encrypted distress broadcast directly transmitted to SDRF, NDRF, and District Emergency Control Rooms.
             </p>
           </div>
@@ -207,9 +206,9 @@ export const CitizenSOS = () => {
           <a
             href="tel:112"
             style={{
-              background: '#EF4444',
+              background: '#DC2626',
               color: '#FFFFFF',
-              borderRadius: '12px',
+              borderRadius: '10px',
               padding: '11px 20px',
               fontWeight: 800,
               fontSize: '0.82rem',
@@ -217,7 +216,8 @@ export const CitizenSOS = () => {
               alignItems: 'center',
               gap: '8px',
               textDecoration: 'none',
-              boxShadow: '0 0 20px rgba(239, 68, 68, 0.5)'
+              boxShadow: '0 4px 14px rgba(220, 38, 38, 0.35)',
+              transition: 'all 0.2s ease'
             }}
           >
             <Phone size={16} />
@@ -229,18 +229,16 @@ export const CitizenSOS = () => {
       {/* 2. ACTIVE BEACON STATUS CARD (IF TRIGGERED) */}
       {activeBeacon && (
         <div
+          className="neris-card"
           style={{
-            background: 'linear-gradient(135deg, rgba(220, 38, 38, 0.88), rgba(185, 28, 28, 0.88))',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            border: '2px solid #FCA5A5',
-            borderRadius: '18px',
+            background: '#FEF2F2',
+            border: '2px solid #DC2626',
+            borderRadius: '16px',
             padding: '22px 28px',
-            boxShadow: '0 12px 40px rgba(220, 38, 38, 0.5)',
+            boxShadow: '0 8px 28px rgba(220, 38, 38, 0.2)',
             display: 'flex',
             flexDirection: 'column',
-            gap: '14px',
-            animation: 'pulse 2.5s infinite'
+            gap: '14px'
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
@@ -251,11 +249,11 @@ export const CitizenSOS = () => {
                   width: '12px',
                   height: '12px',
                   borderRadius: '50%',
-                  background: '#FFFFFF',
-                  boxShadow: '0 0 14px #FFFFFF'
+                  background: '#DC2626',
+                  boxShadow: '0 0 10px #DC2626'
                 }}
               />
-              <span style={{ fontSize: '1.1rem', fontWeight: 900, color: '#FFFFFF', letterSpacing: '0.04em' }}>
+              <span style={{ fontSize: '1.1rem', fontWeight: 900, color: '#991B1B', letterSpacing: '0.02em' }}>
                 BEACON ACTIVE: {activeBeacon.id}
               </span>
             </div>
@@ -264,10 +262,10 @@ export const CitizenSOS = () => {
               style={{
                 fontSize: '0.74rem',
                 fontWeight: 900,
-                background: '#FFFFFF',
-                color: '#DC2626',
+                background: '#DC2626',
+                color: '#FFFFFF',
                 padding: '4px 12px',
-                borderRadius: '14px'
+                borderRadius: '12px'
               }}
             >
               {activeBeacon.status}
@@ -279,22 +277,24 @@ export const CitizenSOS = () => {
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
               gap: '12px',
-              background: 'rgba(0, 0, 0, 0.25)',
+              background: '#FFFFFF',
+              border: '1px solid rgba(220, 38, 38, 0.2)',
               padding: '14px',
-              borderRadius: '12px'
+              borderRadius: '12px',
+              boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
             }}
           >
             <div>
-              <span style={{ fontSize: '0.68rem', color: 'rgba(255, 255, 255, 0.7)' }}>Assigned Rescue Unit</span>
-              <div style={{ fontSize: '0.86rem', fontWeight: 800 }}>{activeBeacon.assignedUnit}</div>
+              <span style={{ fontSize: '0.68rem', color: '#718477', fontWeight: 600 }}>Assigned Rescue Unit</span>
+              <div style={{ fontSize: '0.86rem', fontWeight: 800, color: '#082B29' }}>{activeBeacon.assignedUnit}</div>
             </div>
             <div>
-              <span style={{ fontSize: '0.68rem', color: 'rgba(255, 255, 255, 0.7)' }}>Estimated Arrival (ETA)</span>
-              <div style={{ fontSize: '1rem', fontWeight: 900, color: '#FEF08A' }}>~ {activeBeacon.etaMinutes} Minutes</div>
+              <span style={{ fontSize: '0.68rem', color: '#718477', fontWeight: 600 }}>Estimated Arrival (ETA)</span>
+              <div style={{ fontSize: '1rem', fontWeight: 900, color: '#DC2626' }}>~ {activeBeacon.etaMinutes} Minutes</div>
             </div>
             <div>
-              <span style={{ fontSize: '0.68rem', color: 'rgba(255, 255, 255, 0.7)' }}>Incident Location</span>
-              <div style={{ fontSize: '0.82rem', fontWeight: 700 }}>{activeBeacon.location}</div>
+              <span style={{ fontSize: '0.68rem', color: '#718477', fontWeight: 600 }}>Incident Location</span>
+              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#082B29' }}>{activeBeacon.location}</div>
             </div>
           </div>
         </div>
@@ -310,22 +310,21 @@ export const CitizenSOS = () => {
       >
         {/* Left: Interactive Distress Configuration */}
         <div
+          className="neris-card"
           style={{
-            background: 'rgba(14, 38, 32, 0.72)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid rgba(255, 255, 255, 0.14)',
-            borderRadius: '20px',
+            background: '#F7F8F2',
+            borderRadius: '16px',
+            border: '1px solid rgba(8, 43, 41, 0.10)',
             padding: '24px 28px',
-            boxShadow: '0 10px 32px rgba(0, 0, 0, 0.4)',
+            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
             display: 'flex',
             flexDirection: 'column',
             gap: '18px'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <AlertTriangle size={20} color="#F87171" />
-            <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#FFFFFF', margin: 0 }}>
+            <AlertTriangle size={20} color="#DC2626" />
+            <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#082B29', margin: 0 }}>
               1. Select Emergency Type
             </h2>
           </div>
@@ -339,40 +338,43 @@ export const CitizenSOS = () => {
                   key={t.id}
                   onClick={() => setSosType(t.id)}
                   style={{
-                    background: isSelected ? 'rgba(239, 68, 68, 0.25)' : 'rgba(0, 0, 0, 0.24)',
-                    border: `1px solid ${isSelected ? '#EF4444' : 'rgba(255, 255, 255, 0.1)'}`,
-                    borderRadius: '14px',
+                    background: '#FFFFFF',
+                    border: isSelected ? '2px solid #DC2626' : '1px solid rgba(8, 43, 41, 0.08)',
+                    borderRadius: '12px',
                     padding: '12px 16px',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '14px',
+                    boxShadow: isSelected
+                      ? '0 0 0 2px rgba(220, 38, 38, 0.2), 0 4px 12px rgba(8, 43, 41, 0.06)'
+                      : '0 2px 6px rgba(8, 43, 41, 0.03)',
                     transition: 'all 0.18s ease'
                   }}
                 >
                   <span style={{ fontSize: '1.6rem', flexShrink: 0 }}>{t.icon}</span>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: '0.88rem', fontWeight: 800, color: isSelected ? '#FFFFFF' : 'rgba(255, 255, 255, 0.85)' }}>
+                    <div style={{ fontSize: '0.88rem', fontWeight: 800, color: isSelected ? '#991B1B' : '#082B29' }}>
                       {t.title}
                     </div>
-                    <div style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.65)', marginTop: '2px' }}>
+                    <div style={{ fontSize: '0.74rem', color: '#718477', marginTop: '2px' }}>
                       {t.desc}
                     </div>
                   </div>
                   {isSelected && (
                     <div
                       style={{
-                        width: '20px',
-                        height: '20px',
+                        width: '22px',
+                        height: '22px',
                         borderRadius: '50%',
-                        background: '#EF4444',
+                        background: '#DC2626',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         flexShrink: 0
                       }}
                     >
-                      <Check size={12} color="#FFF" strokeWidth={3} />
+                      <Check size={14} color="#FFF" strokeWidth={3} />
                     </div>
                   )}
                 </div>
@@ -382,43 +384,47 @@ export const CitizenSOS = () => {
 
           {/* People Count Selector */}
           <div>
-            <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px' }}>
+            <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#082B29', marginBottom: '8px' }}>
               Number of Persons Requiring Evacuation:
             </label>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
-              {['1 Person', '2-4 persons', '5-10 group', '10+ crowd'].map((cnt) => (
-                <button
-                  key={cnt}
-                  type="button"
-                  onClick={() => setPeopleCount(cnt)}
-                  style={{
-                    background: peopleCount === cnt ? '#EF4444' : 'rgba(255, 255, 255, 0.08)',
-                    border: `1px solid ${peopleCount === cnt ? '#EF4444' : 'rgba(255, 255, 255, 0.15)'}`,
-                    borderRadius: '8px',
-                    padding: '7px 4px',
-                    color: '#FFFFFF',
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    cursor: 'pointer'
-                  }}
-                >
-                  {cnt}
-                </button>
-              ))}
+              {['1 Person', '2-4 persons', '5-10 group', '10+ crowd'].map((cnt) => {
+                const isSelected = peopleCount === cnt;
+                return (
+                  <button
+                    key={cnt}
+                    type="button"
+                    onClick={() => setPeopleCount(cnt)}
+                    style={{
+                      background: isSelected ? '#082B29' : '#FFFFFF',
+                      border: `1px solid ${isSelected ? '#082B29' : 'rgba(8, 43, 41, 0.12)'}`,
+                      borderRadius: '8px',
+                      padding: '8px 4px',
+                      color: isSelected ? '#D6FB00' : '#718477',
+                      fontSize: '0.74rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)',
+                      transition: 'all 0.18s ease'
+                    }}
+                  >
+                    {cnt}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
 
         {/* Right: Location & Distress Transmission Trigger */}
         <div
+          className="neris-card"
           style={{
-            background: 'rgba(14, 38, 32, 0.72)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid rgba(255, 255, 255, 0.14)',
-            borderRadius: '20px',
+            background: '#F7F8F2',
+            borderRadius: '16px',
+            border: '1px solid rgba(8, 43, 41, 0.10)',
             padding: '24px 28px',
-            boxShadow: '0 10px 32px rgba(0, 0, 0, 0.4)',
+            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -427,8 +433,8 @@ export const CitizenSOS = () => {
         >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-              <MapPin size={20} color="#75E5D2" />
-              <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#FFFFFF', margin: 0 }}>
+              <MapPin size={20} color="#287A45" />
+              <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#082B29', margin: 0 }}>
                 2. Location & Notes
               </h2>
             </div>
@@ -436,32 +442,34 @@ export const CitizenSOS = () => {
             {/* GPS Lock Box */}
             <div
               style={{
-                background: 'rgba(0, 0, 0, 0.28)',
-                border: '1px solid rgba(52, 211, 153, 0.35)',
+                background: '#FFFFFF',
+                border: '1px solid rgba(40, 122, 69, 0.25)',
                 borderRadius: '12px',
                 padding: '12px 14px',
                 marginBottom: '14px',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'space-between'
+                justifyContent: 'space-between',
+                boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
               }}
             >
               <div>
-                <div style={{ fontSize: '0.68rem', color: '#75E5D2', fontWeight: 800, letterSpacing: '0.05em' }}>
+                <div style={{ fontSize: '0.68rem', color: '#287A45', fontWeight: 800, letterSpacing: '0.05em' }}>
                   GPS ACCURACY: ±4 METERS
                 </div>
-                <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#FFFFFF', marginTop: '2px' }}>
+                <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#082B29', marginTop: '2px' }}>
                   {gpsCoords.lat.toFixed(4)}° N, {gpsCoords.lng.toFixed(4)}° E
                 </div>
               </div>
               <span
                 style={{
-                  fontSize: '0.65rem',
+                  fontSize: '0.66rem',
                   fontWeight: 800,
-                  padding: '2px 8px',
+                  padding: '3px 8px',
                   borderRadius: '10px',
-                  background: 'rgba(52, 211, 153, 0.2)',
-                  color: '#75E5D2'
+                  background: '#EAF1E8',
+                  color: '#287A45',
+                  border: '1px solid rgba(40, 122, 69, 0.25)'
                 }}
               >
                 SATELLITE SYNC
@@ -470,7 +478,7 @@ export const CitizenSOS = () => {
 
             {/* Location Landmark Input */}
             <div style={{ marginBottom: '14px' }}>
-              <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: 'rgba(255, 255, 255, 0.8)', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#082B29', marginBottom: '6px' }}>
                 Location Landmark / Building:
               </label>
               <input
@@ -480,21 +488,22 @@ export const CitizenSOS = () => {
                 placeholder="e.g. Near Khanapara flyover, 2nd floor balcony..."
                 style={{
                   width: '100%',
-                  background: 'rgba(0, 0, 0, 0.3)',
-                  border: '1px solid rgba(255, 255, 255, 0.15)',
+                  background: '#FFFFFF',
+                  border: '1px solid rgba(8, 43, 41, 0.15)',
                   borderRadius: '10px',
                   padding: '10px 14px',
-                  color: '#FFFFFF',
-                  fontSize: '0.8rem',
+                  color: '#082B29',
+                  fontSize: '0.84rem',
                   outline: 'none',
-                  boxSizing: 'border-box'
+                  boxSizing: 'border-box',
+                  boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
                 }}
               />
             </div>
 
             {/* Critical Notes */}
             <div>
-              <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: 'rgba(255, 255, 255, 0.8)', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#082B29', marginBottom: '6px' }}>
                 Special Conditions (Injuries, elderly, infants, water level):
               </label>
               <textarea
@@ -504,15 +513,16 @@ export const CitizenSOS = () => {
                 rows={3}
                 style={{
                   width: '100%',
-                  background: 'rgba(0, 0, 0, 0.3)',
-                  border: '1px solid rgba(255, 255, 255, 0.15)',
+                  background: '#FFFFFF',
+                  border: '1px solid rgba(8, 43, 41, 0.15)',
                   borderRadius: '10px',
                   padding: '10px 14px',
-                  color: '#FFFFFF',
-                  fontSize: '0.8rem',
+                  color: '#082B29',
+                  fontSize: '0.84rem',
                   outline: 'none',
                   boxSizing: 'border-box',
-                  resize: 'none'
+                  resize: 'none',
+                  boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
                 }}
               />
             </div>
@@ -525,10 +535,10 @@ export const CitizenSOS = () => {
               disabled={isTransmitting}
               style={{
                 width: '100%',
-                background: 'linear-gradient(135deg, #EF4444, #B91C1C)',
+                background: 'linear-gradient(135deg, #DC2626, #B91C1C)',
                 border: 'none',
-                borderRadius: '14px',
-                padding: '16px',
+                borderRadius: '12px',
+                padding: '15px',
                 color: '#FFFFFF',
                 fontWeight: 900,
                 fontSize: '0.95rem',
@@ -537,7 +547,7 @@ export const CitizenSOS = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '10px',
-                boxShadow: '0 0 25px rgba(239, 68, 68, 0.55)',
+                boxShadow: '0 4px 16px rgba(220, 38, 38, 0.35)',
                 transition: 'all 0.2s ease',
                 letterSpacing: '0.04em'
               }}
@@ -551,44 +561,46 @@ export const CitizenSOS = () => {
               <a
                 href={generateOfflineSms()}
                 style={{
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
+                  background: '#FFFFFF',
+                  border: '1px solid rgba(8, 43, 41, 0.15)',
                   borderRadius: '10px',
                   padding: '9px',
-                  color: '#FFFFFF',
-                  fontSize: '0.72rem',
+                  color: '#082B29',
+                  fontSize: '0.74rem',
                   fontWeight: 700,
                   textAlign: 'center',
                   textDecoration: 'none',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '6px'
+                  gap: '6px',
+                  boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
                 }}
               >
-                <MessageSquare size={14} />
+                <MessageSquare size={14} color="#718477" />
                 <span>Offline SMS to 112</span>
               </a>
 
               <a
                 href="tel:1070"
                 style={{
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
+                  background: '#FFFFFF',
+                  border: '1px solid rgba(8, 43, 41, 0.15)',
                   borderRadius: '10px',
                   padding: '9px',
-                  color: '#FFFFFF',
-                  fontSize: '0.72rem',
+                  color: '#082B29',
+                  fontSize: '0.74rem',
                   fontWeight: 700,
                   textAlign: 'center',
                   textDecoration: 'none',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '6px'
+                  gap: '6px',
+                  boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
                 }}
               >
-                <Phone size={14} color="#75E5D2" />
+                <Phone size={14} color="#287A45" />
                 <span>Call 1070 (SEOC)</span>
               </a>
             </div>
