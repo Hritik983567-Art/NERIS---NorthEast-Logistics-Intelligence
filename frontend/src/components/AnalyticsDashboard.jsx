@@ -72,11 +72,11 @@ export const AnalyticsDashboard = () => {
       <div className="stats-cards-row" style={{ flexShrink: 0 }}>
         <div className="glass-panel stat-box">
           <div className="stat-box-icon" style={{ background: 'rgba(16, 185, 129, 0.15)' }}>
-            <TrendingUp size={22} color="#10B981" />
+            <TrendingUp size={22} color="#20C9BD" />
           </div>
           <div>
             <div style={{ fontSize: '0.72rem', color: 'var(--color-muted)', textTransform: 'uppercase', fontWeight: 700 }}>{t.regionalCorridorIndex}</div>
-            <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#34D399' }}>{avgConnectivity} %</div>
+            <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#75E5D2' }}>{avgConnectivity} %</div>
             <div style={{ fontSize: '0.7rem', color: 'var(--color-muted)' }}>{t.opPassability || "Operational Passability"}</div>
           </div>
         </div>
@@ -87,7 +87,7 @@ export const AnalyticsDashboard = () => {
           </div>
           <div>
             <div style={{ fontSize: '0.72rem', color: 'var(--color-muted)', textTransform: 'uppercase', fontWeight: 700 }}>{t.essentialDeliverySla || "Essential Delivery SLA"}</div>
-            <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#2563EB' }}>{deliverySla} %</div>
+            <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#20C9BD' }}>{deliverySla} %</div>
             <div style={{ fontSize: '0.7rem', color: 'var(--color-muted)' }}>{t.onTimeTransit || "On-Time Commodity Transit"}</div>
           </div>
         </div>
@@ -130,7 +130,7 @@ export const AnalyticsDashboard = () => {
                 <XAxis dataKey="name" stroke="var(--color-dim)" fontSize={11} />
                 <YAxis stroke="var(--color-dim)" domain={[0, 100]} fontSize={11} />
                 <Tooltip contentStyle={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', color: 'var(--color-text)' }} />
-                <Bar dataKey="connectivity" fill="#2563EB" radius={[4, 4, 0, 0]} name={`${t.districtConnectivity} (%)`} />
+                <Bar dataKey="connectivity" fill="#20C9BD" radius={[4, 4, 0, 0]} name={`${t.districtConnectivity} (%)`} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -211,13 +211,13 @@ export const AnalyticsDashboard = () => {
                     <td data-label={t?.districtCol || "District"} style={{ padding: '10px', fontWeight: 700, color: 'var(--color-text)' }}>{d.district}</td>
                     <td data-label={t?.stateCol || "State"} style={{ padding: '10px', color: 'var(--color-muted)' }}>{localizedState}</td>
                     <td data-label={t?.foodGrainsStock || "Food Grains"} style={{ padding: '10px', fontFamily: 'var(--font-mono)' }}>
-                      <span style={{ color: d.foodDays < 5 ? '#EF4444' : '#10B981', fontWeight: 700 }}>{d.foodDays} {t?.daysUnit || 'Days'}</span>
+                      <span style={{ color: d.foodDays < 5 ? '#EF4444' : '#20C9BD', fontWeight: 700 }}>{d.foodDays} {t?.daysUnit || 'Days'}</span>
                     </td>
                     <td data-label={t?.medicalSupplies || "Medical Supplies"} style={{ padding: '10px', fontFamily: 'var(--font-mono)' }}>
-                      <span style={{ color: d.medDays < 4 ? '#EF4444' : '#10B981', fontWeight: 700 }}>{d.medDays} {t?.daysUnit || 'Days'}</span>
+                      <span style={{ color: d.medDays < 4 ? '#EF4444' : '#20C9BD', fontWeight: 700 }}>{d.medDays} {t?.daysUnit || 'Days'}</span>
                     </td>
                     <td data-label={t?.fuelReserve || "Fuel Reserve"} style={{ padding: '10px', fontFamily: 'var(--font-mono)' }}>
-                      <span style={{ color: d.fuelDays < 5 ? '#EF4444' : '#10B981', fontWeight: 700 }}>{d.fuelDays} {t?.daysUnit || 'Days'}</span>
+                      <span style={{ color: d.fuelDays < 5 ? '#EF4444' : '#20C9BD', fontWeight: 700 }}>{d.fuelDays} {t?.daysUnit || 'Days'}</span>
                     </td>
                     <td data-label={t?.alertLevel || "Alert Level"} style={{ padding: '10px' }}>
                       <span className={`pill ${d.status === 'critical' ? 'blocked' : d.status === 'warning' ? 'caution' : 'clear'}`}>

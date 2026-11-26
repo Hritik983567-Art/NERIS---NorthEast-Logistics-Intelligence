@@ -8,9 +8,8 @@ import {
   BarChart3,
   Bell,
   Newspaper,
-  Wifi,
-  WifiOff,
-  Globe,
+  Shield,
+  LifeBuoy,
   Radio,
   Menu,
   X,
@@ -19,7 +18,10 @@ import {
   LogOut,
   User,
   Moon,
-  Sun
+  Sun,
+  Globe,
+  RefreshCw,
+  Home
 } from 'lucide-react';
 
 export const Navbar = () => {
@@ -37,61 +39,64 @@ export const Navbar = () => {
     broadcastAlerts,
     nerStates,
     user,
+    login,
+    loginAsPublic,
     logout,
     theme,
-    toggleTheme
+    toggleTheme,
+    setInOperationsCentre,
+    sidebarCollapsed,
+    toggleSidebar
   } = useApp();
 
-  const [collapsed, setCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
+  const isCitizen = Boolean(user?.isPublic || user?.role?.toLowerCase().includes('citizen') || user?.role?.toLowerCase().includes('tourist'));
+
+  // Define citizen tabs per user prompt:
+  // "for the citizen keep the tabs gis map , news , alert center , evacuation , SOS"
+  const citizenTabs = [
+    { id: 'home', label: 'Home', icon: Home },
+    { id: 'map', label: 'GIS Map', icon: Map },
+    { id: 'news', label: 'News', icon: Newspaper },
+    { id: 'alerts', label: 'Alert Center', icon: Bell, badge: broadcastAlerts?.length },
+    { id: 'evacuation', label: 'Evacuation', icon: LifeBuoy },
+    { id: 'sos', label: 'SOS', icon: Radio, highlight: true }
+  ];
+
+  // Define officer tabs per user prompt:
+  // "for officer keeps the tabs ai route optimiser , gis map , news , fleet telementary , field incident report , logistics analysics , alert center"
+  const officerTabs = [
+    { id: 'home', label: 'Home', icon: Home },
+    { id: 'planner', label: 'AI Route Optimiser', icon: Navigation },
+    { id: 'map', label: 'GIS Map', icon: Map },
+    { id: 'news', label: 'News', icon: Newspaper },
+    { id: 'fleet', label: 'Fleet Telemetry', icon: Truck },
+    { id: 'incidents', label: 'Field Incident Report', icon: AlertTriangle, badge: offlineQueue?.length },
+    { id: 'analytics', label: 'Logistics Analytics', icon: BarChart3 },
+    { id: 'alerts', label: 'Alert Center', icon: Bell, badge: broadcastAlerts?.length }
+  ];
+
+  const currentTabs = isCitizen ? citizenTabs : officerTabs;
+
   const handleSelectTab = (tabId) => {
+    setInOperationsCentre(true);
     setActiveTab(tabId);
     setMobileDrawerOpen(false);
   };
 
   return (
     <>
-      {/* Mobile Top Header (Visible only on screens < 1024px) */}
+      {/* Mobile Top Header */}
       <div className="mobile-header">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <div className="brand-icon">
             <Radio size={18} color="#FFFFFF" />
           </div>
-          <h1 className="brand-title" style={{ fontSize: '1rem' }}>{t.appTitle}</h1>
-          <span className="pill clear" style={{ fontSize: '0.6rem', padding: '1px 6px', background: 'rgba(16, 185, 129, 0.15)', color: '#059669', border: '1px solid #10B981' }}>🟢 SYSTEM ONLINE</span>
+          <span style={{ fontSize: '0.96rem', fontWeight: 900, color: '#FFFFFF', letterSpacing: '0.08em' }}>NERIS</span>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <button
-            className={`status-badge ${isOnline ? 'online' : 'offline'}`}
-            onClick={toggleOnlineStatus}
-            style={{ cursor: 'pointer', border: 'none' }}
-          >
-            <span className={`dot-pulse ${isOnline ? 'online' : 'offline'}`}></span>
-            {isOnline ? 'ONLINE' : 'OFFLINE'}
-          </button>
-
-          <button
-            onClick={toggleTheme}
-            style={{
-              background: 'transparent',
-              border: '1px solid var(--color-border)',
-              borderRadius: '6px',
-              padding: '5px 9px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '5px',
-              cursor: 'pointer',
-              color: 'var(--color-text)',
-              fontSize: '0.74rem',
-              fontWeight: 700
-            }}
-            title={theme === 'dark' ? "Switch to Light Mode" : "Switch to Dark Mode"}
-          >
-            {theme === 'dark' ? <Sun size={15} color="#F59E0B" /> : <Moon size={15} color="#6366F1" />}
-          </button>
-
           <button
             className="mobile-hamburger-btn"
             onClick={() => setMobileDrawerOpen(!mobileDrawerOpen)}
@@ -102,13 +107,15 @@ export const Navbar = () => {
         </div>
       </div>
 
-      {/* Mobile Drawer Overlay (< 1024px) */}
+      {/* Mobile Drawer Overlay */}
       {mobileDrawerOpen && (
         <>
           <div className="drawer-backdrop" onClick={() => setMobileDrawerOpen(false)} />
           <div className="mobile-drawer" role="dialog" aria-label="Mobile Navigation Menu">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-              <span style={{ fontWeight: 800, color: '#2563EB', fontSize: '1rem' }}>Navigation Menu</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontWeight: 900, color: 'var(--color-tropical-aqua, #20C9BD)', fontSize: '1.1rem' }}>NERIS</span>
+              </div>
               <button
                 onClick={() => setMobileDrawerOpen(false)}
                 style={{ background: 'transparent', border: 'none', color: 'var(--color-muted)', cursor: 'pointer', padding: '6px' }}
@@ -118,354 +125,365 @@ export const Navbar = () => {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <button className={`sidebar-nav-btn ${activeTab === 'map' ? 'active' : ''}`} onClick={() => handleSelectTab('map')} style={{ width: '100%' }}>
-                <Map size={18} /> {t.navMap}
-              </button>
-              <button className={`sidebar-nav-btn ${activeTab === 'planner' ? 'active' : ''}`} onClick={() => handleSelectTab('planner')} style={{ width: '100%' }}>
-                <Navigation size={18} /> {t.navRoutePlanner}
-              </button>
-              <button className={`sidebar-nav-btn ${activeTab === 'fleet' ? 'active' : ''}`} onClick={() => handleSelectTab('fleet')} style={{ width: '100%' }}>
-                <Truck size={18} /> {t.navFleet}
-              </button>
-              <button className={`sidebar-nav-btn ${activeTab === 'incidents' ? 'active' : ''}`} onClick={() => handleSelectTab('incidents')} style={{ width: '100%' }}>
-                <AlertTriangle size={18} /> {t.navIncidents}
-              </button>
-              <button className={`sidebar-nav-btn ${activeTab === 'analytics' ? 'active' : ''}`} onClick={() => handleSelectTab('analytics')} style={{ width: '100%' }}>
-                <BarChart3 size={18} /> {t.navAnalytics}
-              </button>
-              <button className={`sidebar-nav-btn ${activeTab === 'alerts' ? 'active' : ''}`} onClick={() => handleSelectTab('alerts')} style={{ width: '100%' }}>
-                <Bell size={18} /> {t.navAlerts}
-              </button>
-              <button className={`sidebar-nav-btn ${activeTab === 'news' ? 'active' : ''}`} onClick={() => handleSelectTab('news')} style={{ width: '100%' }}>
-                <Newspaper size={18} /> {t.navNews}
-              </button>
-
-              {/* Mobile Drawer Dedicated Night Mode Switch Sign */}
-              <button
-                type="button"
-                onClick={toggleTheme}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  width: '100%',
-                  padding: '10px 12px',
-                  borderRadius: '8px',
-                  background: 'var(--color-surface)',
-                  border: '1px solid var(--color-border)',
-                  color: 'var(--color-text)',
-                  fontSize: '0.78rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  marginTop: '6px'
-                }}
-                title={theme === 'dark' ? (t.lightMode || "Day Mode") : (t.darkMode || "Night Mode")}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  {theme === 'dark' ? <Moon size={16} color="#FBBF24" /> : <Sun size={16} color="#F59E0B" />}
-                  <span>{theme === 'dark' ? (t.darkMode || "Night Mode") : (t.lightMode || "Day Mode")}</span>
-                </div>
-                <div style={{
-                  width: '32px',
-                  height: '18px',
-                  borderRadius: '10px',
-                  background: theme === 'dark' ? '#2563EB' : '#D6CEBE',
-                  position: 'relative',
-                  transition: 'all 0.2s ease',
-                  flexShrink: 0
-                }}>
-                  <div style={{
-                    width: '14px',
-                    height: '14px',
-                    borderRadius: '50%',
-                    background: '#FFFFFF',
-                    position: 'absolute',
-                    top: '2px',
-                    left: theme === 'dark' ? '16px' : '2px',
-                    transition: 'all 0.2s ease'
-                  }} />
-                </div>
-              </button>
+              {currentTabs.map((tab) => {
+                const IconComponent = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    className={`sidebar-nav-btn ${isActive ? 'active' : ''}`}
+                    onClick={() => handleSelectTab(tab.id)}
+                    style={{
+                      width: '100%',
+                      background: isActive ? 'linear-gradient(135deg, #087F83, #20C9BD)' : tab.highlight ? 'rgba(220, 38, 38, 0.12)' : 'transparent',
+                      color: isActive ? '#FFFFFF' : tab.highlight ? '#DC2626' : 'var(--color-text)',
+                      fontWeight: isActive || tab.highlight ? 800 : 600
+                    }}
+                  >
+                    <IconComponent size={18} />
+                    <span>{tab.label}</span>
+                    {Boolean(tab.badge && tab.badge > 0) && (
+                      <span className="sidebar-badge error" style={{ marginLeft: 'auto' }}>
+                        {tab.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
             <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '12px', paddingTop: '16px', borderTop: '1px solid var(--color-border)' }}>
-              <div>
-                <label className="form-label">{t.selectState}</label>
-                <select className="custom-select" value={stateFilter} onChange={(e) => setStateFilter(e.target.value)} style={{ width: '100%' }}>
-                  {nerStates.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {(t.stateNames && t.stateNames[s.id]) || s.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="form-label">{t.selectLanguage}</label>
-                <select className="custom-select" value={lang} onChange={(e) => setLang(e.target.value)} style={{ width: '100%' }}>
-                  <option value="en">English (EN)</option>
-                  <option value="as">অসমীয়া (AS)</option>
-                  <option value="bn">বাংলা (BN)</option>
-                  <option value="hi">हिन्दी (HI)</option>
-                  <option value="mn">ꯃꯩꯇꯩꯂꯣᓐ (MN)</option>
-                </select>
-              </div>
+              <button
+                onClick={logout}
+                style={{
+                  width: '100%',
+                  padding: '9px',
+                  borderRadius: '8px',
+                  background: 'rgba(220, 38, 38, 0.1)',
+                  color: '#DC2626',
+                  border: '1px solid #DC2626',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '6px'
+                }}
+              >
+                <LogOut size={14} /> Logout
+              </button>
             </div>
           </div>
         </>
       )}
 
-      {/* Desktop & Laptop Left Vertical Sidebar Menu */}
-      <aside className={`sidebar-nav ${collapsed ? 'collapsed' : ''}`}>
-        {/* Top Brand Header */}
-        <div className="sidebar-brand-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden', flex: 1, minWidth: 0 }}>
-            <div className="brand-icon">
-              <Radio size={18} color="#FFFFFF" />
+      {/* Desktop Left Glassmorphic Sidebar in Teal Lagoon */}
+      <aside
+        className={`sidebar-nav ${sidebarCollapsed ? 'collapsed' : ''}`}
+        aria-label="Application Navigation Sidebar"
+        aria-hidden={sidebarCollapsed}
+        style={{
+          background: 'rgba(11, 48, 56, 0.92)',
+          backdropFilter: sidebarCollapsed ? 'none' : 'blur(20px)',
+          WebkitBackdropFilter: sidebarCollapsed ? 'none' : 'blur(20px)',
+          borderRight: sidebarCollapsed ? 'none' : '1px solid rgba(117, 229, 210, 0.22)',
+          color: '#E5F5F2'
+        }}
+      >
+        {/* Brand Header */}
+        <div
+          className="sidebar-brand-header"
+          style={{ borderBottom: '1px solid rgba(117, 229, 210, 0.16)' }}
+        >
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              setInOperationsCentre(false);
+              setActiveTab('landing');
+            }}
+            title="Return to Public Website"
+            style={{ display: 'flex', alignItems: 'center', gap: '10px', overflow: 'hidden', flex: 1, minWidth: 0, cursor: 'pointer' }}
+          >
+            {/* Authentic NERIS Mountain Triad Logo */}
+            <div style={{ flexShrink: 0 }}>
+              <svg width="28" height="20" viewBox="0 0 68 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="12,36 24,14 36,36" stroke="#75E5D2" strokeWidth="2.8" fill="none" strokeLinejoin="round" />
+                <polygon points="24,14 20,22 28,22" fill="#20C9BD" />
+                <polygon points="22,36 38,4 54,36" stroke="#E5F5F2" strokeWidth="3.2" fill="none" strokeLinejoin="round" />
+                <polygon points="38,4 32,16 44,16" fill="#75E5D2" />
+                <polygon points="40,36 52,18 64,36" stroke="#75E5D2" strokeWidth="2.8" fill="none" strokeLinejoin="round" />
+                <polygon points="52,18 48,24 56,24" fill="#20C9BD" />
+              </svg>
             </div>
-            {!collapsed && (
-              <div style={{ overflow: 'hidden', minWidth: 0, flex: 1 }}>
-                <h1 className="brand-title" title={t.appTitle}>{t.appTitle}</h1>
-                <p style={{ fontSize: '0.64rem', color: 'var(--color-muted)', margin: 0, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {t.emergencyTransitSubTitle || "Emergency Transit"}
-                </p>
-                <div style={{ marginTop: '2px' }}>
-                  <span className="pill clear" style={{ fontSize: '0.58rem', padding: '1px 5px', background: 'rgba(16, 185, 129, 0.15)', color: '#059669', border: '1px solid #10B981' }}>🟢 SYSTEM OPERATIONAL</span>
-                </div>
+
+            <div style={{ overflow: 'hidden', minWidth: 0, flex: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <h1
+                  className="brand-title"
+                  style={{
+                    fontSize: '1.15rem',
+                    fontWeight: 900,
+                    color: '#E5F5F2',
+                    letterSpacing: '0.08em',
+                    margin: 0
+                  }}
+                >
+                  NERIS
+                </h1>
+                <span
+                  style={{
+                    fontSize: '0.58rem',
+                    fontWeight: 800,
+                    padding: '1px 5px',
+                    borderRadius: '8px',
+                    background: isCitizen ? '#087F83' : '#20C9BD',
+                    color: '#FFFFFF',
+                    textTransform: 'uppercase'
+                  }}
+                >
+                  {isCitizen ? 'Citizen' : 'Officer'}
+                </span>
               </div>
-            )}
+              <p
+                style={{
+                  fontSize: '0.62rem',
+                  color: '#91AAA9',
+                  margin: '2px 0 0',
+                  fontWeight: 600,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis'
+                }}
+              >
+                Northeast Emergency Response
+              </p>
+            </div>
           </div>
 
           <button
-            onClick={() => setCollapsed(!collapsed)}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              e.preventDefault();
+              toggleSidebar();
+            }}
             className="collapse-toggle-btn"
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            aria-label="Toggle sidebar collapse"
+            aria-label={sidebarCollapsed ? "Show sidebar" : "Hide sidebar"}
+            aria-expanded={!sidebarCollapsed}
+            title={sidebarCollapsed ? "Show sidebar" : "Hide sidebar"}
+            style={{
+              background: 'rgba(18, 60, 67, 0.75)',
+              border: '1px solid rgba(117, 229, 210, 0.25)',
+              color: '#E5F5F2'
+            }}
           >
-            {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+            {sidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
           </button>
         </div>
 
-        {/* Middle Vertical Navigation Links */}
-        <nav className="sidebar-nav-list" role="tablist" aria-label="Left Vertical Navigation">
-          <button
-            role="tab"
-            aria-selected={activeTab === 'map'}
-            className={`sidebar-nav-btn ${activeTab === 'map' ? 'active' : ''}`}
-            onClick={() => handleSelectTab('map')}
-            title={t.navMap}
-          >
-            <Map size={18} />
-            {!collapsed && <span>{t.navMap}</span>}
-          </button>
+        {/* Dynamic Navigation Items: Citizen vs Officer */}
+        <nav className="sidebar-nav-list" role="tablist" style={{ gap: '6px' }}>
+          {currentTabs.map((tab) => {
+            const IconComponent = tab.icon;
+            const isActive = activeTab === tab.id;
+            const isSos = tab.id === 'sos';
 
-          <button
-            role="tab"
-            aria-selected={activeTab === 'planner'}
-            className={`sidebar-nav-btn ${activeTab === 'planner' ? 'active' : ''}`}
-            onClick={() => handleSelectTab('planner')}
-            title={t.navRoutePlanner}
-          >
-            <Navigation size={18} />
-            {!collapsed && <span>{t.navRoutePlanner}</span>}
-          </button>
-
-          <button
-            role="tab"
-            aria-selected={activeTab === 'fleet'}
-            className={`sidebar-nav-btn ${activeTab === 'fleet' ? 'active' : ''}`}
-            onClick={() => handleSelectTab('fleet')}
-            title={t.navFleet}
-          >
-            <Truck size={18} />
-            {!collapsed && <span>{t.navFleet}</span>}
-          </button>
-
-          <button
-            role="tab"
-            aria-selected={activeTab === 'incidents'}
-            className={`sidebar-nav-btn ${activeTab === 'incidents' ? 'active' : ''}`}
-            onClick={() => handleSelectTab('incidents')}
-            title={t.navIncidents}
-          >
-            <AlertTriangle size={18} />
-            {!collapsed && <span>{t.navIncidents}</span>}
-            {offlineQueue.length > 0 && (
-              <span className="sidebar-badge warning">
-                {offlineQueue.length}
-              </span>
-            )}
-          </button>
-
-          <button
-            role="tab"
-            aria-selected={activeTab === 'analytics'}
-            className={`sidebar-nav-btn ${activeTab === 'analytics' ? 'active' : ''}`}
-            onClick={() => handleSelectTab('analytics')}
-            title={t.navAnalytics}
-          >
-            <BarChart3 size={18} />
-            {!collapsed && <span>{t.navAnalytics}</span>}
-          </button>
-
-          <button
-            role="tab"
-            aria-selected={activeTab === 'alerts'}
-            className={`sidebar-nav-btn ${activeTab === 'alerts' ? 'active' : ''}`}
-            onClick={() => handleSelectTab('alerts')}
-            title={t.navAlerts}
-          >
-            <Bell size={18} />
-            {!collapsed && <span>{t.navAlerts}</span>}
-            <span className="sidebar-badge error">
-              {broadcastAlerts.length}
-            </span>
-          </button>
-
-          <button
-            role="tab"
-            aria-selected={activeTab === 'news'}
-            className={`sidebar-nav-btn ${activeTab === 'news' ? 'active' : ''}`}
-            onClick={() => handleSelectTab('news')}
-            title={t.navNews}
-          >
-            <Newspaper size={18} />
-            {!collapsed && <span>{t.navNews}</span>}
-          </button>
+            return (
+              <button
+                key={tab.id}
+                role="tab"
+                aria-selected={isActive}
+                className={`sidebar-nav-btn ${isActive ? 'active' : ''}`}
+                onClick={() => handleSelectTab(tab.id)}
+                title={tab.label}
+                style={{
+                  background: isActive
+                    ? 'linear-gradient(135deg, rgba(8, 127, 131, 0.9), rgba(32, 201, 189, 0.75))'
+                    : isSos
+                      ? 'rgba(239, 68, 68, 0.25)'
+                      : 'rgba(18, 60, 67, 0.45)',
+                  color: isActive
+                    ? '#FFFFFF'
+                    : isSos
+                      ? '#FCA5A5'
+                      : '#E5F5F2',
+                  border: isActive
+                    ? '1px solid rgba(117, 229, 210, 0.75)'
+                    : isSos
+                      ? '1px solid rgba(239, 68, 68, 0.5)'
+                      : '1px solid rgba(117, 229, 210, 0.14)',
+                  boxShadow: isActive ? '0 4px 16px rgba(32, 201, 189, 0.4)' : 'none',
+                  borderRadius: '10px',
+                  fontWeight: isActive || isSos ? 800 : 600,
+                  transition: 'all 0.18s ease'
+                }}
+              >
+                <IconComponent size={18} className={isSos && !isActive ? 'sos-pulse' : ''} />
+                <span>{tab.label}</span>
+                {Boolean(tab.badge && tab.badge > 0) && (
+                  <span className="sidebar-badge error" style={{ marginLeft: 'auto' }}>
+                    {tab.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </nav>
 
-        {/* Bottom Controls Section */}
-        <div className="sidebar-footer">
-          {!collapsed && (
-            <>
-              <div className="sidebar-control-group">
-                <label className="form-label" style={{ fontSize: '0.68rem' }}>{t.selectState}</label>
-                <select
-                  className="custom-select"
-                  value={stateFilter}
-                  onChange={(e) => setStateFilter(e.target.value)}
-                  style={{ width: '100%' }}
-                >
-                  {nerStates.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {(t.stateNames && t.stateNames[s.id]) || s.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+        {/* Bottom Sidebar Footer Controls */}
+        <div
+          className="sidebar-footer"
+          style={{
+            borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+            paddingTop: '12px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px'
+          }}
+        >
+          {/* State Filter */}
+          <div>
+            <label style={{ fontSize: '0.66rem', color: 'rgba(255, 255, 255, 0.65)', fontWeight: 700, display: 'block', marginBottom: '3px' }}>
+              State Corridor Filter
+            </label>
+            <select
+              value={stateFilter}
+              onChange={(e) => setStateFilter(e.target.value)}
+              style={{
+                width: '100%',
+                background: 'rgba(20, 50, 40, 0.95)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                color: '#FFFFFF',
+                borderRadius: '6px',
+                padding: '5px 8px',
+                fontSize: '0.72rem',
+                outline: 'none'
+              }}
+            >
+              {nerStates.map((s) => (
+                <option key={s.id} value={s.id} style={{ background: '#0D2818', color: '#FFF' }}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
-              <div className="sidebar-control-group">
-                <label className="form-label" style={{ fontSize: '0.68rem' }}>{t.selectLanguage}</label>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Globe size={14} color="#9CA3AF" />
-                  <select
-                    className="custom-select"
-                    value={lang}
-                    onChange={(e) => setLang(e.target.value)}
-                    style={{ flex: 1 }}
-                  >
-                    <option value="en">English (EN)</option>
-                    <option value="as">অসমীয়া (AS)</option>
-                    <option value="bn">বাংলা (BN)</option>
-                    <option value="hi">हिन्दी (HI)</option>
-                    <option value="mn">ꯃꯩꯇꯩꯂꯣᓐ (MN)</option>
-                  </select>
-                </div>
-              </div>
-            </>
-          )}
+          {/* Language Selector */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Globe size={13} color="#34D399" />
+            <select
+              value={lang}
+              onChange={(e) => setLang(e.target.value)}
+              style={{
+                flex: 1,
+                background: 'rgba(20, 50, 40, 0.95)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                color: '#FFFFFF',
+                borderRadius: '6px',
+                padding: '4px 6px',
+                fontSize: '0.72rem',
+                outline: 'none'
+              }}
+            >
+              <option value="en" style={{ background: '#0D2818', color: '#FFF' }}>English (EN)</option>
+              <option value="as" style={{ background: '#0D2818', color: '#FFF' }}>অসমীয়া (AS)</option>
+              <option value="bn" style={{ background: '#0D2818', color: '#FFF' }}>বাংলা (BN)</option>
+              <option value="hi" style={{ background: '#0D2818', color: '#FFF' }}>हिन्दी (HI)</option>
+              <option value="mn" style={{ background: '#0D2818', color: '#FFF' }}>ꯃꯩꯇꯩꯂꯣᓐ (MN)</option>
+            </select>
+          </div>
 
-          {/* Dedicated Night Mode Switch Sign Control */}
+          {/* User Profile Card & Logout */}
           <button
             type="button"
-            onClick={toggleTheme}
+            onClick={() => {
+              setInOperationsCentre(false);
+              setActiveTab('landing');
+            }}
             style={{
+              width: '100%',
+              padding: '6px 8px',
+              borderRadius: '8px',
+              background: 'rgba(214, 251, 0, 0.08)',
+              border: '1px solid rgba(214, 251, 0, 0.25)',
+              color: 'var(--color-electric-lime, #D6FB00)',
+              fontSize: '0.74rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
+              marginBottom: '8px'
+            }}
+            title="Return to NERIS Public Website"
+          >
+            Public Website
+          </button>
+
+          <div
+            style={{
+              padding: '6px 8px',
+              borderRadius: '8px',
+              background: 'rgba(255, 255, 255, 0.08)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              width: '100%',
-              padding: '8px 10px',
-              borderRadius: '8px',
-              background: 'var(--color-surface)',
-              border: '1px solid var(--color-border)',
-              color: 'var(--color-text)',
-              fontSize: '0.76rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              marginTop: '4px'
+              gap: '6px'
             }}
-            title={theme === 'dark' ? (t.lightMode || "Day Mode") : (t.darkMode || "Night Mode")}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              {theme === 'dark' ? <Moon size={16} color="#FBBF24" /> : <Sun size={16} color="#F59E0B" />}
-              {!collapsed && <span>{theme === 'dark' ? (t.darkMode || "Night Mode") : (t.lightMode || "Day Mode")}</span>}
-            </div>
-            <div style={{
-              width: '32px',
-              height: '18px',
-              borderRadius: '10px',
-              background: theme === 'dark' ? '#2563EB' : '#D6CEBE',
-              position: 'relative',
-              transition: 'all 0.2s ease',
-              flexShrink: 0
-            }}>
-              <div style={{
-                width: '14px',
-                height: '14px',
-                borderRadius: '50%',
-                background: '#FFFFFF',
-                position: 'absolute',
-                top: '2px',
-                left: theme === 'dark' ? '16px' : '2px',
-                transition: 'all 0.2s ease'
-              }} />
-            </div>
-          </button>
-
-          <button
-            className={`status-badge ${isOnline ? 'online' : 'offline'}`}
-            onClick={toggleOnlineStatus}
-            style={{ width: '100%', justifyContent: 'center', cursor: 'pointer', border: 'none', minHeight: '34px', marginTop: '8px' }}
-          >
-            <span className={`dot-pulse ${isOnline ? 'online' : 'offline'}`}></span>
-            {isOnline ? (collapsed ? 'ON' : 'ONLINE (CLOUD SYNC)') : (collapsed ? 'OFF' : 'OFFLINE (LOCAL QUEUE)')}
-          </button>
-
-          {/* User Profile Card & Logout */}
-          {user && (
-            <div style={{ padding: '8px 10px', borderRadius: '8px', background: 'var(--color-surface)', border: '1px solid var(--color-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', overflow: 'hidden' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden', flex: 1, minWidth: 0 }}>
-                <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: '#2563EB', color: '#FFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.74rem', fontWeight: 800, flexShrink: 0 }}>
-                  <User size={15} />
-                </div>
-                {!collapsed && (
-                  <div style={{ overflow: 'hidden', minWidth: 0, flex: 1 }}>
-                    <div style={{ fontSize: '0.76rem', fontWeight: 800, color: 'var(--color-text)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }} title={user.name}>
-                      {user.name}
-                    </div>
-                    <div style={{ fontSize: '0.64rem', color: 'var(--color-muted)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }} title={user.role}>
-                      {user.role}
-                    </div>
-                  </div>
-                )}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden', flex: 1, minWidth: 0 }}>
+              <div
+                style={{
+                  width: '26px',
+                  height: '26px',
+                  borderRadius: '50%',
+                  background: isCitizen
+                    ? 'linear-gradient(135deg, #087F83, #20C9BD)'
+                    : 'linear-gradient(135deg, #123C43, #087F83)',
+                  color: '#FFF',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '0.74rem',
+                  fontWeight: 800,
+                  flexShrink: 0
+                }}
+              >
+                <User size={14} />
               </div>
 
-              <button
-                onClick={logout}
-                title="Logout from system"
-                aria-label="Logout"
-                style={{ background: 'transparent', border: 'none', color: '#DC2626', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center', flexShrink: 0 }}
-              >
-                <LogOut size={16} />
-              </button>
+              <div style={{ overflow: 'hidden', minWidth: 0, flex: 1 }}>
+                <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#FFFFFF', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                  {user?.name || (isCitizen ? 'Ananya Sharma' : 'Cmdr. R. Gogoi')}
+                </div>
+                <div style={{ fontSize: '0.62rem', color: 'rgba(255, 255, 255, 0.65)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                  {user?.role || (isCitizen ? 'Citizen / Traveler' : 'Disaster Commander')}
+                </div>
+              </div>
             </div>
-          )}
 
-          {!collapsed && (
-            <div style={{ marginTop: '8px', padding: '0 4px', fontSize: '0.58rem', color: 'var(--color-muted)', lineHeight: 1.2, textAlign: 'center' }}>
-              NERIS is an independent student project and is not affiliated with the U.S. NERIS framework.
-            </div>
-          )}
+            <button
+              type="button"
+              onClick={logout}
+              title="Logout"
+              aria-label="Logout"
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: '#F87171',
+                cursor: 'pointer',
+                padding: '4px',
+                display: 'flex',
+                alignItems: 'center',
+                flexShrink: 0
+              }}
+            >
+              <LogOut size={15} />
+            </button>
+          </div>
         </div>
       </aside>
     </>

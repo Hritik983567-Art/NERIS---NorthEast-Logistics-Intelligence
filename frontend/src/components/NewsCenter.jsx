@@ -1,44 +1,48 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
 import { api } from '../services/api';
 import { getLocalizedCategory, getLocalizedLocation, getLocalizedSeverity, getLocalizedNewsText } from '../data/newsTranslations';
 import {
-  Newspaper,
+  Globe,
   AlertTriangle,
-  Search,
-  ExternalLink,
-  Share2,
-  Clock,
-  MapPin,
-  CheckCircle2,
-  Filter,
-  Flame,
-  Radio,
-  BookOpen,
-  Sparkles,
-  RefreshCw,
-  FileWarning,
-  SlidersHorizontal,
+  CloudRain,
+  Truck,
+  Waves,
+  Mountain,
+  Construction,
+  Landmark,
   ShieldAlert,
-  Layers,
-  ArrowUpDown,
+  Package,
+  Newspaper,
+  RefreshCw,
+  ExternalLink,
+  BookOpen,
+  FileWarning,
+  Sparkles,
+  ChevronLeft,
+  ChevronRight,
+  Info,
+  CheckCircle2,
   UploadCloud,
-  PlusCircle,
   X
 } from 'lucide-react';
 
+/**
+ * 11 Semantic Categories mapped to Lucide Icons
+ * Text is kept purely for tooltips and aria-labels (Icon-Only buttons)
+ */
 const CATEGORIES_LIST = [
-  { id: 'ALL', label: 'All Categories', icon: '🌐' },
-  { id: 'DISASTER', label: 'Disaster', icon: '🚨' },
-  { id: 'WEATHER', label: 'Weather', icon: '🌧️' },
-  { id: 'ROAD & TRANSPORT', label: 'Road & Transport', icon: '🚚' },
-  { id: 'FLOOD', label: 'Flood', icon: '🌊' },
-  { id: 'LANDSLIDE', label: 'Landslide', icon: '⛰️' },
-  { id: 'INFRASTRUCTURE', label: 'Infrastructure', icon: '🏗️' },
-  { id: 'GOVERNMENT ADVISORY', label: 'Govt Advisory', icon: '🏛️' },
-  { id: 'EMERGENCY RESPONSE', label: 'Emergency Response', icon: '🚑' },
-  { id: 'LOGISTICS', label: 'Logistics', icon: '📦' },
-  { id: 'GENERAL', label: 'General', icon: '📰' }
+  { id: 'ALL', label: 'All Categories', icon: Globe },
+  { id: 'DISASTER', label: 'Disaster', icon: AlertTriangle },
+  { id: 'WEATHER', label: 'Weather', icon: CloudRain },
+  { id: 'ROAD & TRANSPORT', label: 'Road & Transport', icon: Truck },
+  { id: 'FLOOD', label: 'Flood', icon: Waves },
+  { id: 'LANDSLIDE', label: 'Landslide', icon: Mountain },
+  { id: 'INFRASTRUCTURE', label: 'Infrastructure', icon: Construction },
+  { id: 'GOVERNMENT ADVISORY', label: 'Govt Advisory', icon: Landmark },
+  { id: 'EMERGENCY RESPONSE', label: 'Emergency Response', icon: ShieldAlert },
+  { id: 'LOGISTICS', label: 'Logistics', icon: Package },
+  { id: 'GENERAL', label: 'General', icon: Newspaper }
 ];
 
 const LOCATIONS_LIST = [
@@ -54,9 +58,15 @@ const LOCATIONS_LIST = [
 ];
 
 export const NewsCenter = () => {
-  const { lang, setLang, t, stateFilter, setStateFilter, setActiveTab, addIncidentReport } = useApp();
+  const { lang, stateFilter, setStateFilter, setActiveTab, addIncidentReport, user } = useApp();
 
-  // State management for API filtering and options
+  const isCitizen = Boolean(
+    user?.isPublic ||
+    user?.role?.toLowerCase().includes('citizen') ||
+    user?.role?.toLowerCase().includes('tourist')
+  );
+
+  // Filter State
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [selectedLocation, setSelectedLocation] = useState(() => {
     return stateFilter && stateFilter !== 'all' ? stateFilter.toUpperCase() : 'ALL NER';
@@ -64,25 +74,25 @@ export const NewsCenter = () => {
   const [selectedSeverity, setSelectedSeverity] = useState('ALL');
   const [selectedLanguage, setSelectedLanguage] = useState('ALL');
   const [sortBy, setSortBy] = useState('relevance');
-  const [isDemoMode] = useState(false);
 
-  // Feed status & data state
+  // Pagination State (Default 6 articles per page)
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 6;
+
+  // Data State
   const [articlesList, setArticlesList] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [providerStatus, setProviderStatus] = useState('LIVE_EXTERNAL_FEED');
-  const [isCached, setIsCached] = useState(false);
   const [lastRetrievedAt, setLastRetrievedAt] = useState(null);
   const [errorNotice, setErrorNotice] = useState(null);
   const [refreshNotice, setRefreshNotice] = useState(false);
 
-  // Modal state
+  // Modal State
   const [activeArticleModal, setActiveArticleModal] = useState(null);
   const [aiSummaryData, setAiSummaryData] = useState(null);
   const [isGeneratingAi, setIsGeneratingAi] = useState(false);
-  const [sharedNotice, setSharedNotice] = useState(false);
   const [leadNotice, setLeadNotice] = useState(null);
 
-  // Upload News Bulletin Modal State
+  // Upload News Bulletin Modal State (for Officer operations)
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [isSubmittingNews, setIsSubmittingNews] = useState(false);
   const [uploadSuccessNotice, setUploadSuccessNotice] = useState(null);
@@ -98,7 +108,19 @@ export const NewsCenter = () => {
     image_url: '/images/news/landslide.jpg'
   });
 
-  // Helper: Merge user uploaded news from localStorage for static live persistence
+  // Synchronize global stateFilter with news location filter
+  useEffect(() => {
+    if (stateFilter && stateFilter !== 'all') {
+      setSelectedLocation(stateFilter.toUpperCase());
+    }
+  }, [stateFilter]);
+
+  // Reset pagination to page 1 whenever any filter changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, selectedLocation, selectedSeverity, selectedLanguage, sortBy]);
+
+  // Merge user uploaded news from localStorage
   const getMergedArticles = useCallback((baseList = []) => {
     try {
       const savedStr = localStorage.getItem('neris_user_uploaded_news');
@@ -109,10 +131,277 @@ export const NewsCenter = () => {
           return [...userNews, ...baseList.filter(b => !userIds.has(b.id))];
         }
       }
-    } catch (e) {}
+    } catch { }
     return baseList;
   }, []);
 
+  // HTML stripping & text cleanup
+  const stripHtmlTags = (rawStr = '') => {
+    if (!rawStr) return '';
+    return String(rawStr)
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/\s+/g, ' ')
+      .trim();
+  };
+
+  // Clean summaries: remove repetitive boilerplate prefixes and headline echoes
+  const cleanSummary = (rawStr = '', rawTitle = '') => {
+    if (!rawStr) return 'Regional disaster intelligence and transit assessment.';
+    let clean = stripHtmlTags(rawStr);
+    clean = clean.replace(/^Regional disaster & logistics update published by [^.]+ regarding /i, '');
+    clean = clean.replace(/^Regional disaster & logistics update regarding /i, '');
+    clean = clean.replace(/^Regional disaster & logistics update published by [^.]+ \./i, '');
+    clean = clean.trim();
+
+    const normClean = clean.replace(/[.:\-–—,\s]/g, '').toLowerCase();
+    const normTitle = String(rawTitle).replace(/[.:\-–—,\s]/g, '').toLowerCase();
+    if (!clean || normClean === normTitle || normClean.startsWith(normTitle) || normTitle.startsWith(normClean)) {
+      return 'Official transit intelligence and situation report for the affected regional corridor.';
+    }
+    return clean;
+  };
+
+  // Human-readable date formatting (NO raw UTC timestamps)
+  const formatDisplayDate = (dateVal) => {
+    if (!dateVal) return 'Recent';
+    if (typeof dateVal === 'string' && (dateVal.includes('ago') || dateVal.includes('Just now') || dateVal.includes('Recent'))) {
+      return dateVal;
+    }
+    try {
+      const d = new Date(dateVal);
+      if (isNaN(d.getTime())) return String(dateVal);
+      return d.toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      });
+    } catch {
+      return String(dateVal);
+    }
+  };
+
+  // Human-readable sync timestamp
+  const formatSyncTime = (timestamp) => {
+    if (!timestamp) return 'Just now';
+    if (typeof timestamp === 'string' && !timestamp.includes('T')) return timestamp;
+    try {
+      const d = new Date(timestamp);
+      if (isNaN(d.getTime())) return timestamp;
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch {
+      return timestamp;
+    }
+  };
+
+  // Image integrity resolver
+  const resolveNewsImage = (title = '', summary = '', category = '', image_url = null) => {
+    if (image_url && image_url.startsWith('http') && !image_url.includes('photo-1464822759023') && !image_url.includes('photo-1506744038136')) {
+      return image_url;
+    }
+    if (image_url && image_url.startsWith('/images/')) return image_url;
+
+    const text = (title + ' ' + summary + ' ' + category).toLowerCase();
+
+    if (text.includes('landslide') || text.includes('rockfall') || text.includes('debris') || text.includes('mudslide') || text.includes('sela pass')) {
+      return '/images/news/landslide.jpg';
+    }
+    if (text.includes('flood') || text.includes('inundation') || text.includes('brahmaputra') || text.includes('teesta') || text.includes('waterlog')) {
+      return '/images/news/flood.jpg';
+    }
+    if (text.includes('bro') || text.includes('clearance') || text.includes('excavator') || text.includes('bulldozer') || text.includes('road')) {
+      return '/images/news/road_clearing.jpg';
+    }
+    if (text.includes('truck') || text.includes('convoy') || text.includes('freight') || text.includes('vaccine') || text.includes('logistics')) {
+      return '/images/news/truck_convoy.jpg';
+    }
+    if (text.includes('bridge') || text.includes('washout') || text.includes('collapse') || text.includes('structure')) {
+      return '/images/news/bridge_damage.jpg';
+    }
+    if (text.includes('rain') || text.includes('monsoon') || text.includes('imd') || text.includes('weather') || text.includes('cloudburst')) {
+      return '/images/news/heavy_rain.jpg';
+    }
+
+    return '/images/news/landslide.jpg';
+  };
+
+  // Resolve direct source URL
+  const resolveSourceUrl = (article) => {
+    if (!article) return 'https://news.google.com';
+    const rawUrl = article.source_url || article.url || article.link || article.original_url || '';
+    if (rawUrl && (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) && rawUrl !== '#' && !rawUrl.includes('example.com')) {
+      return rawUrl;
+    }
+    const cleanTitle = (typeof article.title === 'string' ? article.title : (article.title?.en || article.title || 'Northeast India disaster news'))
+      .replace(/[:\-–—()\[\]"'’`]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const locationTag = (article.state || article.location || 'Northeast India').replace(/ALL/gi, '').trim();
+    const stopWords = new Set(['and', 'or', 'in', 'the', 'near', 'of', 'to', 'for', 'with', 'a', 'an', 'at', 'by', 'on', 'from', 'is', 'are']);
+    const keywords = cleanTitle.split(' ')
+      .filter(w => w.length > 2 && !stopWords.has(w.toLowerCase()))
+      .slice(0, 4)
+      .join(' ');
+
+    const query = encodeURIComponent(`${keywords} ${locationTag}`.trim());
+    return `https://news.google.com/search?q=${query}&hl=en-IN&gl=IN&ceid=IN:en`;
+  };
+
+  // Fetch news feed from backend API
+  const fetchNewsFeed = useCallback(async (forceRefresh = false) => {
+    setIsLoading(true);
+    setErrorNotice(null);
+
+    const response = await api.getNewsFeed({
+      category: selectedCategory,
+      location: selectedLocation,
+      severity: selectedSeverity,
+      language: 'ALL',
+      sortBy: sortBy,
+      isDemo: false,
+      refresh: forceRefresh
+    });
+
+    setIsLoading(false);
+
+    if (response && response.articles && response.articles.length > 0) {
+      setArticlesList(getMergedArticles(response.articles));
+      setLastRetrievedAt(response.retrieved_at || new Date().toLocaleTimeString());
+
+      if (forceRefresh) {
+        setRefreshNotice(true);
+        setTimeout(() => setRefreshNotice(false), 3000);
+      }
+    } else {
+      // Local seed fallback
+      import('../data/newsData').then(({ regionalNewsArticles }) => {
+        const fallbacks = (regionalNewsArticles || []).map(item => ({
+          id: item.id,
+          title: typeof item.title === 'object' ? (item.title[lang] || item.title.en) : item.title,
+          summary: typeof item.summary === 'object' ? (item.summary[lang] || item.summary.en) : item.summary,
+          title_native: typeof item.title === 'object' ? (item.title[item.language] || item.title.en) : item.title,
+          summary_native: typeof item.summary === 'object' ? (item.summary[item.language] || item.summary.en) : item.summary,
+          original_language: item.language || 'en',
+          category: item.category ? item.category.toUpperCase() : 'DISASTER',
+          location: item.state ? item.state.toUpperCase() : 'ASSAM',
+          severity: item.urgency === 'critical' ? 'CRITICAL' : (item.urgency === 'warning' ? 'HIGH' : 'LOW'),
+          source: item.source || 'Regional Command Bulletin',
+          source_url: item.source_url || '#',
+          published_at: item.timestamp || 'Recent',
+          retrieved_at: new Date().toLocaleTimeString(),
+          image_url: item.image || '/images/news/landslide.jpg',
+          relevance_score: 95
+        }));
+        setArticlesList(getMergedArticles(fallbacks));
+        setLastRetrievedAt(new Date().toLocaleTimeString());
+      }).catch(() => {
+        setArticlesList(getMergedArticles([]));
+      });
+    }
+  }, [selectedCategory, selectedLocation, selectedSeverity, sortBy, lang, getMergedArticles]);
+
+  useEffect(() => {
+    fetchNewsFeed(false);
+    const ONE_MINUTE_MS = 60 * 1000;
+    const intervalId = setInterval(() => {
+      fetchNewsFeed(true);
+    }, ONE_MINUTE_MS);
+    return () => clearInterval(intervalId);
+  }, [fetchNewsFeed]);
+
+  const handleManualRefresh = () => {
+    fetchNewsFeed(true);
+  };
+
+  // Severity styling with Soft UI semantic tokens
+  const getSeverityStyle = (sev) => {
+    const s = String(sev || '').toUpperCase();
+    if (s === 'CRITICAL') {
+      return {
+        bg: '#FEF2F2',
+        text: '#B91C1C',
+        border: '1px solid #FECACA',
+        label: 'CRITICAL'
+      };
+    }
+    if (s === 'HIGH') {
+      return {
+        bg: '#FFF0E6',
+        text: '#EA580C',
+        border: '1px solid #FED7AA',
+        label: 'HIGH'
+      };
+    }
+    if (s === 'MODERATE') {
+      return {
+        bg: '#FFF7D6',
+        text: '#854D0E',
+        border: '1px solid #FDE68A',
+        label: 'MODERATE'
+      };
+    }
+    return {
+      bg: '#EAF7EF',
+      text: '#166534',
+      border: '1px solid #BBF7D0',
+      label: 'NORMAL'
+    };
+  };
+
+  // Compact language indicator
+  const getLanguageBadge = (langCode) => {
+    const code = (langCode || 'en').toLowerCase();
+    switch (code) {
+      case 'as': return { label: 'অসমীয়া', bg: '#FFF7D6', color: '#854D0E', border: '#FDE68A' };
+      case 'bn': return { label: 'বাংলা', bg: '#EAF7EF', color: '#166534', border: '#BBF7D0' };
+      case 'hi': return { label: 'हिंदी', bg: '#FFF0E6', color: '#C2410C', border: '#FED7AA' };
+      case 'mn': return { label: 'ꯃꯩꯇꯩꯂꯣꯟ', bg: '#F3E8FF', color: '#7E22CE', border: '#E9D5FF' };
+      default: return { label: 'EN', bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE' };
+    }
+  };
+
+  // Optional Bedrock / AI factual summary generator
+  const handleGenerateAiSummary = async (articleId) => {
+    setIsGeneratingAi(true);
+    const summaryRes = await api.getArticleAISummary(articleId, activeArticleModal);
+    setIsGeneratingAi(false);
+    if (summaryRes) {
+      setAiSummaryData(summaryRes);
+    }
+  };
+
+  // Convert news article to Unverified Report for Field Investigation
+  const handleConvertToOperationalLead = async (article) => {
+    await api.convertToUnverifiedReport(article.id);
+    const unverifiedLead = {
+      title: `[Unverified External Report] ${article.title}`,
+      type: article.category === 'FLOOD' ? 'flood' : (article.category === 'LANDSLIDE' ? 'landslide' : 'roadblock'),
+      severity: article.severity || 'HIGH',
+      state: (article.location || 'ASSAM').toLowerCase(),
+      locationName: `${article.location} Corridor (Source: ${article.source})`,
+      lat: 26.1445,
+      lng: 91.7362,
+      description: `UNVERIFIED EXTERNAL REPORT — Requires commander verification.\nSource: ${article.source}\nPublished: ${article.published_at}\n\nHeadline: ${article.title}\nSummary: ${article.summary}`,
+      reporter: `Unverified External Report (${article.source})`,
+      photoUrl: resolveNewsImage(article.title, article.summary, article.category, article.image_url)
+    };
+
+    addIncidentReport(unverifiedLead);
+    setLeadNotice(article.id);
+    setTimeout(() => {
+      setLeadNotice(null);
+      setActiveArticleModal(null);
+      setActiveTab('incidents');
+    }, 1200);
+  };
+
+  // Upload handler for Officer operations
   const handleUploadNewsSubmit = async (e) => {
     e.preventDefault();
     if (!uploadForm.title.trim() || !uploadForm.summary.trim()) return;
@@ -136,16 +425,15 @@ export const NewsCenter = () => {
       relevance_score: 99
     };
 
-    // Store in localStorage for permanent client-side persistence on AWS Amplify live link
     try {
       const savedStr = localStorage.getItem('neris_user_uploaded_news');
       const existing = savedStr ? JSON.parse(savedStr) : [];
       const updated = [uploadedArticle, ...existing.filter(a => a.id !== uploadedArticle.id)];
       localStorage.setItem('neris_user_uploaded_news', JSON.stringify(updated));
-    } catch (err) {}
+    } catch { }
 
     setArticlesList(prev => [uploadedArticle, ...prev.filter(a => a.id !== uploadedArticle.id)]);
-    setUploadSuccessNotice("✅ Field News Bulletin Uploaded & Published Live to Regional Feed!");
+    setUploadSuccessNotice('Field News Bulletin Uploaded & Published Live!');
     setShowUploadModal(false);
     setUploadForm({
       title: '',
@@ -161,344 +449,372 @@ export const NewsCenter = () => {
     setTimeout(() => setUploadSuccessNotice(null), 5000);
   };
 
+  // Filtered, deduplicated and sorted master articles list
+  const displayArticles = useMemo(() => {
+    let list = articlesList;
 
-
-  // Synchronize global stateFilter with news location filter
-  useEffect(() => {
-    if (stateFilter && stateFilter !== 'all') {
-      setSelectedLocation(stateFilter.toUpperCase());
-    }
-  }, [stateFilter]);
-
-  // Strip HTML tags and entities from RSS headlines and summaries
-  const stripHtmlTags = (rawStr = '', fallbackTitle = '') => {
-    if (!rawStr) return fallbackTitle ? `Regional disaster & logistics update regarding ${fallbackTitle}.` : '';
-    let clean = String(rawStr)
-      .replace(/<[^>]*>/g, ' ')
-      .replace(/&nbsp;/gi, ' ')
-      .replace(/&amp;/gi, '&')
-      .replace(/&lt;/gi, '<')
-      .replace(/&gt;/gi, '>')
-      .replace(/&quot;/gi, '"')
-      .replace(/&#39;/g, "'")
-      .replace(/\s+/g, ' ')
-      .trim();
-    if (clean.length < 15 && fallbackTitle) {
-      return `Regional disaster & logistics update regarding ${fallbackTitle}.`;
-    }
-    return clean;
-  };
-
-  // Authentic Photojournalistic Daily Newspaper Image Fallback Resolver
-  const resolveNewsImage = (title = '', summary = '', category = '', image_url = null) => {
-    // If a non-generic custom image URL is provided, use it
-    if (image_url && image_url.startsWith('http') && !image_url.includes('photo-1464822759023') && !image_url.includes('photo-1506744038136')) {
-      return image_url;
-    }
-    if (image_url && image_url.startsWith('/images/')) return image_url;
-
-    const text = (title + " " + summary + " " + category).toLowerCase();
-
-    if (text.includes("landslide") || text.includes("rockfall") || text.includes("debris") || text.includes("mudslide") || text.includes("slump") || text.includes("sela pass") || text.includes("hillside")) {
-      return "/images/news/landslide.jpg";
-    }
-    if (text.includes("flood") || text.includes("inundation") || text.includes("teesta") || text.includes("brahmaputra") || text.includes("overflow") || text.includes("submerged") || text.includes("waterlog")) {
-      return "/images/news/flood.jpg";
-    }
-    if (text.includes("bro") || text.includes("clearance") || text.includes("machinery") || text.includes("bulldozer") || text.includes("excavator") || text.includes("vartak") || text.includes("swastik") || text.includes("nhidcl")) {
-      return "/images/news/road_clearing.jpg";
-    }
-    if (text.includes("truck") || text.includes("convoy") || text.includes("freight") || text.includes("fci") || text.includes("vaccine") || text.includes("supply") || text.includes("logistics") || text.includes("carrier")) {
-      return "/images/news/truck_convoy.jpg";
-    }
-    if (text.includes("bridge") || text.includes("washout") || text.includes("collapse") || text.includes("structure") || text.includes("abutment")) {
-      return "/images/news/bridge_damage.jpg";
-    }
-    if (text.includes("rain") || text.includes("monsoon") || text.includes("fog") || text.includes("imd") || text.includes("cloudburst") || text.includes("storm") || text.includes("downpour") || text.includes("weather")) {
-      return "/images/news/heavy_rain.jpg";
-    }
-
-    return "/images/news/landslide.jpg";
-  };
-
-  // Resolve direct source URL for news articles
-  const resolveSourceUrl = (article) => {
-    if (!article) return 'https://news.google.com';
-    const rawUrl = article.source_url || article.url || article.link || article.original_url || '';
-    if (rawUrl && (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) && rawUrl !== '#' && !rawUrl.includes('example.com')) {
-      return rawUrl;
-    }
-    const cleanTitle = (typeof article.title === 'string' ? article.title : (article.title?.en || article.title || 'Northeast India disaster news'))
-      .replace(/[:\-–—()\[\]"'’`]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-    const locationTag = (article.state || article.location || 'Northeast India').replace(/ALL/gi, '').trim();
-
-    // Extract core keywords (filter out stop words and common noise words)
-    const stopWords = new Set(['and', 'or', 'in', 'the', 'near', 'of', 'to', 'for', 'with', 'a', 'an', 'at', 'by', 'on', 'from', 'is', 'are', 'high', 'altitude', 'blocked']);
-    const keywords = cleanTitle.split(' ')
-      .filter(w => w.length > 2 && !stopWords.has(w.toLowerCase()))
-      .slice(0, 4)
-      .join(' ');
-
-    const query = encodeURIComponent(`${keywords} ${locationTag}`.trim());
-    return `https://news.google.com/search?q=${query}&hl=en-IN&gl=IN&ceid=IN:en`;
-  };
-
-
-  // Fetch news feed from backend API
-  const fetchNewsFeed = useCallback(async (forceRefresh = false) => {
-    setIsLoading(true);
-    setErrorNotice(null);
-
-    const response = await api.getNewsFeed({
-      category: selectedCategory,
-      location: selectedLocation,
-      severity: selectedSeverity,
-      language: 'ALL',
-      sortBy: sortBy,
-      isDemo: isDemoMode,
-      refresh: forceRefresh
-    });
-
-    setIsLoading(false);
-
-    if (response && response.articles && response.articles.length > 0) {
-      setArticlesList(getMergedArticles(response.articles));
-      setProviderStatus(response.provider_status || 'LIVE_EXTERNAL_FEED');
-      setIsCached(response.is_cached || false);
-      setLastRetrievedAt(response.retrieved_at || new Date().toLocaleTimeString());
-
-      if (forceRefresh) {
-        setRefreshNotice(true);
-        setTimeout(() => setRefreshNotice(false), 3000);
-      }
-    } else {
-      // Robust Fallback: load regional news seed from local data
-      import('../data/newsData').then(({ regionalNewsArticles }) => {
-        const fallbacks = (regionalNewsArticles || []).map(item => ({
-          id: item.id,
-          title: typeof item.title === 'object' ? (item.title[lang] || item.title.en) : item.title,
-          summary: typeof item.summary === 'object' ? (item.summary[lang] || item.summary.en) : item.summary,
-          title_native: typeof item.title === 'object' ? (item.title[item.language] || item.title.en) : item.title,
-          summary_native: typeof item.summary === 'object' ? (item.summary[item.language] || item.summary.en) : item.summary,
-          original_language: item.language || 'en',
-          category: item.category ? item.category.toUpperCase() : 'DISASTER',
-          location: item.state ? item.state.toUpperCase() : 'ASSAM',
-          severity: item.urgency === 'critical' ? 'CRITICAL' : (item.urgency === 'warning' ? 'HIGH' : 'LOW'),
-          source: item.source || 'Regional Command Bulletin',
-          source_url: item.source_url || '#',
-          published_at: item.timestamp || 'Recent',
-          retrieved_at: new Date().toLocaleTimeString(),
-          image_url: item.image || '/images/news/landslide.jpg',
-          relevance_score: 95
-        }));
-        setArticlesList(getMergedArticles(fallbacks));
-        setProviderStatus('LOCAL_FALLBACK');
-        setLastRetrievedAt(new Date().toLocaleTimeString());
-      }).catch(() => {
-        setArticlesList(getMergedArticles([]));
+    if (selectedCategory && selectedCategory !== 'ALL') {
+      list = list.filter(art => {
+        const c = (art.category || '').toUpperCase();
+        const normTarget = selectedCategory.replace('&', '').replace(/\s+/g, '');
+        const normArticle = c.replace('&', '').replace(/\s+/g, '').replace(/_/g, '');
+        return normArticle === normTarget || c === selectedCategory;
       });
     }
-  }, [selectedCategory, selectedLocation, selectedSeverity, selectedLanguage, sortBy, isDemoMode, lang, getMergedArticles]);
 
-
-  useEffect(() => {
-    fetchNewsFeed(false);
-
-    // Auto-refresh live news feed every 1 minute (60,000 ms) for automatic media article sync
-    const ONE_MINUTE_MS = 60 * 1000;
-    const intervalId = setInterval(() => {
-      fetchNewsFeed(true);
-    }, ONE_MINUTE_MS);
-
-    return () => clearInterval(intervalId);
-  }, [fetchNewsFeed]);
-
-  const handleManualRefresh = () => {
-    fetchNewsFeed(true);
-  };
-
-  const handleShare = (article) => {
-    setSharedNotice(article.id);
-    setTimeout(() => setSharedNotice(false), 2500);
-  };
-
-  const getLanguageBadge = (langCode) => {
-    const code = (langCode || 'en').toLowerCase();
-    switch (code) {
-      case 'as': return { label: '🇮🇳 অসমীয়া (Assamese)', bg: 'rgba(217, 119, 6, 0.15)', color: '#D97706', border: '#D97706' };
-      case 'bn': return { label: '🇮🇳 বাংলা (Bengali)', bg: 'rgba(16, 185, 129, 0.15)', color: '#059669', border: '#10B981' };
-      case 'hi': return { label: '🇮🇳 हिंदी (Hindi)', bg: 'rgba(225, 29, 72, 0.15)', color: '#E11D48', border: '#E11D48' };
-      case 'mn': return { label: '🇮🇳 ꯃꯩꯇꯩꯂꯣꯟ (Manipuri)', bg: 'rgba(147, 51, 234, 0.15)', color: '#9333EA', border: '#9333EA' };
-      default: return { label: '🇬🇧 English', bg: 'rgba(37, 99, 235, 0.15)', color: '#2563EB', border: '#2563EB' };
+    if (selectedLocation && selectedLocation !== 'ALL NER') {
+      list = list.filter(art => {
+        const loc = (art.location || art.state || '').toUpperCase();
+        return loc === selectedLocation || selectedLocation.includes(loc);
+      });
     }
-  };
 
-  // Request optional Bedrock / AI factual summary
-  const handleGenerateAiSummary = async (articleId) => {
-    setIsGeneratingAi(true);
-    const summaryRes = await api.getArticleAISummary(articleId, activeArticleModal);
-    setIsGeneratingAi(false);
-    if (summaryRes) {
-      setAiSummaryData(summaryRes);
+    if (selectedSeverity && selectedSeverity !== 'ALL') {
+      list = list.filter(art => (art.severity || 'LOW').toUpperCase() === selectedSeverity);
     }
-  };
 
-  // Requirement 17: Operational Connection — Convert news article into an Unverified External Report
-  const handleConvertToOperationalLead = async (article) => {
-    const reportRes = await api.convertToUnverifiedReport(article.id);
-
-    const unverifiedLead = {
-      title: `[Unverified External Report] ${article.title}`,
-      type: article.category === 'FLOOD' ? 'flood' : (article.category === 'LANDSLIDE' ? 'landslide' : 'roadblock'),
-      severity: article.severity || 'HIGH',
-      state: (article.location || 'ASSAM').toLowerCase(),
-      locationName: `${article.location} Corridor (Source: ${article.source})`,
-      lat: 26.1445,
-      lng: 91.7362,
-      description: `UNVERIFIED EXTERNAL REPORT — Requires commander verification before operational dispatch.\n\nSource: ${article.source} (${article.source_url})\nPublished: ${article.published_at}\nRetrieved: ${article.retrieved_at}\n\nHeadline: ${article.title}\nSummary: ${article.summary}`,
-      reporter: `Unverified External Report (${article.source})`,
-      photoUrl: resolveNewsImage(article.title, article.summary, article.category, article.image_url)
-    };
-
-    addIncidentReport(unverifiedLead);
-    setLeadNotice(article.id);
-    setTimeout(() => {
-      setLeadNotice(null);
-      setActiveArticleModal(null);
-      setActiveTab('incidents'); // Navigate to Field Reporter / Incidents tab
-    }, 1200);
-  };
-
-  const getSeverityBadgeClass = (sev) => {
-    switch (sev) {
-      case 'CRITICAL': return 'blocked';
-      case 'HIGH': return 'caution';
-      case 'MODERATE': return 'caution';
-      default: return 'clear';
+    if (selectedLanguage && selectedLanguage !== 'ALL') {
+      list = list.filter(art => (art.original_language || 'en').toLowerCase() === selectedLanguage.toLowerCase());
     }
-  };
 
-  // Ensure robust client-side language sorting order (Assamese -> Bengali -> Hindi -> Manipuri -> English)
-  const displayArticles = [...articlesList].sort((a, b) => {
-    if (sortBy === 'language') {
-      const order = { as: 1, bn: 2, hi: 3, mn: 4, en: 5 };
-      const langA = (a.original_language || 'en').toLowerCase();
-      const langB = (b.original_language || 'en').toLowerCase();
-      return (order[langA] || 99) - (order[langB] || 99);
-    }
-    if (sortBy === 'newest') {
-      return (b.published_timestamp || 0) - (a.published_timestamp || 0);
-    }
-    if (sortBy === 'severity') {
-      const sevRank = { CRITICAL: 4, HIGH: 3, MODERATE: 2, LOW: 1 };
-      return (sevRank[b.severity] || 0) - (sevRank[a.severity] || 0);
-    }
-    return (b.relevance_score || 0) - (a.relevance_score || 0);
-  });
+    // Deduplication of identical articles
+    const seen = new Set();
+    list = list.filter(art => {
+      const titleStr = typeof art.title === 'string' ? art.title : (art.title?.en || '');
+      const key = (art.source_url || titleStr).trim().toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 
-  const featuredArticle = displayArticles[0];
+    return [...list].sort((a, b) => {
+      if (sortBy === 'language') {
+        const order = { as: 1, bn: 2, hi: 3, mn: 4, en: 5 };
+        const langA = (a.original_language || 'en').toLowerCase();
+        const langB = (b.original_language || 'en').toLowerCase();
+        return (order[langA] || 99) - (order[langB] || 99);
+      }
+      if (sortBy === 'newest') {
+        const timeA = new Date(a.published_at || a.published_timestamp || 0).getTime() || 0;
+        const timeB = new Date(b.published_at || b.published_timestamp || 0).getTime() || 0;
+        return timeB - timeA;
+      }
+      if (sortBy === 'severity') {
+        const sevRank = { CRITICAL: 4, HIGH: 3, MODERATE: 2, LOW: 1 };
+        return (sevRank[b.severity] || 0) - (sevRank[a.severity] || 0);
+      }
+      return (b.relevance_score || 0) - (a.relevance_score || 0);
+    });
+  }, [articlesList, selectedCategory, selectedLocation, selectedSeverity, selectedLanguage, sortBy]);
+
+  // Featured article is separated and NEVER duplicated into the regular paginated feed
+  const featuredArticle = displayArticles.length > 0 ? displayArticles[0] : null;
+  const feedArticles = displayArticles.length > 1 ? displayArticles.slice(1) : [];
+
+  // Pagination calculation
+  const totalPages = Math.ceil(feedArticles.length / PAGE_SIZE) || 1;
+  const paginatedArticles = feedArticles.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: '16px', overflowY: 'auto' }}>
-      
-      {/* Top Header & Interactive Control Toolbar */}
-      <div className="glass-panel" style={{ padding: '18px 20px', flexShrink: 0 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+    <div
+      className="citizen-portal-canvas"
+      style={{
+        maxWidth: '1440px',
+        margin: '0 auto',
+        padding: '16px 20px 48px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '20px',
+        backgroundColor: '#F0F4F8',
+        color: '#1F2937',
+        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
+      }}
+    >
+      {/* ================================================================== */}
+      {/* 1. MINIMAL NEWS HEADER (EMERGENCY SOS REMOVED, SYNC SHORTENED)     */}
+      {/* ================================================================== */}
+      <header
+        className="soft-surface"
+        style={{
+          padding: '18px 24px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '16px',
+          background: '#F0F4F8',
+          borderRadius: '20px',
+          boxShadow: '-6px -6px 15px #FFFFFF, 6px 6px 15px #D1D9E6',
+          border: '1px solid rgba(255, 255, 255, 0.8)'
+        }}
+      >
+        {/* Left: Heading & Dynamic Article Count */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div
+            className="soft-well"
+            style={{
+              width: '42px',
+              height: '42px',
+              borderRadius: '12px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'var(--news-green, #287A45)',
+              boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6'
+            }}
+          >
+            <Newspaper size={22} />
+          </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Newspaper size={26} color="#2563EB" />
-              <h2 className="section-title" style={{ fontSize: '1.25rem', margin: 0 }}>
-                {t.navNews || "Disaster & Logistics Intelligence Feed"}
-              </h2>
+              <h1
+                style={{
+                  fontSize: 'clamp(1.35rem, 2.4vw, 1.65rem)',
+                  fontWeight: 800,
+                  margin: 0,
+                  color: '#1F2937',
+                  letterSpacing: '-0.02em',
+                  lineHeight: 1.2
+                }}
+              >
+                Regional News
+              </h1>
+              <span
+                style={{
+                  fontSize: '0.72rem',
+                  fontWeight: 800,
+                  padding: '2px 8px',
+                  borderRadius: '6px',
+                  background: 'var(--news-light-green, #EAF7EF)',
+                  color: 'var(--news-green, #287A45)',
+                  border: '1px solid #BBF7D0'
+                }}
+              >
+                {displayArticles.length} Reports
+              </span>
             </div>
-            <p style={{ fontSize: '0.78rem', color: 'var(--color-muted)', marginTop: '4px' }}>
-              Real-time regional intelligence feed mapping transit blockades, extreme weather, and emergency logistics across Northeast India.
-            </p>
           </div>
+        </div>
 
-          {/* Action Toolbar */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        {/* Right: Actions */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          {!isCitizen && (
             <button
               onClick={() => setShowUploadModal(true)}
-              className="btn-primary"
-              style={{ height: '32px', fontSize: '0.76rem', padding: '4px 14px', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700 }}
-            >
-              <UploadCloud size={14} /> Upload News Bulletin
-            </button>
-
-            <button
-              onClick={handleManualRefresh}
-              className="btn-secondary"
-              disabled={isLoading}
-              style={{ height: '32px', fontSize: '0.76rem', padding: '4px 12px', display: 'flex', alignItems: 'center', gap: '6px' }}
-            >
-              <RefreshCw size={13} className={isLoading ? 'spin' : ''} />
-              {isLoading ? 'Syncing Feed...' : 'Sync Intelligence Feed'}
-            </button>
-          </div>
-        </div>
-
-        {/* Notifications & System Alerts */}
-        {uploadSuccessNotice && (
-          <div style={{ marginTop: '10px', padding: '10px 14px', borderRadius: '6px', background: 'rgba(16, 185, 129, 0.18)', border: '1.5px solid #10B981', color: '#047857', fontSize: '0.82rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <CheckCircle2 size={18} color="#10B981" />
-            <span>{uploadSuccessNotice}</span>
-          </div>
-        )}
-
-        {refreshNotice && (
-          <div style={{ marginTop: '10px', padding: '8px 12px', borderRadius: '6px', background: 'rgba(16, 185, 129, 0.15)', border: '1px solid #10B981', color: '#059669', fontSize: '0.76rem', fontWeight: 700 }}>
-            ✅ Feed Synchronized: Retransmitted queries across IMD, BRO Vartak/Swastik commands, and State Operations Centers.
-          </div>
-        )}
-
-        {errorNotice && (
-          <div style={{ marginTop: '10px', padding: '8px 12px', borderRadius: '6px', background: 'rgba(220, 38, 38, 0.12)', border: '1px solid #DC2626', color: '#DC2626', fontSize: '0.76rem', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span>⚠️ {errorNotice}</span>
-            <button onClick={handleManualRefresh} style={{ background: '#DC2626', color: '#FFF', border: 'none', padding: '3px 8px', borderRadius: '4px', fontSize: '0.7rem', cursor: 'pointer' }}>
-              Retry
-            </button>
-          </div>
-        )}
-
-        {/* Category Classification Chips Bar */}
-        <div style={{ display: 'flex', gap: '8px', marginTop: '14px', flexWrap: 'nowrap', overflowX: 'auto', alignItems: 'center', paddingBottom: '4px', scrollbarWidth: 'thin' }}>
-          <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--color-muted)', marginRight: '4px', flexShrink: 0 }}>
-            Categories:
-          </span>
-
-          {CATEGORIES_LIST.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => setSelectedCategory(cat.id)}
-              className={`demo-chip-btn ${selectedCategory === cat.id ? 'active' : ''}`}
+              className="soft-button"
               style={{
-                background: selectedCategory === cat.id ? '#2563EB' : undefined,
-                color: selectedCategory === cat.id ? '#FFF' : undefined,
-                padding: '4px 10px',
-                fontSize: '0.72rem',
-                whiteSpace: 'nowrap',
-                flexShrink: 0
+                padding: '8px 16px',
+                borderRadius: '12px',
+                background: '#F0F4F8',
+                border: '1px solid rgba(209, 217, 230, 0.8)',
+                color: '#2563EB',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                cursor: 'pointer'
               }}
             >
-              {cat.icon} {getLocalizedCategory(cat.id, lang)}
+              <UploadCloud size={14} />
+              <span>Upload Bulletin</span>
             </button>
-          ))}
-        </div>
+          )}
 
-        {/* Secondary Filter & Sorting Control Toolbar */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '14px', paddingTop: '12px', borderTop: '1px solid var(--color-border)', flexWrap: 'wrap', gap: '10px' }}>
-          
-          {/* Location Selection Filter */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--color-muted)' }}>
-              Location Filter:
-            </span>
+          {/* Sync Button: ONLY "Sync" */}
+          <button
+            onClick={handleManualRefresh}
+            disabled={isLoading}
+            className="soft-button"
+            style={{
+              padding: '8px 18px',
+              borderRadius: '12px',
+              background: '#F0F4F8',
+              border: '1px solid rgba(209, 217, 230, 0.8)',
+              color: 'var(--news-green, #287A45)',
+              fontSize: '0.78rem',
+              fontWeight: 800,
+              cursor: isLoading ? 'not-allowed' : 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              boxShadow: isLoading
+                ? 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6'
+                : '-3px -3px 8px #FFFFFF, 3px 3px 8px #D1D9E6',
+              transition: 'all 0.15s ease'
+            }}
+            title="Synchronize live regional news feed"
+          >
+            <RefreshCw size={13} className={isLoading ? 'spin-animation' : ''} />
+            <span>{isLoading ? 'Syncing...' : 'Sync'}</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Notifications */}
+      {uploadSuccessNotice && (
+        <div
+          style={{
+            padding: '10px 16px',
+            borderRadius: '12px',
+            background: 'var(--news-light-green, #EAF7EF)',
+            border: '1px solid #BBF7D0',
+            color: 'var(--news-green, #287A45)',
+            fontSize: '0.80rem',
+            fontWeight: 700,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px'
+          }}
+        >
+          <CheckCircle2 size={16} />
+          <span>{uploadSuccessNotice}</span>
+        </div>
+      )}
+
+      {refreshNotice && (
+        <div
+          style={{
+            padding: '10px 16px',
+            borderRadius: '12px',
+            background: 'var(--news-light-green, #EAF7EF)',
+            border: '1px solid #BBF7D0',
+            color: 'var(--news-green, #287A45)',
+            fontSize: '0.80rem',
+            fontWeight: 700,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px'
+          }}
+        >
+          <CheckCircle2 size={16} />
+          <span>Regional news feed synchronized with latest IMD, BRO and SDMA reports.</span>
+        </div>
+      )}
+
+      {errorNotice && (
+        <div
+          style={{
+            padding: '10px 16px',
+            borderRadius: '12px',
+            background: '#FEF2F2',
+            border: '1px solid #FECACA',
+            color: '#B91C1C',
+            fontSize: '0.80rem',
+            fontWeight: 700,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between'
+          }}
+        >
+          <span>⚠️ {errorNotice}</span>
+          <button
+            onClick={handleManualRefresh}
+            style={{
+              background: '#B91C1C',
+              color: '#FFFFFF',
+              border: 'none',
+              padding: '4px 10px',
+              borderRadius: '6px',
+              fontSize: '0.72rem',
+              cursor: 'pointer'
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* ================================================================== */}
+      {/* 2. ICON-ONLY CATEGORY NAVIGATION (NO TEXT, NO HORIZONTAL SCROLL)   */}
+      {/* ================================================================== */}
+      <section
+        className="soft-surface"
+        style={{
+          padding: '16px 20px',
+          background: '#F0F4F8',
+          borderRadius: '18px',
+          boxShadow: '-6px -6px 15px #FFFFFF, 6px 6px 15px #D1D9E6',
+          border: '1px solid rgba(255, 255, 255, 0.8)'
+        }}
+        aria-label="News Categories Navigation"
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '10px'
+          }}
+        >
+          {CATEGORIES_LIST.map((cat) => {
+            const isSelected = selectedCategory === cat.id;
+            const IconComponent = cat.icon;
+            const categoryLabel = getLocalizedCategory(cat.id, lang);
+
+            return (
+              <button
+                key={cat.id}
+                onClick={() => setSelectedCategory(cat.id)}
+                title={categoryLabel}
+                aria-label={categoryLabel}
+                style={{
+                  width: '44px',
+                  height: '44px',
+                  borderRadius: '12px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                  background: isSelected ? 'var(--news-light-green, #EAF7EF)' : '#F0F4F8',
+                  color: isSelected ? 'var(--news-green, #287A45)' : '#526456',
+                  border: isSelected
+                    ? '2px solid var(--news-green, #287A45)'
+                    : '1px solid rgba(214, 227, 211, 0.8)',
+                  boxShadow: isSelected
+                    ? 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px rgba(40, 122, 69, 0.25)'
+                    : '-2px -2px 5px #FFFFFF, 2px 2px 5px #D1D9E6',
+                  transition: 'all 0.15s ease'
+                }}
+              >
+                <IconComponent size={20} />
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ================================================================== */}
+      {/* 3. PROPERLY ARRANGED FILTER TOOLBAR (RESPONSIVE GRID)              */}
+      {/* ================================================================== */}
+      <section
+        className="soft-surface"
+        style={{
+          padding: '16px 20px',
+          background: '#F0F4F8',
+          borderRadius: '18px',
+          boxShadow: '-6px -6px 15px #FFFFFF, 6px 6px 15px #D1D9E6',
+          border: '1px solid rgba(255, 255, 255, 0.8)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px'
+        }}
+      >
+        {/* Row 1: Location, Severity, Language */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+            gap: '12px'
+          }}
+        >
+          {/* Location Filter */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <label style={{ fontSize: '0.68rem', fontWeight: 800, color: '#4B5563', textTransform: 'uppercase' }}>
+              Location
+            </label>
             <select
-              className="custom-select"
               value={selectedLocation}
               onChange={(e) => {
                 const val = e.target.value;
@@ -509,123 +825,258 @@ export const NewsCenter = () => {
                   setStateFilter('all');
                 }
               }}
-              style={{ height: '30px', fontSize: '0.76rem', padding: '0 10px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-surface)', fontWeight: 700 }}
+              style={{
+                height: '38px',
+                padding: '0 12px',
+                borderRadius: '10px',
+                border: '1px solid rgba(209, 217, 230, 0.8)',
+                background: '#F0F4F8',
+                color: '#1F2937',
+                fontSize: '0.80rem',
+                fontWeight: 700,
+                boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6',
+                cursor: 'pointer'
+              }}
             >
               {LOCATIONS_LIST.map((loc) => (
                 <option key={loc} value={loc}>
-                  📍 {getLocalizedLocation(loc, lang)}
+                  {getLocalizedLocation(loc, lang)}
                 </option>
               ))}
             </select>
           </div>
 
           {/* Severity Filter */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--color-muted)' }}>
-              Severity:
-            </span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <label style={{ fontSize: '0.68rem', fontWeight: 800, color: '#4B5563', textTransform: 'uppercase' }}>
+              Severity
+            </label>
             <select
-              className="custom-select"
               value={selectedSeverity}
               onChange={(e) => setSelectedSeverity(e.target.value)}
-              style={{ height: '30px', fontSize: '0.76rem', padding: '0 10px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-surface)', fontWeight: 700 }}
+              style={{
+                height: '38px',
+                padding: '0 12px',
+                borderRadius: '10px',
+                border: '1px solid rgba(209, 217, 230, 0.8)',
+                background: '#F0F4F8',
+                color: '#1F2937',
+                fontSize: '0.80rem',
+                fontWeight: 700,
+                boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6',
+                cursor: 'pointer'
+              }}
             >
               <option value="ALL">All Severities</option>
-              <option value="CRITICAL">🔴 CRITICAL</option>
-              <option value="HIGH">🟠 HIGH</option>
-              <option value="MODERATE">🟡 MODERATE</option>
-              <option value="LOW">🔵 LOW</option>
+              <option value="CRITICAL">Critical</option>
+              <option value="HIGH">High</option>
+              <option value="MODERATE">Moderate</option>
+              <option value="LOW">Normal / Low</option>
             </select>
           </div>
 
           {/* Language Filter */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--color-muted)' }}>
-              Language:
-            </span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <label style={{ fontSize: '0.68rem', fontWeight: 800, color: '#4B5563', textTransform: 'uppercase' }}>
+              Language
+            </label>
             <select
-              className="custom-select"
               value={selectedLanguage}
               onChange={(e) => setSelectedLanguage(e.target.value)}
-              style={{ height: '30px', fontSize: '0.76rem', padding: '0 10px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-surface)', fontWeight: 700 }}
+              style={{
+                height: '38px',
+                padding: '0 12px',
+                borderRadius: '10px',
+                border: '1px solid rgba(209, 217, 230, 0.8)',
+                background: '#F0F4F8',
+                color: '#1F2937',
+                fontSize: '0.80rem',
+                fontWeight: 700,
+                boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6',
+                cursor: 'pointer'
+              }}
             >
-              <option value="ALL">🌐 All Languages</option>
-              <option value="en">🇬🇧 English</option>
-              <option value="as">🇮🇳 Assamese (অসমীয়া)</option>
-              <option value="bn">🇮🇳 Bengali (বাংলা)</option>
-              <option value="hi">🇮🇳 Hindi (हिंदी)</option>
-              <option value="mn">🇮🇳 Manipuri (ꯃꯩꯇꯩꯂꯣꯟ)</option>
+              <option value="ALL">All Languages</option>
+              <option value="en">English</option>
+              <option value="as">অসমীয়া (Assamese)</option>
+              <option value="bn">বাংলা (Bengali)</option>
+              <option value="hi">हिंदी (Hindi)</option>
+              <option value="mn">ꯃꯩꯇꯩꯂꯣꯟ (Manipuri)</option>
             </select>
           </div>
+        </div>
 
-          {/* Sorting Control */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <ArrowUpDown size={14} color="var(--color-muted)" />
-            <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--color-muted)' }}>
+        {/* Row 2: Sort By */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', paddingTop: '4px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: '220px' }}>
+            <label style={{ fontSize: '0.68rem', fontWeight: 800, color: '#4B5563', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
               Sort By:
-            </span>
+            </label>
             <select
-              className="custom-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              style={{ height: '30px', fontSize: '0.76rem', padding: '0 10px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-surface)', fontWeight: 700 }}
+              style={{
+                height: '36px',
+                flex: 1,
+                maxWidth: '320px',
+                padding: '0 12px',
+                borderRadius: '10px',
+                border: '1px solid rgba(209, 217, 230, 0.8)',
+                background: '#F0F4F8',
+                color: '#1F2937',
+                fontSize: '0.80rem',
+                fontWeight: 700,
+                boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6',
+                cursor: 'pointer'
+              }}
             >
-              <option value="relevance">⚡ Most Relevant (NERIS Score)</option>
-              <option value="language">🌐 By Language (Regional / Multi-Lingual)</option>
-              <option value="newest">🕒 Newest First</option>
-              <option value="severity">🚨 Highest Severity</option>
+              <option value="relevance">Most Relevant (NERIS Score)</option>
+              <option value="newest">Newest First</option>
+              <option value="severity">Highest Severity</option>
+              <option value="language">By Language</option>
             </select>
           </div>
 
-        </div>
-      </div>
-
-      {/* Operational Disclaimer & Metadata Bar */}
-      <div style={{ padding: '8px 16px', borderRadius: '8px', background: 'var(--color-surface)', border: '1px solid var(--color-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.76rem', color: 'var(--color-text)', flexShrink: 0, flexWrap: 'wrap', gap: '8px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <ShieldAlert size={15} color="#D97706" />
-          <span style={{ color: 'var(--color-muted)', fontSize: '0.72rem' }}>
-            <em>"External reports are informational and should be independently verified before operational decisions."</em>
-          </span>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.72rem', flexWrap: 'wrap' }}>
-          <span style={{ padding: '3px 8px', borderRadius: '4px', background: 'rgba(16, 185, 129, 0.12)', color: '#059669', border: '1px solid #10B981', fontWeight: 800 }}>
-            ⚡ Scheduled Intelligence Sync: ACTIVE
-          </span>
-          {lastRetrievedAt && (
-            <span style={{ color: 'var(--color-muted)' }}>
-              Last synchronized: <strong>{lastRetrievedAt}</strong> {isCached && '(Cached)'}
-            </span>
+          {(selectedCategory !== 'ALL' || selectedLocation !== 'ALL NER' || selectedSeverity !== 'ALL' || selectedLanguage !== 'ALL') && (
+            <button
+              onClick={() => {
+                setSelectedCategory('ALL');
+                setSelectedLocation('ALL NER');
+                setSelectedSeverity('ALL');
+                setSelectedLanguage('ALL');
+              }}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#2563EB',
+                fontSize: '0.74rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                textDecoration: 'underline'
+              }}
+            >
+              Reset Filters
+            </button>
           )}
-          <span style={{ fontWeight: 800, color: '#2563EB' }}>
+        </div>
+      </section>
+
+      {/* ================================================================== */}
+      {/* 4. COMPACT SYNC & FEED STATUS INFORMATION                          */}
+      {/* ================================================================== */}
+      <div
+        className="soft-well"
+        style={{
+          padding: '10px 18px',
+          borderRadius: '14px',
+          background: '#F0F4F8',
+          boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '12px',
+          fontSize: '0.76rem'
+        }}
+      >
+        {/* Left: Concise Source Disclaimer */}
+        <div
+          style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#4B5563' }}
+          title="External reports are informational and should be independently verified with official disaster authorities."
+        >
+          <Info size={15} color="#854D0E" />
+          <span style={{ fontWeight: 600 }}>
+            External reports · Verify official advisories.
+          </span>
+        </div>
+
+        {/* Right: Sync Status & Count */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+          <span
+            style={{
+              padding: '2px 8px',
+              borderRadius: '6px',
+              background: 'var(--news-light-green, #EAF7EF)',
+              color: 'var(--news-green, #287A45)',
+              border: '1px solid #BBF7D0',
+              fontWeight: 800,
+              fontSize: '0.70rem'
+            }}
+          >
+            Scheduled Sync: Active
+          </span>
+          <span style={{ color: '#4B5563', fontSize: '0.72rem' }}>
+            Updated {formatSyncTime(lastRetrievedAt)}
+          </span>
+          <span style={{ fontWeight: 800, color: 'var(--news-green, #287A45)', fontSize: '0.74rem' }}>
             {displayArticles.length} articles found
           </span>
         </div>
       </div>
 
-      {/* Featured Top Headline Story (Hero Banner) */}
+      {/* ================================================================== */}
+      {/* 5. ONE FEATURED NEWS ARTICLE (NOT REPEATED IN REGULAR FEED)        */}
+      {/* ================================================================== */}
       {featuredArticle && !isLoading && (
-        <div className="glass-panel" style={{ padding: '20px', position: 'relative', overflow: 'hidden', flexShrink: 0, background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', alignItems: 'center' }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
-                <span className={`pill ${getSeverityBadgeClass(featuredArticle.severity)}`} style={{ fontSize: '0.72rem', fontWeight: 800 }}>
-                  FEATURED • {getLocalizedCategory(featuredArticle.category, lang)} • {getLocalizedSeverity(featuredArticle.severity, lang)}
+        <section
+          className="soft-surface"
+          style={{
+            background: '#F0F4F8',
+            borderRadius: '20px',
+            boxShadow: '-6px -6px 15px #FFFFFF, 6px 6px 15px #D1D9E6',
+            border: '1px solid rgba(255, 255, 255, 0.8)',
+            padding: '22px',
+            position: 'relative'
+          }}
+          aria-label="Featured News Story"
+        >
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+              gap: '24px',
+              alignItems: 'center'
+            }}
+          >
+            {/* Story Details */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {/* Badges Row */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <span
+                  style={{
+                    fontSize: '0.64rem',
+                    fontWeight: 800,
+                    padding: '2px 8px',
+                    borderRadius: '6px',
+                    background: 'var(--news-green, #287A45)',
+                    color: '#FFFFFF',
+                    letterSpacing: '0.04em'
+                  }}
+                >
+                  FEATURED
                 </span>
-                <span style={{ fontSize: '0.72rem', color: 'var(--color-muted)', fontWeight: 700 }}>
+                <span
+                  style={{
+                    fontSize: '0.64rem',
+                    fontWeight: 800,
+                    padding: '2px 8px',
+                    borderRadius: '6px',
+                    ...getSeverityStyle(featuredArticle.severity)
+                  }}
+                >
+                  {getLocalizedCategory(featuredArticle.category, lang)} · {getLocalizedSeverity(featuredArticle.severity, lang)}
+                </span>
+                <span style={{ fontSize: '0.72rem', color: '#4B5563', fontWeight: 700 }}>
                   📍 {getLocalizedLocation(featuredArticle.location, lang)}
                 </span>
                 {featuredArticle.original_language && (
                   <span
-                    className="pill"
                     style={{
                       fontSize: '0.64rem',
-                      padding: '2px 8px',
-                      background: getLanguageBadge(featuredArticle.original_language).bg,
-                      color: getLanguageBadge(featuredArticle.original_language).color,
-                      border: `1px solid ${getLanguageBadge(featuredArticle.original_language).border}`,
-                      fontWeight: 800
+                      fontWeight: 800,
+                      padding: '2px 6px',
+                      borderRadius: '4px',
+                      ...getLanguageBadge(featuredArticle.original_language)
                     }}
                   >
                     {getLanguageBadge(featuredArticle.original_language).label}
@@ -633,314 +1084,570 @@ export const NewsCenter = () => {
                 )}
               </div>
 
-              <h3
+              {/* Headline */}
+              <h2
                 onClick={() => setActiveArticleModal(featuredArticle)}
-                style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--color-text)', lineHeight: 1.35, marginBottom: '4px', cursor: 'pointer' }}
+                style={{
+                  fontSize: 'clamp(1.15rem, 2vw, 1.4rem)',
+                  fontWeight: 800,
+                  color: '#1F2937',
+                  lineHeight: 1.35,
+                  margin: 0,
+                  cursor: 'pointer'
+                }}
               >
-                {stripHtmlTags(getLocalizedNewsText(featuredArticle.title, lang), featuredArticle.title)}
-              </h3>
-              {featuredArticle.title_native && featuredArticle.title_native !== featuredArticle.title && (
-                <p style={{ fontSize: '0.78rem', color: 'var(--color-muted)', fontStyle: 'italic', marginBottom: '8px' }}>
-                  Original: {stripHtmlTags(featuredArticle.title_native)}
-                </p>
-              )}
+                {stripHtmlTags(getLocalizedNewsText(featuredArticle.title, lang))}
+              </h2>
 
-              <p style={{ fontSize: '0.84rem', color: 'var(--color-muted)', lineHeight: 1.5, marginBottom: '14px' }}>
-                {stripHtmlTags(getLocalizedNewsText(featuredArticle.summary, lang), featuredArticle.title)}
+              {/* Clean Summary (no title repetition, no boilerplate) */}
+              <p style={{ fontSize: '0.82rem', color: '#4B5563', lineHeight: 1.5, margin: 0 }}>
+                {cleanSummary(getLocalizedNewsText(featuredArticle.summary, lang), featuredArticle.title)}
               </p>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              {/* Publisher & Clean Publication Date */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.74rem', color: '#6B7280' }}>
+                <span>Source: <strong style={{ color: '#1F2937' }}>{featuredArticle.source}</strong></span>
+                <span>•</span>
+                <span>{formatDisplayDate(featuredArticle.published_at)}</span>
+              </div>
+
+              {/* Compact Action Row */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginTop: '4px' }}>
                 <button
                   onClick={() => setActiveArticleModal(featuredArticle)}
-                  className="btn-primary"
-                  style={{ width: 'auto', padding: '8px 16px', fontSize: '0.78rem', minHeight: '38px' }}
-                >
-                  <BookOpen size={15} /> Read Full Intelligence Bulletin
-                </button>
-
-                {/* Requirement 17: Operational Lead Button */}
-                <button
-                  onClick={() => handleConvertToOperationalLead(featuredArticle)}
+                  className="soft-button"
                   style={{
-                    background: 'rgba(217, 119, 6, 0.12)',
-                    border: '1px solid #D97706',
-                    color: '#D97706',
-                    padding: '8px 14px',
-                    borderRadius: '6px',
+                    padding: '8px 18px',
+                    borderRadius: '10px',
+                    background: 'var(--news-green, #287A45)',
+                    color: '#FFFFFF',
                     fontSize: '0.78rem',
                     fontWeight: 800,
-                    cursor: 'pointer',
+                    border: 'none',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '6px'
+                    gap: '6px',
+                    cursor: 'pointer',
+                    boxShadow: '-2px -2px 6px #FFFFFF, 2px 2px 6px rgba(40, 122, 69, 0.35)'
                   }}
                 >
-                  <FileWarning size={15} /> Flag as Unverified Report
+                  <BookOpen size={14} />
+                  <span>Read Story</span>
                 </button>
 
                 <a
                   href={resolveSourceUrl(featuredArticle)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                  }}
+                  className="soft-button"
                   style={{
-                    background: 'transparent',
-                    border: '1px solid var(--color-border)',
-                    color: '#2563EB',
-                    padding: '8px 12px',
-                    borderRadius: '6px',
+                    padding: '8px 14px',
+                    borderRadius: '10px',
+                    background: '#F0F4F8',
+                    border: '1px solid rgba(209, 217, 230, 0.8)',
+                    color: 'var(--news-green, #287A45)',
                     fontSize: '0.78rem',
                     fontWeight: 700,
                     textDecoration: 'none',
                     display: 'flex',
                     alignItems: 'center',
+                    gap: '6px'
+                  }}
+                >
+                  <ExternalLink size={13} />
+                  <span>Source</span>
+                </a>
+
+                <button
+                  onClick={() => handleConvertToOperationalLead(featuredArticle)}
+                  className="soft-button"
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: '10px',
+                    background: '#F0F4F8',
+                    border: '1px solid rgba(209, 217, 230, 0.8)',
+                    color: '#854D0E',
+                    fontSize: '0.76rem',
+                    fontWeight: 700,
+                    display: 'flex',
+                    alignItems: 'center',
                     gap: '4px',
                     cursor: 'pointer'
                   }}
+                  title="Flag as Unverified Report for Field Investigation"
                 >
-                  <ExternalLink size={14} /> Read Source
-                </a>
-              </div>
-
-              <div style={{ marginTop: '12px', fontSize: '0.72rem', color: 'var(--color-muted)', display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
-                <span>Source: <strong>{featuredArticle.source}</strong></span>
-                <span>Published: <strong>{featuredArticle.published_at}</strong></span>
-                <span>Retrieved: <strong>{featuredArticle.retrieved_at}</strong></span>
+                  <FileWarning size={13} />
+                  <span>Investigate</span>
+                </button>
               </div>
             </div>
 
+            {/* Featured Image (NO Score overlay!) */}
             <div
               onClick={() => setActiveArticleModal(featuredArticle)}
-              style={{ position: 'relative', height: '190px', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--color-border)', cursor: 'pointer' }}
+              style={{
+                position: 'relative',
+                height: '210px',
+                borderRadius: '14px',
+                overflow: 'hidden',
+                cursor: 'pointer',
+                boxShadow: '-3px -3px 8px #FFFFFF, 3px 3px 8px #D1D9E6'
+              }}
             >
               <img
                 src={resolveNewsImage(featuredArticle.title, featuredArticle.summary, featuredArticle.category, featuredArticle.image_url)}
-                alt="News Feature"
+                alt={featuredArticle.title}
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               />
             </div>
           </div>
-        </div>
+        </section>
       )}
 
       {/* Loading Skeleton */}
       {isLoading && (
-        <div className="glass-panel" style={{ padding: '40px', textAlign: 'center', color: 'var(--color-muted)' }}>
-          <RefreshCw size={28} className="sos-pulse" style={{ marginBottom: '10px' }} />
-          <p style={{ fontWeight: 700 }}>Fetching NERIS Disaster & Logistics Feed...</p>
+        <div
+          className="soft-surface"
+          style={{
+            padding: '40px',
+            textAlign: 'center',
+            color: '#4B5563',
+            background: '#F0F4F8',
+            borderRadius: '18px'
+          }}
+        >
+          <RefreshCw size={28} className="spin-animation" style={{ margin: '0 auto 10px', color: 'var(--news-green, #287A45)' }} />
+          <p style={{ fontWeight: 700, margin: 0 }}>Fetching Regional Intelligence Feed...</p>
         </div>
       )}
 
       {/* Empty State */}
       {!isLoading && displayArticles.length === 0 && (
-        <div className="glass-panel" style={{ padding: '40px', textAlign: 'center', color: 'var(--color-muted)' }}>
-          <FileWarning size={36} color="#9CA3AF" style={{ marginBottom: '10px' }} />
-          <h4 style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--color-text)' }}>No Matching Bulletins Found</h4>
-          <p style={{ fontSize: '0.82rem', marginTop: '4px' }}>
-            No disaster or transit articles matched your category or regional filter selection.
+        <div
+          className="soft-surface"
+          style={{
+            padding: '40px 24px',
+            textAlign: 'center',
+            color: '#4B5563',
+            background: '#F0F4F8',
+            borderRadius: '18px',
+            boxShadow: '-4px -4px 10px #FFFFFF, 4px 4px 10px #D1D9E6'
+          }}
+        >
+          <FileWarning size={36} color="#9CA3AF" style={{ margin: '0 auto 10px' }} />
+          <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1F2937', margin: 0 }}>
+            No Matching News Reports
+          </h3>
+          <p style={{ fontSize: '0.80rem', margin: '6px 0 16px', color: '#6B7280' }}>
+            No reports matched your selected category, location, or severity filter.
           </p>
           <button
             onClick={() => {
               setSelectedCategory('ALL');
               setSelectedLocation('ALL NER');
               setSelectedSeverity('ALL');
+              setSelectedLanguage('ALL');
             }}
-            className="btn-primary"
-            style={{ width: 'auto', margin: '14px auto 0', padding: '6px 16px', fontSize: '0.76rem' }}
+            className="soft-button"
+            style={{
+              padding: '8px 18px',
+              borderRadius: '10px',
+              background: 'var(--news-green, #287A45)',
+              color: '#FFFFFF',
+              fontSize: '0.78rem',
+              fontWeight: 800,
+              border: 'none',
+              cursor: 'pointer'
+            }}
           >
             Clear All Filters
           </button>
         </div>
       )}
 
-      {/* Classified News Grid */}
-      {!isLoading && displayArticles.length > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '16px', flex: 1 }}>
-          {displayArticles.map((article) => {
-            const isShared = sharedNotice === article.id;
+      {/* ================================================================== */}
+      {/* 6. CLEAN ARTICLE GRID (2 COLUMNS ON DESKTOP, 1 ON MOBILE)          */}
+      {/* ================================================================== */}
+      {!isLoading && paginatedArticles.length > 0 && (
+        <section
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 460px), 1fr))',
+            gap: '20px'
+          }}
+          aria-label="Regional News Articles"
+        >
+          {paginatedArticles.map((article) => {
             const isLeadAdded = leadNotice === article.id;
             const langBadge = getLanguageBadge(article.original_language);
+            const headline = stripHtmlTags(getLocalizedNewsText(article.title, lang));
+            const summaryText = cleanSummary(getLocalizedNewsText(article.summary, lang), headline);
 
             return (
-              <div
+              <article
                 key={article.id}
-                className="glass-panel"
+                className="soft-surface"
                 onClick={() => setActiveArticleModal(article)}
                 style={{
-                  padding: '16px',
+                  background: '#F0F4F8',
+                  borderRadius: '18px',
+                  boxShadow: '-4px -4px 10px #FFFFFF, 4px 4px 10px #D1D9E6',
+                  border: '1px solid rgba(255, 255, 255, 0.8)',
+                  padding: '20px',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  border: '1px solid var(--color-border)',
-                  background: 'var(--color-surface)',
-                  borderRadius: '12px',
-                  cursor: 'pointer'
+                  gap: '14px',
+                  cursor: 'pointer',
+                  transition: 'transform 0.15s ease'
                 }}
               >
                 <div>
-                  {/* Card Header Badges */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '6px', flexWrap: 'wrap' }}>
-                    <span className={`pill ${getSeverityBadgeClass(article.severity)}`} style={{ fontSize: '0.64rem', padding: '2px 8px' }}>
-                      {getLocalizedCategory(article.category, lang)} • {getLocalizedSeverity(article.severity, lang)}
-                    </span>
+                  {/* Top Metadata Row */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '10px', flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                      <span
+                        style={{
+                          fontSize: '0.62rem',
+                          fontWeight: 800,
+                          padding: '2px 8px',
+                          borderRadius: '6px',
+                          ...getSeverityStyle(article.severity)
+                        }}
+                      >
+                        {getLocalizedCategory(article.category, lang)} · {getLocalizedSeverity(article.severity, lang)}
+                      </span>
+                      <span style={{ fontSize: '0.68rem', color: '#4B5563', fontWeight: 600 }}>
+                        📍 {getLocalizedLocation(article.location, lang)}
+                      </span>
+                    </div>
 
                     <span
-                      className="pill"
                       style={{
                         fontSize: '0.62rem',
-                        padding: '2px 8px',
-                        background: langBadge.bg,
-                        color: langBadge.color,
-                        border: `1px solid ${langBadge.border}`,
-                        fontWeight: 800
+                        fontWeight: 800,
+                        padding: '2px 6px',
+                        borderRadius: '4px',
+                        ...langBadge
                       }}
                     >
                       {langBadge.label}
                     </span>
                   </div>
 
-                  {/* Article Image Container */}
-                  <div style={{ position: 'relative', height: '140px', borderRadius: '8px', overflow: 'hidden', marginBottom: '12px', border: '1px solid var(--color-border)' }}>
+                  {/* Article Image (NO Score overlay!) */}
+                  <div
+                    style={{
+                      height: '170px',
+                      borderRadius: '12px',
+                      overflow: 'hidden',
+                      marginBottom: '12px',
+                      boxShadow: 'inset -1px -1px 3px #FFFFFF, inset 1px 1px 3px #D1D9E6'
+                    }}
+                  >
                     <img
                       src={resolveNewsImage(article.title, article.summary, article.category, article.image_url)}
-                      alt={article.title}
+                      alt={headline}
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
-                    <div style={{ position: 'absolute', bottom: '6px', right: '6px', background: 'rgba(0, 0, 0, 0.75)', color: '#FFF', padding: '2px 6px', borderRadius: '4px', fontSize: '0.62rem', fontWeight: 700 }}>
-                      Score: {article.relevance_score}
-                    </div>
                   </div>
 
-                  {/* Article Title */}
-                  <h4 style={{ fontSize: '0.94rem', fontWeight: 800, color: 'var(--color-text)', lineHeight: 1.35, marginBottom: '4px', minHeight: '40px' }}>
-                    {stripHtmlTags(getLocalizedNewsText(article.title, lang), article.title)}
-                  </h4>
-                  {article.title_native && article.title_native !== article.title && (
-                    <p style={{ fontSize: '0.74rem', color: 'var(--color-muted)', fontStyle: 'italic', marginBottom: '8px' }}>
-                      Original: {stripHtmlTags(article.title_native)}
-                    </p>
-                  )}
+                  {/* Headline */}
+                  <h3
+                    style={{
+                      fontSize: '0.98rem',
+                      fontWeight: 800,
+                      color: '#1F2937',
+                      lineHeight: 1.35,
+                      margin: '0 0 6px',
+                      display: '-webkit-box',
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden'
+                    }}
+                  >
+                    {headline}
+                  </h3>
 
-                  {/* Article Summary */}
-                  <p style={{ fontSize: '0.78rem', color: 'var(--color-muted)', lineHeight: 1.45, marginBottom: '12px' }}>
-                    {stripHtmlTags(getLocalizedNewsText(article.summary, lang), article.title)}
+                  {/* Summary */}
+                  <p
+                    style={{
+                      fontSize: '0.78rem',
+                      color: '#4B5563',
+                      lineHeight: 1.45,
+                      margin: 0,
+                      display: '-webkit-box',
+                      WebkitLineClamp: 3,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden'
+                    }}
+                  >
+                    {summaryText}
                   </p>
                 </div>
 
-                {/* Card Footer with Timestamps & Actions */}
-                <div style={{ paddingTop: '10px', borderTop: '1px solid var(--color-border)' }}>
-                  
-                  {/* Source & Timestamps */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginBottom: '10px', fontSize: '0.7rem', color: 'var(--color-muted)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span>Source: <strong>{article.source}</strong></span>
-                      <span>Pub: <strong>{article.published_at}</strong></span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span>Retrieved: <strong>{article.retrieved_at}</strong></span>
-                    </div>
+                {/* Bottom Metadata & Actions */}
+                <div style={{ paddingTop: '10px', borderTop: '1px solid rgba(209, 217, 230, 0.7)' }}>
+                  {/* Publisher & Clean Publication Date (NO Raw UTC Timestamps!) */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.72rem', color: '#6B7280', marginBottom: '10px' }}>
+                    <span style={{ fontWeight: 700, color: '#1F2937' }}>{article.source}</span>
+                    <span>{formatDisplayDate(article.published_at)}</span>
                   </div>
 
-                  {/* Action Buttons */}
-                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                  {/* Compact Action Buttons */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         setActiveArticleModal(article);
                       }}
-                      className="btn-primary"
-                      style={{ flex: 1, minHeight: '34px', fontSize: '0.74rem', padding: '4px 8px' }}
+                      className="soft-button"
+                      style={{
+                        flex: 1,
+                        height: '34px',
+                        borderRadius: '10px',
+                        background: 'var(--news-green, #287A45)',
+                        color: '#FFFFFF',
+                        fontSize: '0.76rem',
+                        fontWeight: 800,
+                        border: 'none',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px',
+                        cursor: 'pointer',
+                        boxShadow: '-2px -2px 5px #FFFFFF, 2px 2px 5px rgba(40, 122, 69, 0.3)'
+                      }}
                     >
-                      <BookOpen size={14} /> Read Bulletin
+                      <BookOpen size={13} />
+                      <span>Read Story</span>
                     </button>
 
                     <a
                       href={resolveSourceUrl(article)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                      }}
+                      onClick={(e) => e.stopPropagation()}
+                      className="soft-button"
                       style={{
-                        background: 'var(--color-surface)',
-                        border: '1px solid var(--color-border)',
-                        color: '#2563EB',
-                        borderRadius: '6px',
-                        padding: '0 10px',
+                        height: '34px',
+                        padding: '0 12px',
+                        borderRadius: '10px',
+                        background: '#F0F4F8',
+                        border: '1px solid rgba(209, 217, 230, 0.8)',
+                        color: 'var(--news-green, #287A45)',
                         fontSize: '0.74rem',
                         fontWeight: 700,
                         display: 'flex',
                         alignItems: 'center',
                         gap: '4px',
-                        textDecoration: 'none',
-                        height: '34px',
-                        cursor: 'pointer'
+                        textDecoration: 'none'
                       }}
                     >
-                      <ExternalLink size={14} /> Read Source
+                      <ExternalLink size={13} />
+                      <span>Source</span>
                     </a>
 
-                    {/* Operational Lead Conversion */}
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         handleConvertToOperationalLead(article);
                       }}
-                      title="Convert article to an Unverified External Report in Field Reporter"
+                      className="soft-button"
                       style={{
-                        background: isLeadAdded ? 'rgba(16, 185, 129, 0.15)' : 'rgba(217, 119, 6, 0.1)',
-                        border: isLeadAdded ? '1px solid #10B981' : '1px solid #D97706',
-                        color: isLeadAdded ? '#059669' : '#D97706',
-                        borderRadius: '6px',
-                        padding: '0 8px',
-                        fontSize: '0.74rem',
+                        height: '34px',
+                        padding: '0 10px',
+                        borderRadius: '10px',
+                        background: isLeadAdded ? 'var(--news-light-green, #EAF7EF)' : '#F0F4F8',
+                        border: `1px solid ${isLeadAdded ? '#BBF7D0' : 'rgba(209, 217, 230, 0.8)'}`,
+                        color: isLeadAdded ? 'var(--news-green, #287A45)' : '#854D0E',
+                        fontSize: '0.72rem',
                         fontWeight: 700,
-                        cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '4px',
-                        height: '34px'
+                        cursor: 'pointer'
                       }}
+                      title="Flag as Unverified Report for Field Investigation"
                     >
-                      {isLeadAdded ? <CheckCircle2 size={14} /> : <FileWarning size={14} />}
-                      {isLeadAdded ? 'Logged!' : 'Investigate'}
+                      {isLeadAdded ? <CheckCircle2 size={13} /> : <FileWarning size={13} />}
+                      <span>{isLeadAdded ? 'Logged' : 'Investigate'}</span>
                     </button>
                   </div>
                 </div>
-              </div>
+              </article>
             );
           })}
-        </div>
+        </section>
       )}
 
-      {/* Article Detail Modal View */}
+      {/* ================================================================== */}
+      {/* 7. NUMBERED PAGINATION CONTROLS (6 ARTICLES / PAGE)                */}
+      {/* ================================================================== */}
+      {!isLoading && feedArticles.length > PAGE_SIZE && (
+        <nav
+          aria-label="News Page Navigation"
+          className="soft-well"
+          style={{
+            padding: '14px 20px',
+            borderRadius: '16px',
+            background: '#F0F4F8',
+            boxShadow: 'inset -2px -2px 6px #FFFFFF, inset 2px 2px 6px #D1D9E6',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '14px'
+          }}
+        >
+          {/* Article count summary */}
+          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#4B5563' }}>
+            Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, feedArticles.length)} of {feedArticles.length} reports
+          </span>
+
+          {/* Numbered Controls */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            {/* Previous Button */}
+            <button
+              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              className="soft-button"
+              style={{
+                padding: '6px 12px',
+                borderRadius: '8px',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                background: '#F0F4F8',
+                border: '1px solid rgba(209, 217, 230, 0.8)',
+                color: currentPage === 1 ? '#9CA3AF' : '#1F2937',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px',
+                cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
+                opacity: currentPage === 1 ? 0.5 : 1
+              }}
+            >
+              <ChevronLeft size={14} />
+              <span>Previous</span>
+            </button>
+
+            {/* Numeric Page Buttons */}
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => {
+              const isCurrent = currentPage === pg;
+              return (
+                <button
+                  key={pg}
+                  onClick={() => setCurrentPage(pg)}
+                  style={{
+                    width: '34px',
+                    height: '34px',
+                    borderRadius: '8px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '0.80rem',
+                    fontWeight: 800,
+                    cursor: 'pointer',
+                    background: isCurrent ? 'var(--news-green, #287A45)' : '#F0F4F8',
+                    color: isCurrent ? '#FFFFFF' : '#4B5563',
+                    border: isCurrent ? 'none' : '1px solid rgba(209, 217, 230, 0.8)',
+                    boxShadow: isCurrent
+                      ? 'inset 1px 1px 3px rgba(0,0,0,0.2)'
+                      : '-2px -2px 4px #FFFFFF, 2px 2px 4px #D1D9E6',
+                    transition: 'all 0.15s ease'
+                  }}
+                >
+                  {pg}
+                </button>
+              );
+            })}
+
+            {/* Next Button */}
+            <button
+              onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+              disabled={currentPage === totalPages}
+              className="soft-button"
+              style={{
+                padding: '6px 12px',
+                borderRadius: '8px',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                background: '#F0F4F8',
+                border: '1px solid rgba(209, 217, 230, 0.8)',
+                color: currentPage === totalPages ? '#9CA3AF' : '#1F2937',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px',
+                cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+                opacity: currentPage === totalPages ? 0.5 : 1
+              }}
+            >
+              <span>Next</span>
+              <ChevronRight size={14} />
+            </button>
+          </div>
+        </nav>
+      )}
+
+      {/* ================================================================== */}
+      {/* 8. ARTICLE READING MODAL                                           */}
+      {/* ================================================================== */}
       {activeArticleModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div className="glass-panel" style={{ width: '100%', maxWidth: '650px', background: 'var(--color-surface)', padding: '24px', borderRadius: '16px', border: '1px solid var(--color-border)', maxHeight: '90vh', overflowY: 'auto' }}>
-            
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,0.5)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 1000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px'
+          }}
+          onClick={() => {
+            setActiveArticleModal(null);
+            setAiSummaryData(null);
+          }}
+        >
+          <div
+            className="soft-surface"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: '680px',
+              background: '#F0F4F8',
+              padding: '24px',
+              borderRadius: '20px',
+              boxShadow: '-8px -8px 20px #FFFFFF, 8px 8px 20px rgba(0,0,0,0.2)',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              border: '1px solid rgba(255, 255, 255, 0.9)'
+            }}
+          >
             {/* Modal Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <span className={`pill ${getSeverityBadgeClass(activeArticleModal.severity)}`}>
-                    {getLocalizedCategory(activeArticleModal.category, lang)} • {getLocalizedSeverity(activeArticleModal.severity, lang)}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+                  <span
+                    style={{
+                      fontSize: '0.64rem',
+                      fontWeight: 800,
+                      padding: '2px 8px',
+                      borderRadius: '6px',
+                      ...getSeverityStyle(activeArticleModal.severity)
+                    }}
+                  >
+                    {getLocalizedCategory(activeArticleModal.category, lang)} · {getLocalizedSeverity(activeArticleModal.severity, lang)}
                   </span>
-                  <span style={{ fontSize: '0.76rem', fontWeight: 800, color: 'var(--color-muted)' }}>
+                  <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#4B5563' }}>
                     📍 {getLocalizedLocation(activeArticleModal.location, lang)}
-                  </span>
-                  <span className="pill warning" style={{ fontSize: '0.64rem', padding: '2px 6px' }}>
-                    APPROXIMATE LOCATION — REQUIRES VERIFICATION
-                  </span>
-                  <span className={`pill ${providerStatus === 'LOCAL_FALLBACK' ? 'warning' : 'clear'}`} style={{ fontSize: '0.64rem' }}>
-                    {providerStatus === 'LOCAL_FALLBACK' ? 'LOCAL FALLBACK — NOT LIVE EXTERNAL FEED' : 'LIVE EXTERNAL FEED'}
                   </span>
                 </div>
 
-                <h3 style={{ fontSize: '1.25rem', fontWeight: 800, marginTop: '8px', color: 'var(--color-text)', lineHeight: 1.35 }}>
-                  {getLocalizedNewsText(activeArticleModal.title, lang)}
-                </h3>
+                <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#1F2937', lineHeight: 1.35, margin: 0 }}>
+                  {stripHtmlTags(getLocalizedNewsText(activeArticleModal.title, lang))}
+                </h2>
               </div>
 
               <button
@@ -948,137 +1655,189 @@ export const NewsCenter = () => {
                   setActiveArticleModal(null);
                   setAiSummaryData(null);
                 }}
-                style={{ background: 'transparent', border: 'none', fontSize: '1.4rem', cursor: 'pointer', color: 'var(--color-muted)' }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '1.2rem',
+                  cursor: 'pointer',
+                  color: '#6B7280',
+                  padding: '4px'
+                }}
               >
                 ✕
               </button>
             </div>
 
             {/* Banner Image */}
-            <img
-              src={resolveNewsImage(activeArticleModal.title, activeArticleModal.summary, activeArticleModal.category, activeArticleModal.image_url)}
-              alt="Article Banner"
-              style={{ width: '100%', height: '220px', objectFit: 'cover', borderRadius: '10px', marginBottom: '14px', border: '1px solid var(--color-border)' }}
-            />
-
-            {/* Article Content Summary */}
-            <div style={{ fontSize: '0.88rem', color: 'var(--color-text)', lineHeight: 1.6, marginBottom: '16px' }}>
-              <p style={{ fontWeight: 600, color: 'var(--color-text)', marginBottom: '14px' }}>
-                {getLocalizedNewsText(activeArticleModal.summary, lang)}
-              </p>
-
-              {/* Relevance Score Breakdown Box */}
-              <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'rgba(37, 99, 235, 0.08)', border: '1px solid rgba(37, 99, 235, 0.2)', fontSize: '0.78rem', color: 'var(--color-muted)', marginBottom: '14px' }}>
-                <strong style={{ color: '#2563EB' }}>NERIS Relevance Scoring: {activeArticleModal.relevance_score}/100</strong>
-                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '6px', fontSize: '0.72rem' }}>
-                  <span>Location: +{activeArticleModal.relevance_breakdown?.location_relevance || 0}</span>
-                  <span>Disaster: +{activeArticleModal.relevance_breakdown?.disaster_relevance || 0}</span>
-                  <span>Transport: +{activeArticleModal.relevance_breakdown?.transport_relevance || 0}</span>
-                  <span>Recency: +{activeArticleModal.relevance_breakdown?.recency_score || 0}</span>
-                </div>
-              </div>
-
-              {/* Requirement 16: Optional Amazon Bedrock AI Summary Section */}
-              {aiSummaryData ? (
-                <div style={{ padding: '12px 14px', borderRadius: '8px', background: 'rgba(124, 58, 237, 0.1)', border: '1px solid #7C3AED', color: 'var(--color-text)', fontSize: '0.8rem', marginBottom: '14px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#7C3AED', fontWeight: 800, marginBottom: '4px' }}>
-                    <Sparkles size={16} /> Factual AI Summary
-                  </div>
-                  <p style={{ lineHeight: 1.5 }}>{aiSummaryData.ai_summary}</p>
-                  <p style={{ fontSize: '0.7rem', color: '#7C3AED', marginTop: '6px', fontWeight: 700 }}>
-                    ⚠️ {aiSummaryData.disclaimer}
-                  </p>
-                </div>
-              ) : (
-                <button
-                  onClick={() => handleGenerateAiSummary(activeArticleModal.id)}
-                  disabled={isGeneratingAi}
-                  style={{
-                    background: 'rgba(124, 58, 237, 0.12)',
-                    border: '1px solid #7C3AED',
-                    color: '#7C3AED',
-                    padding: '8px 14px',
-                    borderRadius: '8px',
-                    fontSize: '0.78rem',
-                    fontWeight: 800,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    marginBottom: '14px'
-                  }}
-                >
-                  <Sparkles size={15} className={isGeneratingAi ? 'sos-pulse' : ''} />
-                  {isGeneratingAi ? 'Generating Factual AI Summary...' : 'Generate Factual AI Summary'}
-                </button>
-              )}
+            <div style={{ height: '220px', borderRadius: '14px', overflow: 'hidden', marginBottom: '16px' }}>
+              <img
+                src={resolveNewsImage(activeArticleModal.title, activeArticleModal.summary, activeArticleModal.category, activeArticleModal.image_url)}
+                alt="Article"
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
             </div>
 
-            {/* Source Transparency & Operational Disclaimer */}
-            <div style={{ padding: '10px 12px', borderRadius: '8px', background: 'var(--color-surface)', border: '1px solid var(--color-border)', fontSize: '0.74rem', color: 'var(--color-muted)', marginBottom: '16px' }}>
-              <div>Publisher Source: <strong>{activeArticleModal.source}</strong></div>
-              <div>Published: <strong>{activeArticleModal.published_at}</strong> | Retrieved by NERIS: <strong>{activeArticleModal.retrieved_at}</strong></div>
-              <div style={{ marginTop: '4px', color: '#D97706', fontSize: '0.7rem' }}>
-                <em>External reports are informational and should be independently verified before operational decisions.</em>
+            {/* Summary */}
+            <p style={{ fontSize: '0.88rem', color: '#1F2937', lineHeight: 1.6, margin: '0 0 16px', fontWeight: 500 }}>
+              {cleanSummary(getLocalizedNewsText(activeArticleModal.summary, lang), activeArticleModal.title)}
+            </p>
+
+            {/* Bedrock AI Summary Generator */}
+            {aiSummaryData ? (
+              <div
+                style={{
+                  padding: '12px 16px',
+                  borderRadius: '12px',
+                  background: '#F5F3FF',
+                  border: '1px solid #DDD6FE',
+                  color: '#5B21B6',
+                  fontSize: '0.80rem',
+                  marginBottom: '16px'
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 800, marginBottom: '4px' }}>
+                  <Sparkles size={16} />
+                  <span>Factual AI Summary</span>
+                </div>
+                <p style={{ lineHeight: 1.5, margin: '4px 0' }}>{aiSummaryData.ai_summary}</p>
+                <p style={{ fontSize: '0.68rem', color: '#7C3AED', margin: '4px 0 0', fontWeight: 700 }}>
+                  ⚠️ {aiSummaryData.disclaimer}
+                </p>
               </div>
+            ) : (
+              <button
+                onClick={() => handleGenerateAiSummary(activeArticleModal.id)}
+                disabled={isGeneratingAi}
+                className="soft-button"
+                style={{
+                  padding: '8px 16px',
+                  borderRadius: '10px',
+                  background: '#F5F3FF',
+                  border: '1px solid #DDD6FE',
+                  color: '#6D28D9',
+                  fontSize: '0.78rem',
+                  fontWeight: 800,
+                  cursor: isGeneratingAi ? 'not-allowed' : 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  marginBottom: '16px'
+                }}
+              >
+                <Sparkles size={14} className={isGeneratingAi ? 'spin-animation' : ''} />
+                <span>{isGeneratingAi ? 'Generating Factual Summary...' : 'Generate Factual AI Summary'}</span>
+              </button>
+            )}
+
+            {/* Source & Attribution Box */}
+            <div
+              className="soft-well"
+              style={{
+                padding: '10px 14px',
+                borderRadius: '10px',
+                background: '#F0F4F8',
+                boxShadow: 'inset -2px -2px 5px #FFFFFF, inset 2px 2px 5px #D1D9E6',
+                fontSize: '0.74rem',
+                color: '#6B7280',
+                marginBottom: '16px'
+              }}
+            >
+              <div>Publisher: <strong style={{ color: '#1F2937' }}>{activeArticleModal.source}</strong></div>
+              <div>Published: <strong style={{ color: '#1F2937' }}>{formatDisplayDate(activeArticleModal.published_at)}</strong></div>
             </div>
 
-            {/* Modal Actions */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '14px', borderTop: '1px solid var(--color-border)', flexWrap: 'wrap', gap: '10px' }}>
-              
+            {/* Actions */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', paddingTop: '10px', borderTop: '1px solid rgba(209, 217, 230, 0.8)' }}>
               <a
                 href={resolveSourceUrl(activeArticleModal)}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={(e) => {
-                  e.stopPropagation();
-                }}
-                className="btn-primary"
-                style={{ width: 'auto', padding: '8px 16px', fontSize: '0.78rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
-              >
-                <ExternalLink size={15} /> Read Direct Article on Publisher Page ↗
-              </a>
-
-              {/* Requirement 17: Operational Connection */}
-              <button
-                onClick={() => handleConvertToOperationalLead(activeArticleModal)}
+                className="soft-button"
                 style={{
-                  background: 'rgba(217, 119, 6, 0.15)',
-                  border: '1px solid #D97706',
-                  color: '#D97706',
-                  padding: '8px 14px',
-                  borderRadius: '6px',
+                  padding: '8px 16px',
+                  borderRadius: '10px',
+                  background: 'var(--news-green, #287A45)',
+                  color: '#FFFFFF',
                   fontSize: '0.78rem',
                   fontWeight: 800,
-                  cursor: 'pointer',
-                  display: 'flex',
+                  textDecoration: 'none',
+                  display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px'
                 }}
               >
-                <FileWarning size={15} /> Investigate in NERIS (Create Unverified Report)
-              </button>
+                <ExternalLink size={14} />
+                <span>Read Original Article on Publisher Site</span>
+              </a>
 
+              <button
+                onClick={() => handleConvertToOperationalLead(activeArticleModal)}
+                className="soft-button"
+                style={{
+                  padding: '8px 14px',
+                  borderRadius: '10px',
+                  background: '#F0F4F8',
+                  border: '1px solid #D97706',
+                  color: '#854D0E',
+                  fontSize: '0.76rem',
+                  fontWeight: 800,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  cursor: 'pointer'
+                }}
+              >
+                <FileWarning size={14} />
+                <span>Flag for Field Investigation</span>
+              </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Upload & Publish Field News Bulletin Modal */}
+      {/* ================================================================== */}
+      {/* 9. UPLOAD & PUBLISH FIELD NEWS BULLETIN MODAL (FOR OFFICERS)       */}
+      {/* ================================================================== */}
       {showUploadModal && (
-        <div className="modal-backdrop" onClick={() => setShowUploadModal(false)}>
-          <div className="modal-content glass-panel" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '640px', width: '92%', padding: '24px' }}>
-            
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--color-border)', paddingBottom: '12px' }}>
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,0.5)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 1000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px'
+          }}
+          onClick={() => setShowUploadModal(false)}
+        >
+          <div
+            className="soft-surface"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              maxWidth: '620px',
+              width: '100%',
+              padding: '24px',
+              borderRadius: '20px',
+              background: '#F0F4F8',
+              boxShadow: '-8px -8px 20px #FFFFFF, 8px 8px 20px rgba(0,0,0,0.2)',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              border: '1px solid rgba(255, 255, 255, 0.9)'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid #D1D9E6', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <UploadCloud size={24} color="#2563EB" />
-                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>
-                  Publish & Upload Field News Bulletin
+                <UploadCloud size={22} color="var(--news-green, #287A45)" />
+                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#1F2937' }}>
+                  Upload Field News Bulletin
                 </h3>
               </div>
               <button
                 onClick={() => setShowUploadModal(false)}
-                style={{ background: 'transparent', border: 'none', color: 'var(--color-muted)', cursor: 'pointer', padding: '4px' }}
+                style={{ background: 'none', border: 'none', color: '#6B7280', cursor: 'pointer', padding: '4px' }}
               >
                 <X size={20} />
               </button>
@@ -1086,181 +1845,115 @@ export const NewsCenter = () => {
 
             <form onSubmit={handleUploadNewsSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 800, marginBottom: '4px' }}>
-                  Headline / Article Title <span style={{ color: '#E11D48' }}>*</span>
+                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 800, marginBottom: '4px', color: '#4B5563' }}>
+                  Headline <span style={{ color: '#DC2626' }}>*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Sela Pass Clearance Operations Accelerated by BRO Project Vartak"
+                  placeholder="e.g. Sela Pass Clearance Operations Accelerated by BRO"
                   value={uploadForm.title}
                   onChange={(e) => setUploadForm({ ...uploadForm, title: e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-surface)', fontSize: '0.84rem' }}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #D1D9E6', background: '#F0F4F8', fontSize: '0.82rem', boxSizing: 'border-box' }}
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 800, marginBottom: '4px' }}>
-                  Article Summary / Field Assessment <span style={{ color: '#E11D48' }}>*</span>
+                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 800, marginBottom: '4px', color: '#4B5563' }}>
+                  Field Summary <span style={{ color: '#DC2626' }}>*</span>
                 </label>
                 <textarea
                   required
                   rows={4}
-                  placeholder="Provide detailed breakdown of road blockades, weather advisories, or transit status across the corridor..."
+                  placeholder="Detailed situation assessment regarding road blockages or weather..."
                   value={uploadForm.summary}
                   onChange={(e) => setUploadForm({ ...uploadForm, summary: e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-surface)', fontSize: '0.84rem' }}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #D1D9E6', background: '#F0F4F8', fontSize: '0.82rem', boxSizing: 'border-box' }}
                 />
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 800, marginBottom: '4px' }}>
+                  <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 800, marginBottom: '4px', color: '#4B5563' }}>
                     State / Region
                   </label>
                   <select
                     value={uploadForm.location}
                     onChange={(e) => setUploadForm({ ...uploadForm, location: e.target.value })}
-                    style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-surface)', fontSize: '0.8rem', fontWeight: 700 }}
+                    style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #D1D9E6', background: '#F0F4F8', fontSize: '0.80rem', fontWeight: 700 }}
                   >
-                    <option value="ASSAM">📍 ASSAM</option>
-                    <option value="ARUNACHAL PRADESH">📍 ARUNACHAL PRADESH</option>
-                    <option value="MEGHALAYA">📍 MEGHALAYA</option>
-                    <option value="MANIPUR">📍 MANIPUR</option>
-                    <option value="MIZORAM">📍 MIZORAM</option>
-                    <option value="NAGALAND">📍 NAGALAND</option>
-                    <option value="TRIPURA">📍 TRIPURA</option>
-                    <option value="SIKKIM">📍 SIKKIM</option>
+                    <option value="ASSAM">ASSAM</option>
+                    <option value="ARUNACHAL PRADESH">ARUNACHAL PRADESH</option>
+                    <option value="MEGHALAYA">MEGHALAYA</option>
+                    <option value="MANIPUR">MANIPUR</option>
+                    <option value="MIZORAM">MIZORAM</option>
+                    <option value="NAGALAND">NAGALAND</option>
+                    <option value="TRIPURA">TRIPURA</option>
+                    <option value="SIKKIM">SIKKIM</option>
                   </select>
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 800, marginBottom: '4px' }}>
+                  <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 800, marginBottom: '4px', color: '#4B5563' }}>
                     Category
                   </label>
                   <select
                     value={uploadForm.category}
                     onChange={(e) => setUploadForm({ ...uploadForm, category: e.target.value })}
-                    style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-surface)', fontSize: '0.8rem', fontWeight: 700 }}
+                    style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #D1D9E6', background: '#F0F4F8', fontSize: '0.80rem', fontWeight: 700 }}
                   >
-                    <option value="DISASTER">🚨 Disaster</option>
-                    <option value="WEATHER">🌧️ Weather</option>
-                    <option value="ROAD & TRANSPORT">🚚 Road & Transport</option>
-                    <option value="FLOOD">🌊 Flood</option>
-                    <option value="LANDSLIDE">⛰️ Landslide</option>
-                    <option value="INFRASTRUCTURE">🏗️ Infrastructure</option>
-                    <option value="GOVERNMENT ADVISORY">🏛️ Govt Advisory</option>
-                    <option value="EMERGENCY RESPONSE">🚑 Emergency Response</option>
-                    <option value="LOGISTICS">📦 Logistics</option>
-                    <option value="GENERAL">📰 General</option>
+                    <option value="DISASTER">Disaster</option>
+                    <option value="WEATHER">Weather</option>
+                    <option value="ROAD & TRANSPORT">Road & Transport</option>
+                    <option value="FLOOD">Flood</option>
+                    <option value="LANDSLIDE">Landslide</option>
+                    <option value="INFRASTRUCTURE">Infrastructure</option>
+                    <option value="GOVERNMENT ADVISORY">Govt Advisory</option>
+                    <option value="EMERGENCY RESPONSE">Emergency Response</option>
+                    <option value="LOGISTICS">Logistics</option>
+                    <option value="GENERAL">General</option>
                   </select>
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 800, marginBottom: '4px' }}>
+                  <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 800, marginBottom: '4px', color: '#4B5563' }}>
                     Severity Level
                   </label>
                   <select
                     value={uploadForm.severity}
                     onChange={(e) => setUploadForm({ ...uploadForm, severity: e.target.value })}
-                    style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-surface)', fontSize: '0.8rem', fontWeight: 700 }}
+                    style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #D1D9E6', background: '#F0F4F8', fontSize: '0.80rem', fontWeight: 700 }}
                   >
-                    <option value="CRITICAL">🔴 CRITICAL</option>
-                    <option value="HIGH">🟠 HIGH</option>
-                    <option value="MODERATE">🟡 MODERATE</option>
-                    <option value="LOW">🔵 LOW</option>
+                    <option value="CRITICAL">Critical</option>
+                    <option value="HIGH">High</option>
+                    <option value="MODERATE">Moderate</option>
+                    <option value="LOW">Low</option>
                   </select>
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 800, marginBottom: '4px' }}>
-                    Publisher / Field Desk
-                  </label>
-                  <input
-                    type="text"
-                    value={uploadForm.source}
-                    onChange={(e) => setUploadForm({ ...uploadForm, source: e.target.value })}
-                    style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-surface)', fontSize: '0.8rem' }}
-                  />
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 800, marginBottom: '4px' }}>
-                    Language
-                  </label>
-                  <select
-                    value={uploadForm.original_language}
-                    onChange={(e) => setUploadForm({ ...uploadForm, original_language: e.target.value })}
-                    style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-surface)', fontSize: '0.8rem', fontWeight: 700 }}
-                  >
-                    <option value="en">🇬🇧 English</option>
-                    <option value="as">🇮🇳 Assamese (অসমীয়া)</option>
-                    <option value="bn">🇮🇳 Bengali (বাংলা)</option>
-                    <option value="hi">🇮🇳 Hindi (हिंदी)</option>
-                    <option value="mn">🇮🇳 Manipuri (ꯃꯩꯇꯩꯂꯣꯟ)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 800, marginBottom: '4px' }}>
-                  Exact Article / Direct Publisher Web Link (Optional)
-                </label>
-                <input
-                  type="url"
-                  placeholder="https://northeastlivetv.com/around-ne/arunachalpradesh/sela-pass-landslide-update"
-                  value={uploadForm.source_url}
-                  onChange={(e) => setUploadForm({ ...uploadForm, source_url: e.target.value })}
-                  style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-surface)', fontSize: '0.8rem' }}
-                />
-              </div>
-
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 800, marginBottom: '4px' }}>
-                  Banner Photo Theme
-                </label>
-                <select
-                  value={uploadForm.image_url}
-                  onChange={(e) => setUploadForm({ ...uploadForm, image_url: e.target.value })}
-                  style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-surface)', fontSize: '0.8rem', fontWeight: 700 }}
-                >
-                  <option value="/images/news/landslide.jpg">⛰️ High Altitude Landslide / Rockfall</option>
-                  <option value="/images/news/flood.jpg">🌊 River Inundation & Flood</option>
-                  <option value="/images/news/road_clearing.jpg">🚜 BRO Heavy Machinery Road Clearance</option>
-                  <option value="/images/news/truck_convoy.jpg">🚚 Freight & Relief Truck Convoy</option>
-                  <option value="/images/news/bridge_damage.jpg">🏗️ Bridge & Infrastructure Damage</option>
-                  <option value="/images/news/heavy_rain.jpg">🌧️ Torrential Rain & Weather Warning</option>
-                </select>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '10px', paddingTop: '12px', borderTop: '1px solid var(--color-border)' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '10px', paddingTop: '12px', borderTop: '1px solid #D1D9E6' }}>
                 <button
                   type="button"
                   onClick={() => setShowUploadModal(false)}
-                  className="btn-secondary"
-                  style={{ padding: '8px 16px', fontSize: '0.8rem' }}
+                  className="soft-button"
+                  style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid #D1D9E6', background: '#F0F4F8', fontSize: '0.78rem', cursor: 'pointer' }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingNews}
-                  className="btn-primary"
-                  style={{ padding: '8px 20px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px' }}
+                  className="soft-button"
+                  style={{ padding: '8px 20px', borderRadius: '8px', background: 'var(--news-green, #287A45)', color: '#FFFFFF', border: 'none', fontSize: '0.78rem', fontWeight: 800, cursor: 'pointer' }}
                 >
-                  <UploadCloud size={16} />
-                  {isSubmittingNews ? 'Publishing & Uploading...' : 'Upload & Publish News Bulletin'}
+                  {isSubmittingNews ? 'Publishing...' : 'Publish Bulletin'}
                 </button>
               </div>
             </form>
-
           </div>
         </div>
       )}
-
     </div>
   );
 };

@@ -11,12 +11,13 @@ if (IS_PROD_MODE) {
 const getAuthHeaders = (extraHeaders = {}) => {
   let token = localStorage.getItem('cognito_token');
   if (!token) {
-    const savedUserStr = localStorage.getItem('ner_user');
+    const savedUserStr = localStorage.getItem('ner_user') || localStorage.getItem('cognito_user');
     if (savedUserStr) {
       try {
         const savedUser = JSON.parse(savedUserStr);
-        if (savedUser && savedUser.id) {
-          token = `cognito-access-token-${savedUser.id.toLowerCase()}`;
+        if (savedUser && (savedUser.id || savedUser.username)) {
+          const uname = savedUser.username || savedUser.id;
+          token = `cognito-access-token-${uname.toLowerCase()}`;
         }
       } catch (e) {}
     }
@@ -29,6 +30,11 @@ const getAuthHeaders = (extraHeaders = {}) => {
     headers['Authorization'] = `Bearer ${token}`;
   }
   return headers;
+};
+
+const authFetch = (url, options = {}) => {
+  const mergedHeaders = getAuthHeaders(options.headers || {});
+  return fetch(url, { ...options, headers: mergedHeaders });
 };
 
 export const api = {
@@ -182,7 +188,7 @@ export const api = {
   getNetworkNodes: async (state = null) => {
     try {
       const url = state ? `${API_BASE_URL}/network/nodes?state=${encodeURIComponent(state)}` : `${API_BASE_URL}/network/nodes`;
-      const res = await fetch(url);
+      const res = await authFetch(url);
       if (!res.ok) throw new Error('Failed to fetch network nodes');
       return await res.json();
     } catch (err) {
@@ -193,7 +199,7 @@ export const api = {
 
   getNetworkEdges: async () => {
     try {
-      const res = await fetch(`${API_BASE_URL}/network/edges`);
+      const res = await authFetch(`${API_BASE_URL}/network/edges`);
       if (!res.ok) throw new Error('Failed to fetch network edges');
       return await res.json();
     } catch (err) {
@@ -205,7 +211,7 @@ export const api = {
   getNetworkCorridors: async (state = null) => {
     try {
       const url = state ? `${API_BASE_URL}/network/corridors?state=${encodeURIComponent(state)}` : `${API_BASE_URL}/network/corridors`;
-      const res = await fetch(url);
+      const res = await authFetch(url);
       if (!res.ok) throw new Error('Failed to fetch network corridors');
       return await res.json();
     } catch (err) {
@@ -217,7 +223,7 @@ export const api = {
 
   getNetworkOverview: async () => {
     try {
-      const res = await fetch(`${API_BASE_URL}/network/overview`);
+      const res = await authFetch(`${API_BASE_URL}/network/overview`);
       if (!res.ok) throw new Error('Failed to fetch network overview');
       return await res.json();
     } catch (err) {
@@ -230,7 +236,7 @@ export const api = {
   getFleets: async (state = null) => {
     try {
       const url = state ? `${API_BASE_URL}/telemetry/active-fleet?state=${encodeURIComponent(state)}` : `${API_BASE_URL}/telemetry/active-fleet`;
-      const res = await fetch(url);
+      const res = await authFetch(url);
       if (!res.ok) throw new Error('Failed to fetch active fleet');
       return await res.json();
     } catch (err) {
@@ -242,7 +248,7 @@ export const api = {
   getSimulatedTelemetry: async (state = null) => {
     try {
       const url = state ? `${API_BASE_URL}/telemetry/simulation?state=${encodeURIComponent(state)}` : `${API_BASE_URL}/telemetry/simulation`;
-      const res = await fetch(url);
+      const res = await authFetch(url);
       if (!res.ok) throw new Error('Failed to fetch simulated telemetry');
       return await res.json();
     } catch (err) {
@@ -254,7 +260,7 @@ export const api = {
   // Telemetry Ping & Fleet Tracking
   pingTelemetry: async (telemetryPayload) => {
     try {
-      const res = await fetch(`${API_BASE_URL}/fleet/telemetry`, {
+      const res = await authFetch(`${API_BASE_URL}/fleet/telemetry`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(telemetryPayload)
@@ -268,7 +274,7 @@ export const api = {
 
   getFleetVehicles: async () => {
     try {
-      const res = await fetch(`${API_BASE_URL}/fleet`);
+      const res = await authFetch(`${API_BASE_URL}/fleet`);
       if (!res.ok) throw new Error('Failed to fetch active fleet');
       return await res.json();
     } catch (err) {
@@ -278,7 +284,7 @@ export const api = {
 
   getFleetVehicleById: async (vehicleId) => {
     try {
-      const res = await fetch(`${API_BASE_URL}/fleet/${encodeURIComponent(vehicleId)}`);
+      const res = await authFetch(`${API_BASE_URL}/fleet/${encodeURIComponent(vehicleId)}`);
       if (!res.ok) throw new Error('Failed to fetch vehicle state');
       return await res.json();
     } catch (err) {
@@ -290,7 +296,7 @@ export const api = {
   // Live Incidents (AWS DynamoDB)
   getIncidents: async () => {
     try {
-      const res = await fetch(`${API_BASE_URL}/incidents`);
+      const res = await authFetch(`${API_BASE_URL}/incidents`);
       if (!res.ok) throw new Error('Failed to fetch live incidents');
       return await res.json();
     } catch (err) {
@@ -688,11 +694,7 @@ export const api = {
   getAlerts: async (status = null) => {
     try {
       const url = status ? `${API_BASE_URL}/alerts?status=${encodeURIComponent(status)}` : `${API_BASE_URL}/alerts`;
-      const res = await fetch(url);
-      if (res.status === 401) {
-        localStorage.removeItem('cognito_token');
-        localStorage.removeItem('cognito_user');
-      }
+      const res = await authFetch(url);
       if (!res.ok) throw new Error('Failed to fetch alerts');
       return await res.json();
     } catch (err) {

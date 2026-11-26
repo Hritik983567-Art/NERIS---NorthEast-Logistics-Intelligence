@@ -71,7 +71,7 @@ export class ErrorBoundary extends React.Component {
                 window.location.href = '/';
               }}
               style={{
-                background: 'linear-gradient(135deg, #0284C7, #2563EB)',
+                background: 'linear-gradient(135deg, #087F83, #20C9BD)',
                 color: '#FFFFFF',
                 border: 'none',
                 padding: '12px 24px',

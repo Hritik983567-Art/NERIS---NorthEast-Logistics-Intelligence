@@ -39,4 +39,22 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Temporary and comparison debug assets
+frontend/public/compare.html
+frontend/public/current_hero_issue.jpg
+frontend/public/target_hero_approved.jpg
+frontend/public/neris_hero_*.jpg
+frontend/public/images/compare_*
+frontend/public/images/debug_*
+frontend/public/images/crop*
+frontend/public/images/test_*
+frontend/public/images/ref2_*
+frontend/public/images/restored_*
+frontend/public/images/stage1_*
+frontend/public/images/im1_*
+frontend/public/images/im2_*
+frontend/public/images/live_*
+frontend/public/images/thumb_*
+
+
 

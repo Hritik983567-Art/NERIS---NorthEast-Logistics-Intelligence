@@ -10,6 +10,8 @@ export const translations = {
     "navAnalytics": "Logistics Analytics",
     "navAlerts": "Alert Center",
     "navNews": "Regional News & Bulletin",
+    "navEvacuation": "Evacuation",
+    "navSos": "SOS",
     "darkMode": "Dark Mode",
     "lightMode": "Light Mode",
     "networkStatus": "Network Status",

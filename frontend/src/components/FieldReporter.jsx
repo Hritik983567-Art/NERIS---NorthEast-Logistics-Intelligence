@@ -147,18 +147,18 @@ export const FieldReporter = () => {
               background: submitFeedback.status === 'FAILED'
                 ? 'rgba(239, 68, 68, 0.15)'
                 : submitFeedback.status === 'synced'
-                ? 'rgba(16, 185, 129, 0.15)'
-                : 'rgba(245, 158, 11, 0.15)',
+                  ? 'rgba(16, 185, 129, 0.15)'
+                  : 'rgba(245, 158, 11, 0.15)',
               border: submitFeedback.status === 'FAILED'
                 ? '1px solid #EF4444'
                 : submitFeedback.status === 'synced'
-                ? '1px solid #10B981'
-                : '1px solid #F59E0B',
+                  ? '1px solid #20C9BD'
+                  : '1px solid #F59E0B',
               color: submitFeedback.status === 'FAILED'
                 ? '#FCA5A5'
                 : submitFeedback.status === 'synced'
-                ? '#34D399'
-                : '#FBBF24',
+                  ? '#34D399'
+                  : '#FBBF24',
               display: 'flex',
               flexDirection: 'column',
               gap: '6px',
@@ -175,10 +175,10 @@ export const FieldReporter = () => {
                 {submitFeedback.status === 'synced'
                   ? (t.fieldReportUploaded || 'Field Report Synced to Cloud Server!')
                   : submitFeedback.status === 'submitted'
-                  ? 'Field Report Submitted!'
-                  : submitFeedback.status === 'FAILED'
-                  ? 'Report Submission Failed'
-                  : (t.savedToOfflineQueue || 'Saved to Local Offline Queue!')}
+                    ? 'Field Report Submitted!'
+                    : submitFeedback.status === 'FAILED'
+                      ? 'Report Submission Failed'
+                      : (t.savedToOfflineQueue || 'Saved to Local Offline Queue!')}
               </strong>
             </div>
 
@@ -330,7 +330,7 @@ export const FieldReporter = () => {
 
           <div className="form-group">
             <label className="form-label">{t.photoEvidence || "Photo Evidence (JPG, PNG, WEBP, max 10MB)"}</label>
-            
+
             <input
               type="file"
               ref={fileInputRef}
@@ -359,7 +359,7 @@ export const FieldReporter = () => {
                   padding: '8px 14px',
                   borderRadius: '6px',
                   background: photoFile ? 'rgba(16, 185, 129, 0.15)' : 'var(--color-surface)',
-                  border: photoFile ? '1px solid #10B981' : '1px solid var(--color-border)',
+                  border: photoFile ? '1px solid #20C9BD' : '1px solid var(--color-border)',
                   color: photoFile ? '#34D399' : 'var(--color-text)',
                   fontSize: '0.78rem',
                   cursor: 'pointer',
@@ -373,7 +373,7 @@ export const FieldReporter = () => {
               </button>
 
               {photoFile && (
-                <span style={{ fontSize: '0.72rem', color: '#10B981', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <span style={{ fontSize: '0.72rem', color: '#20C9BD', display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <ShieldCheck size={14} /> Ready for Upload ({(photoFile.size / (1024 * 1024)).toFixed(2)} MB)
                 </span>
               )}
@@ -396,8 +396,8 @@ export const FieldReporter = () => {
             {isSubmitting
               ? "Uploading Evidence & Saving Report..."
               : isOnline
-              ? (t.submitReportBtn || "Submit Live Geo-Tagged Report")
-              : (t.saveOfflineBtn || "Save to Offline Queue (No Network)")}
+                ? (t.submitReportBtn || "Submit Live Geo-Tagged Report")
+                : (t.saveOfflineBtn || "Save to Offline Queue (No Network)")}
           </button>
         </form>
       </div>
@@ -424,7 +424,7 @@ export const FieldReporter = () => {
             disabled={offlineQueue.filter(i => i.status !== 'SYNCED').length === 0 || !isOnline}
             className="btn-primary"
             style={{
-              background: isOnline ? 'linear-gradient(135deg, #059669 0%, #10B981 100%)' : '#334155',
+              background: isOnline ? 'linear-gradient(135deg, #059669 0%, #20C9BD 100%)' : '#334155',
               boxShadow: 'none',
               opacity: offlineQueue.filter(i => i.status !== 'SYNCED').length === 0 ? 0.6 : 1,
               flexShrink: 0,
@@ -449,7 +449,7 @@ export const FieldReporter = () => {
                     key={item.localQueueId || idx}
                     className="item-card"
                     style={{
-                      borderLeft: `4px solid ${isSynced ? '#10B981' : isSyncing ? '#3B82F6' : isFailed ? '#EF4444' : '#F59E0B'}`,
+                      borderLeft: `4px solid ${isSynced ? '#20C9BD' : isSyncing ? '#3B82F6' : isFailed ? '#EF4444' : '#F59E0B'}`,
                       background: 'var(--color-surface)',
                       padding: '10px 12px',
                       borderRadius: '8px',
@@ -474,12 +474,12 @@ export const FieldReporter = () => {
                             background: isSynced
                               ? 'rgba(16, 185, 129, 0.15)'
                               : isSyncing
-                              ? 'rgba(59, 130, 246, 0.15)'
-                              : isFailed
-                              ? 'rgba(239, 68, 68, 0.15)'
-                              : 'rgba(245, 158, 11, 0.15)',
-                            color: isSynced ? '#10B981' : isSyncing ? '#3B82F6' : isFailed ? '#EF4444' : '#D97706',
-                            border: `1px solid ${isSynced ? '#10B981' : isSyncing ? '#3B82F6' : isFailed ? '#EF4444' : '#F59E0B'}`,
+                                ? 'rgba(59, 130, 246, 0.15)'
+                                : isFailed
+                                  ? 'rgba(239, 68, 68, 0.15)'
+                                  : 'rgba(245, 158, 11, 0.15)',
+                            color: isSynced ? '#20C9BD' : isSyncing ? '#3B82F6' : isFailed ? '#EF4444' : '#D97706',
+                            border: `1px solid ${isSynced ? '#20C9BD' : isSyncing ? '#3B82F6' : isFailed ? '#EF4444' : '#F59E0B'}`,
                             whiteSpace: 'nowrap'
                           }}
                         >

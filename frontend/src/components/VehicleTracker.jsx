@@ -67,7 +67,7 @@ export const VehicleTracker = () => {
 
   return (
     <div className="vehicle-tracker-container">
-      
+
 
       {/* Emergency Resource Directory Banner */}
       <div style={{ padding: '8px 14px', borderRadius: '8px', background: 'rgba(6, 182, 212, 0.08)', border: '1px solid rgba(6, 182, 212, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', flexShrink: 0 }}>
@@ -86,7 +86,7 @@ export const VehicleTracker = () => {
       </div>
 
       <div className="planner-grid vehicle-tracker-grid">
-        
+
         {/* Fleet List Sidebar */}
         <div className="glass-panel vehicle-tracker-sidebar">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexShrink: 0 }}>
@@ -94,7 +94,7 @@ export const VehicleTracker = () => {
               <Truck size={20} color="var(--color-primary)" />
               {t.activeConvoys || "Active Convoys"} ({filteredFleets.length})
             </h2>
-            <span style={{ fontSize: '0.66rem', fontWeight: 800, color: '#10B981', background: 'rgba(16, 185, 129, 0.12)', padding: '2px 6px', borderRadius: '4px', border: '1px solid #10B981' }}>
+            <span style={{ fontSize: '0.66rem', fontWeight: 800, color: '#75E5D2', background: 'rgba(16, 185, 129, 0.12)', padding: '2px 6px', borderRadius: '4px', border: '1px solid #75E5D2' }}>
               LIVE TRACKED
             </span>
           </div>
@@ -129,7 +129,7 @@ export const VehicleTracker = () => {
                     style={{ display: 'flex', flexDirection: 'column', gap: '4px', borderColor: atRiskFlag ? '#DC2626' : undefined }}
                   >
                     <div className="item-card-header">
-                      <span className="item-card-title" style={{ fontWeight: 800, fontSize: '0.88rem', color: '#2563EB' }}>
+                      <span className="item-card-title" style={{ fontWeight: 800, fontSize: '0.88rem', color: '#20C9BD' }}>
                         {f.id}
                       </span>
                       <span className={`pill ${statusBadgeClass}`} style={{ fontSize: '0.64rem' }}>
@@ -179,13 +179,13 @@ export const VehicleTracker = () => {
         {/* Selected Fleet Telemetry Inspector */}
         {selectedFleet ? (
           <div className="glass-panel vehicle-tracker-inspector">
-            
+
             {/* Header Bar */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', paddingBottom: '14px', borderBottom: '1px solid var(--color-border)', flexShrink: 0, flexWrap: 'wrap', gap: '10px' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                  <h2 style={{ fontSize: '1.3rem', fontWeight: 800, color: '#2563EB', margin: 0 }}>{selectedFleet.id}</h2>
-                  
+                  <h2 style={{ fontSize: '1.3rem', fontWeight: 800, color: '#20C9BD', margin: 0 }}>{selectedFleet.id}</h2>
+
                   <span className={`pill ${isAtRisk(selectedFleet) ? 'blocked' : (selectedFleet.status === 'delayed' || selectedFleet.status === 'rerouting' ? 'caution' : 'clear')}`}>
                     {isAtRisk(selectedFleet) ? '🚨 ROUTE AT RISK' : (selectedFleet.status === 'delayed' || selectedFleet.status === 'rerouting' ? 'CAUTION' : 'CLEAR')}
                   </span>
@@ -209,8 +209,8 @@ export const VehicleTracker = () => {
                     fontSize: '0.8rem',
                     borderRadius: '8px',
                     background: pingingBackend ? 'rgba(59, 130, 246, 0.3)' : 'rgba(37, 99, 235, 0.12)',
-                    border: '1px solid #2563EB',
-                    color: '#2563EB',
+                    border: '1px solid #20C9BD',
+                    color: '#20C9BD',
                     fontWeight: 700,
                     cursor: 'pointer',
                     display: 'flex',
@@ -252,8 +252,8 @@ export const VehicleTracker = () => {
                       🚨 ROUTE AT RISK — Emergency Hazard Intercept
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--color-text)', marginTop: '2px' }}>
-                      {selectedFleet.at_risk_hazard_info 
-                        ? `Critical blockade detected: ${selectedFleet.at_risk_hazard_info}. Immediate rerouting advised.` 
+                      {selectedFleet.at_risk_hazard_info
+                        ? `Critical blockade detected: ${selectedFleet.at_risk_hazard_info}. Immediate rerouting advised.`
                         : 'Active severe weather / landslide hazard intersects convoy trajectory.'}
                     </div>
                   </div>
@@ -292,14 +292,14 @@ export const VehicleTracker = () => {
                 {/* Header Bar */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Activity size={16} color={pingResponse.hazard_in_proximity ? '#DC2626' : '#10B981'} />
+                    <Activity size={16} color={pingResponse.hazard_in_proximity ? '#DC2626' : '#75E5D2'} />
                     <span style={{ fontWeight: 800, fontSize: '0.82rem', color: pingResponse.hazard_in_proximity ? '#DC2626' : '#059669', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                       📡 TELEMETRY STREAM PACKET ACKNOWLEDGED
                     </span>
-                    <span style={{ fontSize: '0.66rem', padding: '2px 6px', borderRadius: '4px', background: '#10B981', color: '#FFF', fontWeight: 800 }}>
+                    <span style={{ fontSize: '0.66rem', padding: '2px 6px', borderRadius: '4px', background: '#75E5D2', color: '#FFF', fontWeight: 800 }}>
                       200 OK
                     </span>
-                    <span style={{ fontSize: '0.66rem', padding: '2px 6px', borderRadius: '4px', background: 'rgba(37, 99, 235, 0.15)', color: '#2563EB', fontWeight: 800, border: '1px solid #2563EB' }}>
+                    <span style={{ fontSize: '0.66rem', padding: '2px 6px', borderRadius: '4px', background: 'rgba(37, 99, 235, 0.15)', color: '#20C9BD', fontWeight: 800, border: '1px solid #20C9BD' }}>
                       DYNAMODB STORED
                     </span>
                   </div>
@@ -333,7 +333,7 @@ export const VehicleTracker = () => {
                   </div>
                   <div>
                     <span style={{ color: 'var(--color-muted)', fontSize: '0.66rem', display: 'block' }}>Instantaneous Speed:</span>
-                    <strong style={{ color: '#2563EB' }}>{selectedFleet.speedKm} km/h @ {selectedFleet.heading}°</strong>
+                    <strong style={{ color: '#20C9BD' }}>{selectedFleet.speedKm} km/h @ {selectedFleet.heading}°</strong>
                   </div>
                 </div>
 
@@ -349,8 +349,8 @@ export const VehicleTracker = () => {
                   gap: '8px'
                 }}>
                   <span>
-                    {pingResponse.hazard_in_proximity 
-                      ? `🚨 ${pingResponse.warning_message || 'Active hazard within 25km corridor radius! Immediate reroute advised.'}` 
+                    {pingResponse.hazard_in_proximity
+                      ? `🚨 ${pingResponse.warning_message || 'Active hazard within 25km corridor radius! Immediate reroute advised.'}`
                       : `✅ ZERO HAZARDS IN CORRIDOR PROXIMITY: Vehicle trajectory clear. Nearest recorded incident > 25 km away.`}
                   </span>
                   {pingResponse.recommended_detour_node && (
@@ -370,7 +370,7 @@ export const VehicleTracker = () => {
                 </div>
                 <div>
                   <div style={{ fontSize: '0.72rem', color: 'var(--color-muted)', textTransform: 'uppercase', fontWeight: 700 }}>{t.vehicleSpeed}</div>
-                  <div style={{ fontSize: '1.3rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#2563EB' }}>
+                  <div style={{ fontSize: '1.3rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#20C9BD' }}>
                     {selectedFleet.speedKm} <span style={{ fontSize: '0.75rem' }}>{t.kmhUnit || "km/h"}</span>
                   </div>
                 </div>
@@ -378,11 +378,11 @@ export const VehicleTracker = () => {
 
               <div className="glass-panel stat-box">
                 <div className="stat-box-icon" style={{ background: 'rgba(16, 185, 129, 0.15)' }}>
-                  <Compass size={20} color="#10B981" />
+                  <Compass size={20} color="#75E5D2" />
                 </div>
                 <div>
                   <div style={{ fontSize: '0.72rem', color: 'var(--color-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Heading Angle</div>
-                  <div style={{ fontSize: '1.3rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#10B981' }}>
+                  <div style={{ fontSize: '1.3rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#75E5D2' }}>
                     {selectedFleet.heading || 120}° <span style={{ fontSize: '0.75rem' }}>BEARING</span>
                   </div>
                 </div>
@@ -415,14 +415,14 @@ export const VehicleTracker = () => {
 
             {/* Route Vector & Driver Telemetry Panel */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px', marginTop: '14px', flexShrink: 0 }}>
-              
+
               {/* Route Information Box */}
               <div style={{ padding: '14px', borderRadius: '10px', background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
                 <h3 style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--color-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
                   <Navigation size={13} style={{ verticalAlign: 'middle' }} /> Route Vector & Corridor Progress
                 </h3>
                 <p style={{ fontSize: '0.8rem', marginBottom: '3px' }}>
-                  Corridor: <strong style={{ color: '#2563EB' }}>{selectedFleet.current_route?.name || 'Guwahati - Shillong Corridor'}</strong>
+                  Corridor: <strong style={{ color: '#20C9BD' }}>{selectedFleet.current_route?.name || 'Guwahati - Shillong Corridor'}</strong>
                 </p>
                 <p style={{ fontSize: '0.8rem', marginBottom: '3px' }}>
                   {t.origin}: <strong style={{ color: 'var(--color-text)' }}>{selectedFleet.current_route?.origin || getLocName(selectedFleet.origin)}</strong>
@@ -431,7 +431,7 @@ export const VehicleTracker = () => {
                   {t.destination}: <strong style={{ color: 'var(--color-text)' }}>{selectedFleet.current_route?.destination || getLocName(selectedFleet.destination)}</strong>
                 </p>
                 <p style={{ fontSize: '0.8rem', marginBottom: '3px' }}>
-                  {t.currentPos || "Current Pos"}: <strong style={{ color: '#2563EB' }}>{selectedFleet.current_route?.current_waypoint || selectedFleet.currentLocationName}</strong> ({selectedFleet.lat}, {selectedFleet.lng})
+                  {t.currentPos || "Current Pos"}: <strong style={{ color: '#20C9BD' }}>{selectedFleet.current_route?.current_waypoint || selectedFleet.currentLocationName}</strong> ({selectedFleet.lat}, {selectedFleet.lng})
                 </p>
                 <div style={{ marginTop: '8px', fontSize: '0.72rem', color: 'var(--color-muted)', display: 'flex', justifyContent: 'space-between' }}>
                   <span>Last Updated: <strong>{selectedFleet.last_updated || 'Live'}</strong></span>
@@ -447,7 +447,7 @@ export const VehicleTracker = () => {
                 <p style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--color-text)', marginBottom: '3px' }}>
                   👤 {selectedFleet.driver}
                 </p>
-                <p style={{ fontSize: '0.8rem', color: '#2563EB', marginBottom: '6px' }}>
+                <p style={{ fontSize: '0.8rem', color: '#20C9BD', marginBottom: '6px' }}>
                   📞 {selectedFleet.phone || '+91 98640 11234'}
                 </p>
                 <button
@@ -460,7 +460,7 @@ export const VehicleTracker = () => {
                     padding: '6px 12px',
                     borderRadius: '6px',
                     background: callingDriver ? 'rgba(16, 185, 129, 0.2)' : 'rgba(59, 130, 246, 0.15)',
-                    border: callingDriver ? '1px solid #10B981' : '1px solid #3B82F6',
+                    border: callingDriver ? '1px solid #75E5D2' : '1px solid #087F83',
                     color: callingDriver ? '#059669' : 'var(--color-primary)',
                     fontSize: '0.78rem',
                     fontWeight: 700,
@@ -491,8 +491,8 @@ export const VehicleTracker = () => {
                     <XAxis dataKey="time" stroke="var(--color-dim)" fontSize={11} />
                     <YAxis stroke="var(--color-dim)" fontSize={11} />
                     <Tooltip contentStyle={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', color: 'var(--color-text)' }} />
-                    <Line type="monotone" dataKey="speed" stroke="#2563EB" strokeWidth={2} name={`${t.speed} (${t.kmhUnit || "km/h"})`} />
-                    <Line type="monotone" dataKey="temp" stroke="#10B981" strokeWidth={2} name={`${t.cargoTemp} (°C)`} />
+                    <Line type="monotone" dataKey="speed" stroke="#20C9BD" strokeWidth={2} name={`${t.speed} (${t.kmhUnit || "km/h"})`} />
+                    <Line type="monotone" dataKey="temp" stroke="#75E5D2" strokeWidth={2} name={`${t.cargoTemp} (°C)`} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>

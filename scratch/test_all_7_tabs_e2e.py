@@ -3,12 +3,19 @@ import os
 import json
 import time
 
-# Add backend directory to path
-sys.path.insert(0, os.path.abspath("backend"))
+# Add backend directory to sys.path
+backend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "backend"))
+if backend_dir not in sys.path:
+    sys.path.insert(0, backend_dir)
 
 from fastapi.testclient import TestClient
-from app.main import app
-from app.adapters.aws_cognito import create_jwt_token
+
+try:
+    from app.main import app
+    from app.adapters.aws_cognito import create_jwt_token
+except ImportError:
+    from backend.app.main import app  # type: ignore
+    from backend.app.adapters.aws_cognito import create_jwt_token  # type: ignore
 
 client = TestClient(app)
 

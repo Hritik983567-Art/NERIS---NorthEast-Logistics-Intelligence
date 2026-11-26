@@ -171,7 +171,7 @@ export const AIRoutePlanner = () => {
               <Cpu size={20} color="#00F2FE" />
               NERIS Route Planner Workflow
             </h2>
-            <span className="pill blocked" style={{ padding: '3px 10px', fontSize: '0.7rem', background: 'rgba(16, 185, 129, 0.15)', color: '#10B981', borderColor: '#10B981' }}>
+            <span className="pill blocked" style={{ padding: '3px 10px', fontSize: '0.7rem', background: 'rgba(16, 185, 129, 0.15)', color: '#20C9BD', borderColor: '#20C9BD' }}>
               <ShieldCheck size={11} style={{ verticalAlign: 'middle', marginRight: '3px' }} />
               LIVE ROUTE ENGINE
             </span>
@@ -268,8 +268,8 @@ export const AIRoutePlanner = () => {
         </form>
 
         <div style={{ marginTop: '20px', padding: '12px 14px', borderRadius: '10px', background: 'var(--color-surface)', border: '1px solid var(--color-border)', flexShrink: 0 }}>
-          <h4 style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: '#10B981', marginBottom: '6px', fontWeight: 800 }}>
-            <ShieldCheck size={14} color="#10B981" style={{ verticalAlign: 'middle', marginRight: '4px' }} /> Operational Corridor Security
+          <h4 style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: '#20C9BD', marginBottom: '6px', fontWeight: 800 }}>
+            <ShieldCheck size={14} color="#20C9BD" style={{ verticalAlign: 'middle', marginRight: '4px' }} /> Operational Corridor Security
           </h4>
           <ul style={{ fontSize: '0.75rem', color: 'var(--color-muted)', listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '4px', paddingLeft: 0 }}>
             <li>✓ Real-time corridor hazard intercept analysis</li>
@@ -285,7 +285,7 @@ export const AIRoutePlanner = () => {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexShrink: 0 }}>
           <div>
             <h2 className="section-title">
-              <Navigation size={20} color="#10B981" />
+              <Navigation size={20} color="#20C9BD" />
               Operational Route Results
             </h2>
             <p style={{ fontSize: '0.78rem', color: 'var(--color-muted)', marginTop: '2px' }}>
@@ -322,7 +322,7 @@ export const AIRoutePlanner = () => {
         {/* Live Weather Indicator */}
         <div style={{ padding: '8px 12px', borderRadius: '8px', background: 'var(--color-surface)', border: '1px solid var(--color-border)', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.76rem', color: 'var(--color-muted)', flexShrink: 0 }}>
           <CloudRain size={16} color="#00F2FE" />
-          <span>{liveWeatherDesc} • Status: <strong style={{ color: '#10B981' }}>LIVE SYNCED</strong></span>
+          <span>{liveWeatherDesc} • Status: <strong style={{ color: '#20C9BD' }}>LIVE SYNCED</strong></span>
         </div>
 
         {/* Route Stack or Skeleton Loader */}
@@ -337,17 +337,17 @@ export const AIRoutePlanner = () => {
             <div
               className={`route-card ${selectedRouteType === 'primary' ? 'recommended' : ''}`}
               style={{
-                borderColor: selectedRouteType === 'primary' ? '#10B981' : undefined,
+                borderColor: selectedRouteType === 'primary' ? '#20C9BD' : undefined,
                 cursor: 'pointer'
               }}
               onClick={() => setSelectedRouteType('primary')}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontWeight: 800, fontSize: '0.95rem', color: '#10B981' }}>
+                  <span style={{ fontWeight: 800, fontSize: '0.95rem', color: '#20C9BD' }}>
                     PRIMARY ROUTE ({routeResult.path_nodes.join(' ➔ ')})
                   </span>
-                  <span className="pill clear" style={{ background: '#10B981', color: '#FFF' }}>
+                  <span className="pill clear" style={{ background: '#20C9BD', color: '#FFF' }}>
                     <ShieldCheck size={12} /> PRIMARY RECOMMENDED
                   </span>
                 </div>
@@ -364,7 +364,7 @@ export const AIRoutePlanner = () => {
                   <div className="stat-lbl">Estimated Time</div>
                 </div>
                 <div className="telemetry-stat">
-                  <div className="stat-val" style={{ color: routeResult.risk_score < 30 ? '#34D399' : '#F59E0B' }}>
+                  <div className="stat-val" style={{ color: routeResult.risk_score < 30 ? '#75E5D2' : '#F59E0B' }}>
                     {routeResult.risk_score}
                   </div>
                   <div className="stat-lbl">Risk Score</div>
@@ -447,7 +447,7 @@ export const AIRoutePlanner = () => {
                     <div className="stat-lbl">Estimated Time</div>
                   </div>
                   <div className="telemetry-stat">
-                    <div className="stat-val" style={{ color: routeResult.alternate_route.risk_score < 30 ? '#34D399' : '#F59E0B' }}>
+                    <div className="stat-val" style={{ color: routeResult.alternate_route.risk_score < 30 ? '#75E5D2' : '#F59E0B' }}>
                       {routeResult.alternate_route.risk_score}
                     </div>
                     <div className="stat-lbl">Risk Score</div>
@@ -485,7 +485,7 @@ export const AIRoutePlanner = () => {
         )}
 
         {dispatchSuccess && dispatchedInfo && (
-          <div style={{ marginTop: '12px', padding: '10px 14px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.2)', border: '1px solid #10B981', color: '#34D399', display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+          <div style={{ marginTop: '12px', padding: '10px 14px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.2)', border: '1px solid #20C9BD', color: '#75E5D2', display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
             <CheckCircle2 size={18} />
             <div>
               <strong style={{ fontSize: '0.86rem' }}>Convoy Dispatch Command Vectorized!</strong>

@@ -10,10 +10,51 @@ export const AppContext = createContext();
 export const AppProvider = ({ children }) => {
   const [lang, setLang] = useState('en');
   const [stateFilter, setStateFilter] = useState('all');
-  const [activeTab, setActiveTab] = useState('map');
+  const [activeTab, setActiveTabState] = useState('home');
+
+  const setActiveTab = (tabId) => {
+    setActiveTabState(tabId);
+    if (typeof window !== 'undefined' && window.history) {
+      try {
+        const currentState = window.history.state;
+        if (!currentState || currentState.tab !== tabId) {
+          window.history.pushState({ tab: tabId }, '', window.location.pathname + window.location.search);
+        }
+      } catch (e) { }
+    }
+  };
+
+  useEffect(() => {
+    const handlePopState = (event) => {
+      if (event.state && event.state.tab) {
+        setActiveTabState(event.state.tab);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('ner_sidebar_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleSidebar = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('ner_sidebar_collapsed', String(next));
+      } catch { }
+      return next;
+    });
+  };
+
   const [isOnline, setIsOnline] = useState(true);
   const [backendConnected, setBackendConnected] = useState(false);
-  const [theme, setTheme] = useState(() => localStorage.getItem('ner_theme') || 'light');
+  const [theme, setTheme] = useState(() => localStorage.getItem('ner_theme') || 'dark');
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -548,7 +589,7 @@ export const AppProvider = ({ children }) => {
           };
 
           const ddbRes = await api.createIncident(sanitizedPayload, clientIncId);
-          
+
           // Handle 401 Unauthorized Token Expiration cleanly without losing queued items
           if (ddbRes && (ddbRes.status === 401 || ddbRes.error === '401 Unauthorized' || ddbRes.error?.includes('Unauthorized'))) {
             await offlineQueueDB.updateQueuedIncident(item.localQueueId, {
@@ -670,20 +711,41 @@ export const AppProvider = ({ children }) => {
       try {
         const parsed = JSON.parse(savedUser);
         if (parsed) return parsed;
-      } catch (e) {}
+      } catch (e) { }
     }
     return null; // Require authentic login, no default logged-in commander
   });
 
   const isAuthenticated = !!user;
 
+  const isCitizen = Boolean(
+    user &&
+    (user.isPublic ||
+      String(user.role || '').toLowerCase().includes('citizen') ||
+      String(user.role || '').toLowerCase().includes('tourist'))
+  );
+
   const isCommander = Boolean(
     user &&
     !user.isPublic &&
+    !isCitizen &&
     (String(user.role || '').toLowerCase().includes('commander') ||
-     String(user.role || '').toLowerCase().includes('cmd') ||
-     String(user.id || '').startsWith('NER-CMD'))
+      String(user.role || '').toLowerCase().includes('cmd') ||
+      String(user.id || '').startsWith('NER-CMD'))
   );
+
+  const [inOperationsCentre, setInOperationsCentre] = useState(() => {
+    // Fresh session startup: do not restore previously visited operational route
+    const isSessionActive = typeof window !== 'undefined' && window.sessionStorage?.getItem('neris_session_active') === 'true';
+    if (!isSessionActive) {
+      return false;
+    }
+    return localStorage.getItem('ner_in_ops') === 'true';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('ner_in_ops', inOperationsCentre ? 'true' : 'false');
+  }, [inOperationsCentre]);
 
   const acknowledgeCommandAlert = async (alertId) => {
     const actorName = user?.name || "Cmdr. R. Gogoi";
@@ -737,6 +799,8 @@ export const AppProvider = ({ children }) => {
     };
     setUser(newUser);
     localStorage.setItem('ner_user', JSON.stringify(newUser));
+    setInOperationsCentre(true);
+    setActiveTab('home');
     return cognitoRes;
   };
 
@@ -753,13 +817,18 @@ export const AppProvider = ({ children }) => {
     };
     setUser(publicUser);
     localStorage.setItem('ner_user', JSON.stringify(publicUser));
+    setInOperationsCentre(true);
+    setActiveTab('home');
   };
 
   const logout = () => {
     setUser(null);
+    setInOperationsCentre(false);
     localStorage.removeItem('ner_user');
+    localStorage.removeItem('ner_in_ops');
     localStorage.removeItem('cognito_token');
     localStorage.removeItem('cognito_user');
+    setActiveTab('home');
   };
 
   return (
@@ -783,6 +852,9 @@ export const AppProvider = ({ children }) => {
         sendTelemetryPing,
         alerts,
         isCommander,
+        isCitizen,
+        inOperationsCentre,
+        setInOperationsCentre,
         acknowledgeCommandAlert,
         resolveCommandAlert,
         broadcastAlerts,
@@ -795,7 +867,10 @@ export const AppProvider = ({ children }) => {
         logout,
         theme,
         setTheme,
-        toggleTheme
+        toggleTheme,
+        sidebarCollapsed,
+        setSidebarCollapsed,
+        toggleSidebar
       }}
     >
       {children}
