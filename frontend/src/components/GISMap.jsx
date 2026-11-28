@@ -1,12 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, Polyline, Polygon, Tooltip, GeoJSON, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Polyline, Polygon, Tooltip, GeoJSON, ZoomControl, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { useApp } from '../context/AppContext';
 import { api } from '../services/api';
-import { majorCorridors, hubLocations } from '../data/nerData';
-import { nerStateBoundaries } from '../data/nerBoundaries';
 import nerGeoJSON from '../data/nerGeoJSON.json';
-import { localizedCorridors, localizedFleets } from '../data/localizedData';
 import {
   Layers,
   AlertTriangle,
@@ -41,77 +38,49 @@ import 'leaflet/dist/leaflet.css';
 
 // Basemap Tile Providers for Leaflet
 const BASEMAP_TILES = {
-  osm: {
-    id: 'osm',
-    name: '🗺️ Leaflet OSM',
-    tag: 'Standard Map',
-    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    subdomains: 'abc',
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-  },
-  easy: {
-    id: 'easy',
-    name: '🌟 Clean View',
-    tag: 'High Contrast',
-    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-    subdomains: 'abcd',
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://carto.com/">CARTO</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  terrain: {
+    id: 'terrain',
+    name: '⛰️ Terrain',
+    tag: 'Topographic',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+    subdomains: '',
+    maxZoom: 18,
+    attribution: 'Tiles &copy; Esri, USGS, NOAA'
   },
   satellite: {
     id: 'satellite',
     name: '🛰️ Satellite',
-    tag: 'Terrain & Rivers',
+    tag: 'Imagery',
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     subdomains: '',
     maxZoom: 18,
     attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics'
-  },
-  dark: {
-    id: 'dark',
-    name: '🌒 Tactical Dark',
-    tag: 'Glowing HUD',
-    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    subdomains: 'abcd',
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://carto.com/">CARTO</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
   }
 };
 
-// State Centroid Badge for Clean & Easy Overview
-const createStateBadgeIcon = (state, isSelected, isHovered) => {
+// Clean State Label (No background box / no black dot)
+const createStateBadgeIcon = (state, isSelected, isTerrain) => {
   if (typeof window === 'undefined' || !L || typeof L.divIcon !== 'function') return null;
   try {
-    const bg = isSelected ? '#20C9BD' : (isHovered ? 'rgba(16, 185, 129, 0.9)' : 'rgba(10, 28, 22, 0.92)');
-    const border = isSelected ? '#75E5D2' : (isHovered ? '#75E5D2' : state.color);
-    const shadow = isSelected
-      ? '0 0 18px rgba(16, 185, 129, 0.8), 0 4px 12px rgba(0,0,0,0.7)'
-      : '0 4px 12px rgba(0,0,0,0.6)';
+    const textColor = isSelected ? '#D6FB00' : (isTerrain ? '#0F172A' : '#FFFFFF');
+    const halo = isTerrain && !isSelected
+      ? '0 1px 3px rgba(255,255,255,0.98), 0 0 6px rgba(255,255,255,0.95), 1px 0 2px rgba(255,255,255,0.9), -1px 0 2px rgba(255,255,255,0.9)'
+      : '0 1px 4px rgba(0,0,0,0.98), 0 0 8px rgba(0,0,0,0.95), 1px 0 3px rgba(0,0,0,0.9), -1px 0 3px rgba(0,0,0,0.9)';
 
     return L.divIcon({
-      html: `<div style="
-        background: ${bg};
-        color: #FFFFFF;
-        border: 1.5px solid ${border};
-        padding: 3px 9px;
-        border-radius: 9999px;
-        font-size: 11px;
+      html: `<span style="
+        display: inline-block;
+        width: max-content;
+        color: ${textColor};
+        font-size: ${isSelected ? '13px' : '12px'};
         font-weight: 800;
         white-space: nowrap;
-        box-shadow: ${shadow};
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
+        text-shadow: ${halo};
         cursor: pointer;
-        backdrop-filter: blur(10px);
         transform: translate(-50%, -50%);
-        transition: all 0.2s ease;
         letter-spacing: 0.02em;
-      ">
-        <span style="display:inline-block; width:7px; height:7px; border-radius:50%; background:${state.color}; box-shadow: 0 0 6px ${state.color};"></span>
-        <span>${state.name}</span>
-      </div>`,
+        pointer-events: auto;
+      ">${state.name}</span>`,
       className: 'ner-state-badge',
       iconSize: [0, 0],
       iconAnchor: [0, 0]
@@ -147,46 +116,57 @@ const createSvgIcon = (svgString, color) => {
   }
 };
 
-function MapViewCenter({ center, zoom }) {
+function MapViewCenter({ center, zoom, stateFilter, resetSignal }) {
   const map = useMap();
-  const lastTargetRef = React.useRef({ lat: null, lng: null, zoom: null });
+  const lastStateRef = React.useRef(null);
 
   useEffect(() => {
     // Force Leaflet to compute actual pixel geometry on mount & resizing
     map.invalidateSize();
     const t1 = setTimeout(() => map.invalidateSize(), 150);
-    const t2 = setTimeout(() => map.invalidateSize(), 500);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
+    return () => clearTimeout(t1);
   }, [map]);
 
   useEffect(() => {
-    if (!center || !Array.isArray(center) || center.length < 2) return;
-    const lat = Number(center[0]);
-    const lng = Number(center[1]);
-    const z = Number(zoom);
+    const key = `${stateFilter}:${resetSignal}`;
+    if (lastStateRef.current === key) return;
+    lastStateRef.current = key;
 
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    if (resetSignal > 0) {
+      map.closePopup();
+    }
 
-    if (
-      lastTargetRef.current.lat === lat &&
-      lastTargetRef.current.lng === lng &&
-      lastTargetRef.current.zoom === z
-    ) {
+    if (stateFilter === 'all') {
+      map.setView([25.85, 92.85], 6.5, { animate: true, duration: 0.6 });
       return;
     }
 
-    lastTargetRef.current = { lat, lng, zoom: z };
-    map.flyTo([lat, lng], z, { duration: 0.8, easeLinearity: 0.3 });
-  }, [center, zoom, map]);
+    const targetFeatures = nerGeoJSON.features.find((f) => f.properties?.id === stateFilter);
+
+    if (targetFeatures) {
+      const bounds = L.geoJSON(targetFeatures).getBounds();
+      if (bounds.isValid()) {
+        map.fitBounds(bounds, {
+          paddingTopLeft: [4, 4],
+          paddingBottomRight: [4, 4],
+          maxZoom: 11,
+          animate: true,
+          duration: 0.6
+        });
+        return;
+      }
+    }
+
+    if (Array.isArray(center) && center.length >= 2) {
+      map.setView([Number(center[0]), Number(center[1])], Number(zoom), { animate: true });
+    }
+  }, [stateFilter, resetSignal, center, zoom, map]);
 
   return null;
 }
 
 export const GISMap = () => {
-  const { t, lang, stateFilter, setStateFilter, incidents, fleets, nerStates, triggerSOSAlert, theme, user } = useApp();
+  const { t, lang, stateFilter, setStateFilter, incidents, fleets, nerStates, triggerSOSAlert, theme, user, backendConnected } = useApp();
 
   const isCitizen = Boolean(
     user?.isPublic ||
@@ -208,7 +188,7 @@ export const GISMap = () => {
 
   const floodIcon = useMemo(() => createSvgIcon(
     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>',
-    '#20C9BD'
+    '#0EA5E9'
   ), []);
 
   const shelterIcon = useMemo(() => createSvgIcon(
@@ -221,16 +201,11 @@ export const GISMap = () => {
     '#8B5CF6'
   ), []);
 
-  // Strict Northeast India coordinates bounds (Assam, Arunachal, Meghalaya, Manipur, Mizoram, Nagaland, Tripura, Sikkim)
-  const northEastBounds = [
-    [21.5, 87.8], // Southwest bound (South of Tripura/Mizoram, West of Sikkim)
-    [29.8, 97.6]  // Northeast bound (North of Arunachal, East border of Arunachal)
-  ];
-  const defaultNortheastCenter = [26.2006, 92.9376]; // Centered right in Assam/Nagaon gateway
-  const defaultNortheastZoom = 7;
+  const defaultNortheastCenter = [25.85, 92.85];
+  const defaultNortheastZoom = 6.5;
 
   // Basemap & Layer Visibility: Citizens see ONLY hazards & shelters (never convoys). Officers see both.
-  const [mapTileStyle, setMapTileStyle] = useState('osm'); // Default: Leaflet OpenStreetMap
+  const [mapTileStyle, setMapTileStyle] = useState('terrain'); // Default: Terrain
   const [showBoundaries, setShowBoundaries] = useState(true);
   const [showStateBadges, setShowStateBadges] = useState(true);
   const [hoveredStateId, setHoveredStateId] = useState(null);
@@ -239,121 +214,90 @@ export const GISMap = () => {
   const [showCorridors, setShowCorridors] = useState(true);
   const [showShelters, setShowShelters] = useState(true);
   const [activeBottomTab, setActiveBottomTab] = useState('hazards'); // hazards, convoys, corridors
+  const [resetSignal, setResetSignal] = useState(0);
 
-  const designatedShelters = [
-    {
-      id: 'SHELTER-AS-01',
-      name: 'Sarusajai Multi-Purpose Relief Center',
-      city: 'Guwahati',
-      state: 'assam',
-      address: 'Sarusajai Stadium Complex, NH-27, Guwahati',
-      capacity: '620 Free / 850 Beds',
-      status: 'OPEN & OPERATIONAL',
-      safeRoute: 'Via GS Road -> NH-27 (Green Corridor Clear)',
-      facilities: '24/7 Medical Ward, Clean Water, Kitchen, SDRF Base',
-      phone: '+91 94350 12345',
-      lat: 26.1158,
-      lng: 91.7584
-    },
-    {
-      id: 'SHELTER-AS-02',
-      name: 'Silchar Medical College Emergency Safe Shelter',
-      city: 'Silchar',
-      state: 'assam',
-      address: 'Ghungoor, Silchar, Cachar District',
-      capacity: '90 Free / 500 Beds',
-      status: 'HIGH OCCUPANCY',
-      safeRoute: 'Via Cachar Bypass High Ridge (Avoid Riverbank)',
-      facilities: 'Trauma ICU, Surgery Unit, Drinking Water, Boat Dock',
-      phone: '+91 94351 98765',
-      lat: 24.7865,
-      lng: 92.7932
-    },
-    {
-      id: 'SHELTER-ML-01',
-      name: 'Tura Multi-Purpose Community Facility',
-      city: 'Tura',
-      state: 'meghalaya',
-      address: 'Dakopgre Higher Ground, Tura',
-      capacity: '310 Free / 450 Beds',
-      status: 'OPEN & OPERATIONAL',
-      safeRoute: 'Via Tura-Dalu Road Ridge Route',
-      facilities: 'SDRF Base, Sanitation Kits, 14-Day Food Stock',
-      phone: '+91 98620 44556',
-      lat: 25.5141,
-      lng: 90.2033
-    },
-    {
-      id: 'SHELTER-AR-01',
-      name: 'Naharlagun Stadium Emergency Highland Camp',
-      city: 'Naharlagun / Itanagar',
-      state: 'arunachal',
-      address: 'Model Village Ground, Naharlagun',
-      capacity: '420 Free / 600 Beds',
-      status: 'OPEN & OPERATIONAL',
-      safeRoute: 'Via NH-415 Highland Bypass',
-      facilities: 'Mobile Hospital Unit, Satellite Comms, Blankets',
-      phone: '+91 94360 88214',
-      lat: 27.1066,
-      lng: 93.6936
-    },
-    {
-      id: 'SHELTER-SK-01',
-      name: 'Paljor Safe Highland Evacuation Center',
-      city: 'Gangtok',
-      state: 'sikkim',
-      address: 'Paljor Stadium Indoor Arena, Gangtok',
-      capacity: '290 Free / 400 Beds',
-      status: 'OPEN & OPERATIONAL',
-      safeRoute: 'Via Indira Bypass (Avoid Teesta Basin)',
-      facilities: 'High Altitude Shelters, Oxygen, Army Cell',
-      phone: '+91 94340 33129',
-      lat: 27.3314,
-      lng: 88.6138
-    },
-    {
-      id: 'SHELTER-MN-01',
-      name: 'Khuman Lampak Disaster Assembly Complex',
-      city: 'Imphal',
-      state: 'manipur',
-      address: 'Sports Complex, Imphal East',
-      capacity: '380 Free / 700 Beds',
-      status: 'OPEN & OPERATIONAL',
-      safeRoute: 'Via Dingku Road -> NH-102',
-      facilities: 'Water Purification, JNIMS Clinic, Bunkers',
-      phone: '+91 98622 99001',
-      lat: 24.8170,
-      lng: 93.9482
-    },
-    {
-      id: 'SHELTER-TR-01',
-      name: 'Pragna Bhavan Safe Relief Complex',
-      city: 'Agartala',
-      state: 'tripura',
-      address: 'VIP Road, Kunjaban, Agartala',
-      capacity: '460 Free / 550 Beds',
-      status: 'OPEN & OPERATIONAL',
-      safeRoute: 'Via VIP Road Highland Link',
-      facilities: 'Medical Staff, RO Water, Child Welfare',
-      phone: '+91 94361 77200',
-      lat: 23.8560,
-      lng: 91.2868
-    },
-    {
-      id: 'SHELTER-MZ-01',
-      name: 'Hawla Indoor Stadium Emergency Shelter',
-      city: 'Aizawl',
-      state: 'mizoram',
-      address: 'Republic Veng, Aizawl',
-      capacity: '275 Free / 350 Beds',
-      status: 'OPEN & OPERATIONAL',
-      safeRoute: 'Via Treasury Square Ridge Road',
-      facilities: 'Thermal Bedding, Oxygen, Civil Defence Kitchen',
-      phone: '+91 98625 33110',
-      lat: 23.7271,
-      lng: 92.7176
-    }
-  ];
+  const [liveCorridors, setLiveCorridors] = useState([]);
+  const [liveShelters, setLiveShelters] = useState([]);
+  const [liveWeatherHubs, setLiveWeatherHubs] = useState([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const fetchLiveMapLayers = () => {
+      Promise.all([
+        api.getNetworkNodes(),
+        api.getNetworkEdges(),
+        api.getNetworkCorridors(),
+        api.getEmergencyResources(),
+        fetch('/api/v1/live/weather').then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      ]).then(([nodesData, edgesData, corridorsData, resourcesData, weatherData]) => {
+        if (cancelled) return;
+
+        if (weatherData && Array.isArray(weatherData.hubs_weather)) {
+          setLiveWeatherHubs(weatherData.hubs_weather);
+        }
+
+        if (Array.isArray(corridorsData) && Array.isArray(nodesData) && Array.isArray(edgesData)) {
+          const nodeMap = {};
+          for (const n of nodesData) {
+            if (n?.id && Number.isFinite(Number(n.lat)) && Number.isFinite(Number(n.lng))) {
+              nodeMap[n.id] = [Number(n.lat), Number(n.lng)];
+            }
+          }
+          const mappedCorridors = corridorsData.map((c) => {
+            const matchingEdges = edgesData.filter((e) => e.highway_name === c.id);
+            const coords = [];
+            for (const edge of matchingEdges) {
+              const p1 = nodeMap[edge.from_node];
+              const p2 = nodeMap[edge.to_node];
+              if (p1 && p2) {
+                if (coords.length === 0) coords.push(p1);
+                coords.push(p2);
+              }
+            }
+            if (coords.length === 0 && typeof c.route === 'string') {
+              const parts = c.route.split('->').map((s) => s.trim());
+              for (const part of parts) {
+                if (nodeMap[part]) coords.push(nodeMap[part]);
+              }
+            }
+            return {
+              ...c,
+              coordinates: coords,
+              activeAlert: c.active_incidents_count > 0 ? `${c.active_incidents_count} active incident(s) on corridor` : null
+            };
+          }).filter((c) => c.coordinates.length >= 2);
+          setLiveCorridors(mappedCorridors);
+        }
+
+        if (Array.isArray(resourcesData)) {
+          const mappedShelters = resourcesData
+            .filter((r) => Number.isFinite(Number(r.latitude)) && Number.isFinite(Number(r.longitude)))
+            .map((r) => ({
+              id: r.id || r.resource_id,
+              name: r.name,
+              city: r.district || r.state,
+              state: r.state,
+              address: `${r.district || ''}${r.district && r.state ? ', ' : ''}${r.state || ''}`,
+              capacity: `${r.available_capacity ?? r.historical_available_capacity ?? 0} Free / ${r.capacity ?? r.capacity_bed_or_sqm ?? 0} Beds`,
+              status: r.operational_status || 'OPERATIONAL',
+              safeRoute: `${r.resource_type || r.type || 'RELIEF'} • ${r.source_organization || 'NERIS'}`,
+              facilities: r.disclaimer || r.source_organization || 'Emergency Medical & Relief Hub',
+              phone: r.contact_phone || '+91-112',
+              lat: Number(r.latitude),
+              lng: Number(r.longitude)
+            }));
+          setLiveShelters(mappedShelters);
+        }
+      });
+    };
+
+    fetchLiveMapLayers();
+    const intervalId = setInterval(fetchLiveMapLayers, 30000);
+    return () => {
+      cancelled = true;
+      clearInterval(intervalId);
+    };
+  }, [backendConnected]);
 
   const [selectedItem, setSelectedItem] = useState(null);
   const [aiIntelligence, setAiIntelligence] = useState(null);
@@ -407,17 +351,55 @@ export const GISMap = () => {
     }
   }
 
+  const normalizeState = (s) => String(s || '').toLowerCase().replace(' pradesh', '').trim();
+
   const filteredIncidents = incidents.filter(
-    (inc) => stateFilter === 'all' || inc.state === stateFilter
+    (inc) => stateFilter === 'all' || normalizeState(inc.state) === stateFilter
   );
 
   const filteredFleets = fleets.filter(
-    (f) => stateFilter === 'all' || f.state === stateFilter
+    (f) => stateFilter === 'all' || normalizeState(f.state) === stateFilter
   );
 
-  const filteredCorridors = majorCorridors.filter(
-    (c) => stateFilter === 'all' || c.state === stateFilter
+  const filteredCorridors = useMemo(() => {
+    return liveCorridors
+      .filter((c) => stateFilter === 'all' || normalizeState(c.state) === stateFilter)
+      .map((c) => {
+        const corridorId = String(c.id || '').toLowerCase();
+        const corridorState = normalizeState(c.state);
+        const matchingLive = incidents.filter((inc) => {
+          const text = `${inc.title || ''} ${inc.locationName || ''} ${inc.description || ''}`.toLowerCase();
+          return (corridorId && text.includes(corridorId)) || normalizeState(inc.state) === corridorState;
+        });
+        const directCorridorHit = matchingLive.some((inc) => {
+          const text = `${inc.title || ''} ${inc.locationName || ''} ${inc.description || ''}`.toLowerCase();
+          return corridorId && text.includes(corridorId) && String(inc.severity).toUpperCase() === 'CRITICAL';
+        });
+        const routeLower = String(c.route || '').toLowerCase();
+        const weatherMatch = liveWeatherHubs.find((w) => routeLower.includes(String(w.hub_name || '').toLowerCase()))
+          || liveWeatherHubs.find((w) => normalizeState(w.state) === corridorState);
+        const severeWeather = weatherMatch && (Number(weatherMatch.precipitation_mm) >= 10 || ['HEAVY_RAIN', 'STORM', 'HIGH_RISK'].includes(String(weatherMatch.condition_category || '').toUpperCase()));
+        const liveStatus = (matchingLive.length === 0 && !severeWeather) ? 'clear' : (directCorridorHit ? 'blocked' : 'caution');
+        return {
+          ...c,
+          status: liveStatus,
+          active_incidents_count: matchingLive.length,
+          liveWeather: weatherMatch || null,
+          activeAlert: matchingLive.length > 0
+            ? `${matchingLive.length} live advisory/incident(s) in ${c.state}`
+            : (severeWeather ? `Live Weather Alert: ${weatherMatch.condition_description} (${weatherMatch.precipitation_mm} mm)` : null)
+        };
+      });
+  }, [liveCorridors, liveWeatherHubs, incidents, stateFilter]);
+
+  const filteredShelters = liveShelters.filter(
+    (s) => stateFilter === 'all' || normalizeState(s.state) === stateFilter
   );
+
+  const landslideCount = filteredIncidents.filter(
+    (inc) => !String(inc.type || '').toLowerCase().includes('flood')
+  ).length;
+  const floodCount = filteredIncidents.length - landslideCount;
 
   const getCorridorColor = (status) => {
     switch (status) {
@@ -443,60 +425,54 @@ export const GISMap = () => {
     >
       {/* 1. WIDESCREEN MAP CONTAINER (STRICT NORTH-EAST BOUNDS) */}
       <div
-        className="map-container-box"
+        className="map-container-box gis-map-card"
         style={{
           position: 'relative',
           width: '100%',
-          height: '600px',
+          display: 'flex',
+          flexDirection: 'column',
           borderRadius: '20px',
           overflow: 'hidden',
           border: '1px solid rgba(16, 185, 129, 0.45)',
           boxShadow: '0 12px 40px rgba(0, 0, 0, 0.45)',
-          background: 'rgba(10, 26, 20, 0.90)'
+          background: 'rgba(4, 24, 27, 0.96)'
         }}
       >
-        {/* Floating North-East 8-State & Tactical Map Controls */}
+        {/* Docked North-East 8-State & Tactical Map Controls (Above Map - Never Covers Popups or Markers) */}
         <div
+          className="gis-controls-bar"
           style={{
-            position: 'absolute',
-            top: '12px',
-            left: '12px',
-            right: '12px',
-            zIndex: 1000,
             display: 'flex',
             flexDirection: 'column',
             gap: '8px',
-            background: 'rgba(10, 28, 22, 0.92)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid rgba(16, 185, 129, 0.4)',
-            borderRadius: '14px',
-            padding: '10px 14px',
-            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.45)'
+            background: 'rgba(4, 24, 27, 0.98)',
+            borderBottom: '1px solid rgba(214, 251, 0, 0.18)',
+            padding: '10px 14px'
           }}
         >
           {/* Row 1: 8 North Eastern Sister State Pills + Reset View Button */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflowX: 'auto', maxWidth: 'calc(100% - 130px)' }}>
-              <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#75E5D2', letterSpacing: '0.05em', marginRight: '4px', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <div className="gis-state-pills" style={{ display: 'flex', alignItems: 'center', gap: '6px', overflowX: 'auto', flex: '1 1 260px', minWidth: 0, WebkitOverflowScrolling: 'touch' }}>
+              <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#D6FB00', letterSpacing: '0.05em', marginRight: '4px', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <Compass size={12} /> NER REGION:
               </span>
               <button
                 onClick={() => {
                   setStateFilter('all');
                   setSelectedItem(null);
+                  setResetSignal((n) => n + 1);
                 }}
                 style={{
-                  background: stateFilter === 'all' ? '#20C9BD' : 'rgba(255, 255, 255, 0.08)',
-                  border: stateFilter === 'all' ? '1px solid #75E5D2' : '1px solid rgba(255, 255, 255, 0.1)',
+                  background: stateFilter === 'all' ? '#D6FB00' : 'rgba(255, 255, 255, 0.08)',
+                  border: stateFilter === 'all' ? '1px solid #D6FB00' : '1px solid rgba(255, 255, 255, 0.1)',
                   borderRadius: '7px',
                   padding: '4px 11px',
-                  color: '#FFF',
+                  color: stateFilter === 'all' ? '#082B29' : '#EAF1E8',
                   fontSize: '0.73rem',
                   fontWeight: 800,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
-                  boxShadow: stateFilter === 'all' ? '0 0 10px rgba(16, 185, 129, 0.5)' : 'none',
+                  boxShadow: stateFilter === 'all' ? '0 0 10px rgba(214, 251, 0, 0.45)' : 'none',
                   transition: 'all 0.18s ease'
                 }}
               >
@@ -512,16 +488,16 @@ export const GISMap = () => {
                       setSelectedItem(null);
                     }}
                     style={{
-                      background: isActive ? '#20C9BD' : 'rgba(255, 255, 255, 0.08)',
-                      border: isActive ? '1px solid #75E5D2' : '1px solid rgba(255, 255, 255, 0.1)',
+                      background: isActive ? '#D6FB00' : 'rgba(255, 255, 255, 0.08)',
+                      border: isActive ? '1px solid #D6FB00' : '1px solid rgba(255, 255, 255, 0.1)',
                       borderRadius: '7px',
                       padding: '4px 10px',
-                      color: '#FFF',
+                      color: isActive ? '#082B29' : '#EAF1E8',
                       fontSize: '0.73rem',
                       fontWeight: isActive ? 800 : 600,
                       cursor: 'pointer',
                       whiteSpace: 'nowrap',
-                      boxShadow: isActive ? '0 0 10px rgba(16, 185, 129, 0.5)' : 'none',
+                      boxShadow: isActive ? '0 0 10px rgba(214, 251, 0, 0.45)' : 'none',
                       transition: 'all 0.18s ease'
                     }}
                   >
@@ -536,6 +512,7 @@ export const GISMap = () => {
               onClick={() => {
                 setStateFilter('all');
                 setSelectedItem(null);
+                setResetSignal((n) => n + 1);
               }}
               title="Reset zoom to view all 8 North Eastern states"
               style={{
@@ -543,7 +520,7 @@ export const GISMap = () => {
                 border: '1px solid rgba(255, 255, 255, 0.2)',
                 borderRadius: '7px',
                 padding: '4px 10px',
-                color: '#CBD5E1',
+                color: '#EAF1E8',
                 fontSize: '0.72rem',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -677,7 +654,7 @@ export const GISMap = () => {
                 }}
               >
                 <Navigation size={12} />
-                <span>Corridors</span>
+                <span>Corridors ({filteredCorridors.length})</span>
               </button>
 
               {/* Shelters Toggle */}
@@ -697,7 +674,7 @@ export const GISMap = () => {
                   gap: '4px'
                 }}
               >
-                <span>🏠 Shelters</span>
+                <span>🏠 Shelters ({filteredShelters.length})</span>
               </button>
 
               {/* Convoys Toggle (ONLY FOR OFFICERS) */}
@@ -728,39 +705,64 @@ export const GISMap = () => {
 
         {/* Widescreen Leaflet Map */}
         <MapContainer
+          className="gis-map-canvas"
           center={activeCenter}
           zoom={activeZoom}
-          minZoom={6}
-          maxZoom={19}
+          minZoom={5}
+          maxZoom={18}
+          zoomSnap={0.5}
+          zoomDelta={0.5}
+          maxBounds={[[19.5, 84.0], [31.5, 99.5]]}
+          maxBoundsViscosity={0.35}
+          zoomControl={false}
           scrollWheelZoom={true}
-          style={{ width: '100%', height: '600px', borderRadius: '18px' }}
+          style={{ width: '100%' }}
         >
-          <MapViewCenter center={activeCenter} zoom={activeZoom} />
+          <ZoomControl position="bottomright" />
+          <MapViewCenter
+            center={activeCenter}
+            zoom={activeZoom}
+            stateFilter={stateFilter}
+            resetSignal={resetSignal}
+          />
 
           <TileLayer
             key={`basemap-${mapTileStyle}`}
             attribution={BASEMAP_TILES[mapTileStyle]?.attribution}
             url={BASEMAP_TILES[mapTileStyle]?.url}
-            subdomains={BASEMAP_TILES[mapTileStyle]?.subdomains || 'abc'}
-            maxZoom={BASEMAP_TILES[mapTileStyle]?.maxZoom || 19}
+            maxZoom={BASEMAP_TILES[mapTileStyle]?.maxZoom || 18}
+            detectRetina={true}
           />
+
+          {mapTileStyle === 'terrain' && (
+            <TileLayer
+              key="terrain-hillshade"
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}"
+              maxNativeZoom={13}
+              maxZoom={18}
+              opacity={0.42}
+            />
+          )}
 
           {/* 8 Official North Eastern State Boundaries Marked via Leaflet GeoJSON */}
           {showBoundaries && (
             <GeoJSON
               key={`geojson-boundaries-${stateFilter}-${mapTileStyle}`}
               data={nerGeoJSON}
+              smoothFactor={0.25}
               style={(feature) => {
                 const isSelected = stateFilter === feature?.properties?.id;
                 const isAll = stateFilter === 'all';
                 const stColor = feature?.properties?.color || '#20C9BD';
 
                 return {
-                  color: isSelected ? '#20C9BD' : stColor,
-                  weight: isSelected ? 4.5 : (isAll ? 3.2 : 2.0),
-                  opacity: isSelected ? 1 : (isAll ? 0.95 : 0.4),
+                  color: isSelected ? '#D6FB00' : stColor,
+                  weight: isSelected ? 3.5 : (isAll ? 2.6 : 1.5),
+                  opacity: isSelected ? 1 : (isAll ? 0.95 : 0.45),
+                  lineJoin: 'round',
+                  lineCap: 'round',
                   fillColor: isSelected ? '#20C9BD' : stColor,
-                  fillOpacity: isSelected ? 0.28 : (isAll ? 0.12 : 0.03)
+                  fillOpacity: isSelected ? 0.14 : 0
                 };
               }}
               onEachFeature={(feature, layer) => {
@@ -791,8 +793,8 @@ export const GISMap = () => {
                   mouseover: (e) => {
                     const l = e.target;
                     l.setStyle({
-                      weight: 4.8,
-                      fillOpacity: 0.26,
+                      weight: 3.4,
+                      fillOpacity: 0.18,
                       opacity: 1
                     });
                   },
@@ -801,11 +803,11 @@ export const GISMap = () => {
                     const isSelected = stateFilter === id;
                     const isAll = stateFilter === 'all';
                     l.setStyle({
-                      color: isSelected ? '#20C9BD' : color,
-                      weight: isSelected ? 4.5 : (isAll ? 3.2 : 2.0),
-                      opacity: isSelected ? 1 : (isAll ? 0.95 : 0.4),
+                      color: isSelected ? '#D6FB00' : color,
+                      weight: isSelected ? 3.2 : (isAll ? 2.2 : 1.4),
+                      opacity: isSelected ? 1 : (isAll ? 0.9 : 0.4),
                       fillColor: isSelected ? '#20C9BD' : color,
-                      fillOpacity: isSelected ? 0.28 : (isAll ? 0.12 : 0.03)
+                      fillOpacity: isSelected ? 0.14 : 0
                     });
                   }
                 });
@@ -813,7 +815,7 @@ export const GISMap = () => {
             />
           )}
 
-          {/* Centroid State Badges for Easy Orientation */}
+          {/* Clean State Name Labels */}
           {showStateBadges && nerGeoJSON.features.map((f) => {
             const props = f.properties;
             const isSelected = stateFilter === props.id;
@@ -821,7 +823,7 @@ export const GISMap = () => {
               <Marker
                 key={`badge-${props.id}`}
                 position={props.centroid}
-                icon={createStateBadgeIcon(props, isSelected, hoveredStateId === props.id)}
+                icon={createStateBadgeIcon(props, isSelected, mapTileStyle === 'terrain')}
                 eventHandlers={{
                   click: () => {
                     setStateFilter(props.id);
@@ -851,17 +853,17 @@ export const GISMap = () => {
                 click: () => setSelectedItem({ type: 'corridor', data: c })
               }}
             >
-              <Popup>
-                <div style={{ color: '#F8FAFC', maxWidth: '240px', padding: '2px' }}>
-                  <strong style={{ color: '#38BDF8', fontSize: '0.92rem' }}>🛣️ {c.name}</strong>
-                  <p style={{ fontSize: '0.78rem', color: '#E2E8F0', marginTop: '4px' }}>Route: {c.route}</p>
-                  <p style={{ fontSize: '0.74rem', color: '#FBBF24', marginTop: '2px' }}>
+              <Popup autoPanPadding={[32, 32]}>
+                <div style={{ color: '#F8FAFC', width: '220px', padding: '2px' }}>
+                  <strong style={{ color: '#38BDF8', fontSize: '0.86rem', display: 'block', lineHeight: 1.3 }}>🛣️ {c.name}</strong>
+                  <div style={{ fontSize: '0.73rem', color: '#E2E8F0', marginTop: '4px' }}>{c.route}</div>
+                  <div style={{ fontSize: '0.72rem', color: '#FBBF24', marginTop: '3px' }}>
                     Status: <strong>{c.status.toUpperCase()}</strong>
-                  </p>
+                  </div>
                   {c.activeAlert && (
-                    <p style={{ fontSize: '0.72rem', color: '#EF4444', marginTop: '4px', lineHeight: 1.35 }}>
+                    <div style={{ fontSize: '0.70rem', color: '#FCA5A5', marginTop: '4px', lineHeight: 1.3 }}>
                       ⚠️ {c.activeAlert}
-                    </p>
+                    </div>
                   )}
                 </div>
               </Popup>
@@ -892,34 +894,32 @@ export const GISMap = () => {
                     }
                   }}
                 >
-                  <Popup>
-                    <div style={{ color: '#F8FAFC', maxWidth: '260px', padding: '2px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px' }}>
-                        <strong style={{ color: '#F87171', fontSize: '0.92rem' }}>
-                          {isFlood ? '🌊 Flash Flood' : '⛰️ Landslide Hazard'}
-                        </strong>
+                  <Popup autoPanPadding={[32, 32]}>
+                    <div style={{ color: '#F8FAFC', width: '235px', padding: '2px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '4px' }}>
+                        <span style={{ color: isFlood ? '#38BDF8' : '#F87171', fontSize: '0.76rem', fontWeight: 800 }}>
+                          {isFlood ? '🌊 Flash Flood' : '⛰️ Landslide'}
+                        </span>
                         <span
                           className="pill blocked"
                           style={{
-                            fontSize: '0.62rem',
+                            fontSize: '0.6rem',
                             padding: '1px 6px',
                             background: '#EF444425',
                             color: '#EF4444',
-                            border: '1px solid #EF4444'
+                            border: '1px solid #EF4444',
+                            whiteSpace: 'nowrap'
                           }}
                         >
                           {inc.severity || 'CRITICAL'}
                         </span>
                       </div>
-                      <h4 style={{ fontSize: '0.84rem', fontWeight: 800, margin: '2px 0 4px', color: '#FFFFFF' }}>
+                      <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.3, marginBottom: '3px' }}>
                         {inc.title}
-                      </h4>
-                      <p style={{ fontSize: '0.74rem', color: '#94A3B8', margin: '0 0 6px' }}>
+                      </div>
+                      <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginBottom: '6px' }}>
                         📍 {inc.locationName || inc.location_name}
-                      </p>
-                      <p style={{ fontSize: '0.74rem', color: '#E2E8F0', lineHeight: 1.4, margin: '0 0 8px' }}>
-                        {inc.description}
-                      </p>
+                      </div>
                       <button
                         onClick={() => setSelectedItem({ type: 'incident', data: inc })}
                         style={{
@@ -934,7 +934,7 @@ export const GISMap = () => {
                           width: '100%'
                         }}
                       >
-                        Inspect Hazard Details Below ↓
+                        Inspect Details Below ↓
                       </button>
                     </div>
                   </Popup>
@@ -942,9 +942,8 @@ export const GISMap = () => {
               );
             })}
 
-          {/* Designated Evacuation Shelters */}
-          {showShelters && designatedShelters
-            .filter(s => stateFilter === 'all' || s.state === stateFilter)
+          {/* Live Emergency Shelters & Relief Centers */}
+          {showShelters && filteredShelters
             .map((s) => (
               <Marker
                 key={s.id}
@@ -954,24 +953,26 @@ export const GISMap = () => {
                   click: () => setSelectedItem({ type: 'shelter', data: s })
                 }}
               >
-                <Popup>
-                  <div style={{ color: '#F8FAFC', maxWidth: '280px', padding: '2px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px' }}>
-                      <strong style={{ color: '#75E5D2', fontSize: '0.92rem' }}>🏠 {s.name}</strong>
-                      <span className="pill clear" style={{ fontSize: '0.6rem', padding: '1px 6px', background: '#20C9BD25', color: '#20C9BD', border: '1px solid #20C9BD' }}>
+                <Popup autoPanPadding={[32, 32]}>
+                  <div style={{ color: '#F8FAFC', width: '240px', padding: '2px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '4px' }}>
+                      <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#94A3B8' }}>🏠 SAFE SHELTER</span>
+                      <span className="pill clear" style={{ fontSize: '0.58rem', padding: '1px 6px', background: '#20C9BD25', color: '#20C9BD', border: '1px solid #20C9BD', whiteSpace: 'nowrap' }}>
                         {s.status}
                       </span>
                     </div>
-                    <div style={{ fontSize: '0.74rem', color: '#94A3B8', marginTop: '2px' }}>
+                    <strong style={{ color: '#75E5D2', fontSize: '0.85rem', display: 'block', lineHeight: 1.3 }}>
+                      {s.name}
+                    </strong>
+                    <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: '3px' }}>
                       📍 {s.address}
                     </div>
-                    <div style={{ fontSize: '0.78rem', color: '#E2E8F0', marginTop: '6px', lineHeight: 1.4 }}>
-                      <div>Bed Capacity: <strong style={{ color: '#75E5D2' }}>{s.capacity}</strong></div>
-                      <div>Safe Ingress: <strong>{s.safeRoute}</strong></div>
-                      <div>Key Amenities: <strong>{s.facilities}</strong></div>
+                    <div style={{ fontSize: '0.74rem', color: '#E2E8F0', marginTop: '5px', lineHeight: 1.35 }}>
+                      <div>Capacity: <strong style={{ color: '#75E5D2' }}>{s.capacity}</strong></div>
+                      <div>Route: <strong>{s.safeRoute}</strong></div>
                     </div>
-                    <div style={{ display: 'flex', gap: '6px', marginTop: '8px', paddingTop: '6px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-                      <a href={`tel:${s.phone}`} style={{ background: '#20C9BD', color: '#FFF', borderRadius: '6px', padding: '4px 10px', fontSize: '0.72rem', fontWeight: 700, textDecoration: 'none' }}>
+                    <div style={{ display: 'flex', gap: '6px', marginTop: '7px', paddingTop: '6px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+                      <a href={`tel:${s.phone}`} style={{ background: '#20C9BD', color: '#04181B', borderRadius: '6px', padding: '4px 10px', fontSize: '0.72rem', fontWeight: 800, textDecoration: 'none', width: '100%', textAlign: 'center' }}>
                         📞 Call Camp Officer
                       </a>
                     </div>
@@ -1003,16 +1004,16 @@ export const GISMap = () => {
                     }
                   }}
                 >
-                  <Popup>
-                    <div style={{ color: '#F8FAFC', maxWidth: '240px', padding: '2px' }}>
-                      <strong style={{ color: '#38BDF8', fontSize: '0.92rem' }}>🚚 {f.id}</strong>
-                      <p style={{ fontSize: '0.8rem', fontWeight: 600, color: '#FFF' }}>{f.category}</p>
-                      <p style={{ fontSize: '0.76rem', color: '#94A3B8' }}>Payload: {f.payload}</p>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', marginTop: '6px', background: 'rgba(255,255,255,0.06)', padding: '6px', borderRadius: '6px' }}>
+                  <Popup autoPanPadding={[32, 32]}>
+                    <div style={{ color: '#F8FAFC', width: '215px', padding: '2px' }}>
+                      <strong style={{ color: '#38BDF8', fontSize: '0.86rem' }}>🚚 {f.id}</strong>
+                      <div style={{ fontSize: '0.76rem', fontWeight: 600, color: '#FFF', marginTop: '2px' }}>{f.category}</div>
+                      <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: '2px' }}>Payload: {f.payload}</div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', marginTop: '6px', background: 'rgba(255,255,255,0.06)', padding: '5px 6px', borderRadius: '6px', fontSize: '0.72rem' }}>
                         <div>Speed: <strong style={{ color: '#00F2FE' }}>{f.speedKm} km/h</strong></div>
                         <div>Temp: <strong style={{ color: f.cargoTempC < 10 ? '#75E5D2' : '#FBBF24' }}>{f.cargoTempC}°C</strong></div>
                       </div>
-                      <p style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: '4px' }}>ETA: {f.eta}</p>
+                      <div style={{ fontSize: '0.70rem', color: '#94A3B8', marginTop: '4px' }}>ETA: {f.eta}</div>
                     </div>
                   </Popup>
                 </Marker>
@@ -1020,55 +1021,51 @@ export const GISMap = () => {
             })}
         </MapContainer>
 
-        {/* Floating Map Legend Overlay */}
+        {/* Docked Map Legend Bar (Below Map - Never Covers Markers or Popups) */}
         <div
+          className="gis-legend-bar"
           style={{
-            position: 'absolute',
-            bottom: '14px',
-            left: '14px',
-            zIndex: 1000,
-            background: 'rgba(10, 28, 22, 0.90)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
-            border: '1px solid rgba(16, 185, 129, 0.35)',
-            borderRadius: '10px',
-            padding: '7px 12px',
+            background: 'rgba(4, 24, 27, 0.98)',
+            borderTop: '1px solid rgba(214, 251, 0, 0.18)',
+            padding: '8px 14px',
             fontSize: '0.71rem',
             display: 'flex',
             alignItems: 'center',
-            gap: '12px',
-            boxShadow: '0 6px 20px rgba(0,0,0,0.5)',
-            pointerEvents: 'auto',
+            gap: '8px 12px',
             flexWrap: 'wrap'
           }}
         >
-          <span style={{ fontWeight: 800, color: '#75E5D2', letterSpacing: '0.04em' }}>MAP LEGEND:</span>
+          <span style={{ fontWeight: 800, color: '#D6FB00', letterSpacing: '0.04em' }}>MAP LEGEND:</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#E2E8F0' }}>
             <span style={{ width: '10px', height: '10px', borderRadius: '2px', border: '2px solid #20C9BD', background: 'rgba(16, 185, 129, 0.25)' }}></span>
-            State Borders
+            State Borders ({stateFilter === 'all' ? 8 : 1})
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#E2E8F0' }}>
             <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#EF4444' }}></span>
-            Landslides
+            Landslides ({landslideCount})
+          </span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#E2E8F0' }}>
+            <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#0EA5E9' }}></span>
+            Flash Floods ({floodCount})
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#E2E8F0' }}>
             <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#20C9BD' }}></span>
-            Flash Floods
-          </span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#E2E8F0' }}>
-            <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#20C9BD' }}></span>
-            Safe Shelters
+            Safe Shelters ({filteredShelters.length})
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#E2E8F0' }}>
             <span style={{ width: '14px', height: '3px', background: '#38BDF8', borderRadius: '2px' }}></span>
-            Corridors
+            Corridors ({filteredCorridors.length})
           </span>
           {!isCitizen && (
             <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#E2E8F0' }}>
               <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#06B6D4' }}></span>
-              Convoys
+              Convoys ({filteredFleets.length})
             </span>
           )}
+          <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '5px', fontWeight: 800, fontSize: '0.68rem', color: backendConnected ? '#20C9BD' : '#F59E0B' }}>
+            <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: backendConnected ? '#20C9BD' : '#F59E0B' }}></span>
+            {backendConnected ? 'LIVE DATA' : 'CONNECTING...'}
+          </span>
         </div>
       </div>
 
@@ -1078,31 +1075,43 @@ export const GISMap = () => {
         style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: '16px'
+          gap: '16px',
+          background: isCitizen ? 'transparent' : '#EAF1E8',
+          borderRadius: isCitizen ? '0' : '20px',
+          padding: isCitizen ? '0' : '20px',
+          border: isCitizen ? 'none' : '1px solid rgba(8, 43, 41, 0.12)',
+          boxShadow: isCitizen ? 'none' : '0 4px 20px rgba(8, 43, 41, 0.06)'
         }}
       >
         {/* Tab Headers */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div className="gis-bottom-tabs" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {/* Hazards Tab (Always available for both) */}
             <button
               onClick={() => setActiveBottomTab('hazards')}
               style={{
-                background: activeBottomTab === 'hazards' ? 'rgba(239, 68, 68, 0.25)' : 'rgba(14, 38, 32, 0.65)',
-                border: `1px solid ${activeBottomTab === 'hazards' ? '#EF4444' : 'rgba(255, 255, 255, 0.12)'}`,
+                background: activeBottomTab === 'hazards'
+                  ? (isCitizen ? 'rgba(239, 68, 68, 0.25)' : '#EF4444')
+                  : (isCitizen ? 'rgba(14, 38, 32, 0.65)' : '#FFFFFF'),
+                border: activeBottomTab === 'hazards'
+                  ? '1px solid #EF4444'
+                  : (isCitizen ? 'rgba(255, 255, 255, 0.12)' : '1px solid rgba(8, 43, 41, 0.15)'),
                 borderRadius: '12px',
                 padding: '9px 18px',
-                color: activeBottomTab === 'hazards' ? '#FFFFFF' : 'rgba(255, 255, 255, 0.75)',
+                color: activeBottomTab === 'hazards'
+                  ? '#FFFFFF'
+                  : (isCitizen ? 'rgba(255, 255, 255, 0.75)' : '#082B29'),
                 fontWeight: 800,
                 fontSize: '0.84rem',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                transition: 'all 0.2s ease'
+                transition: 'all 0.2s ease',
+                boxShadow: activeBottomTab === 'hazards' && !isCitizen ? '0 2px 8px rgba(239, 68, 68, 0.3)' : 'none'
               }}
             >
-              <AlertTriangle size={16} color="#EF4444" />
+              <AlertTriangle size={16} color={activeBottomTab === 'hazards' && !isCitizen ? '#FFFFFF' : '#EF4444'} />
               <span>Active Regional Hazards ({filteredIncidents.length})</span>
             </button>
 
@@ -1110,50 +1119,58 @@ export const GISMap = () => {
             <button
               onClick={() => setActiveBottomTab('corridors')}
               style={{
-                background: activeBottomTab === 'corridors' ? 'rgba(56, 189, 248, 0.25)' : 'rgba(14, 38, 32, 0.65)',
-                border: `1px solid ${activeBottomTab === 'corridors' ? '#38BDF8' : 'rgba(255, 255, 255, 0.12)'}`,
+                background: activeBottomTab === 'corridors'
+                  ? (isCitizen ? 'rgba(56, 189, 248, 0.25)' : '#287A45')
+                  : (isCitizen ? 'rgba(14, 38, 32, 0.65)' : '#FFFFFF'),
+                border: activeBottomTab === 'corridors'
+                  ? (isCitizen ? '1px solid #38BDF8' : '1px solid #287A45')
+                  : (isCitizen ? 'rgba(255, 255, 255, 0.12)' : '1px solid rgba(8, 43, 41, 0.15)'),
                 borderRadius: '12px',
                 padding: '9px 18px',
-                color: activeBottomTab === 'corridors' ? '#FFFFFF' : 'rgba(255, 255, 255, 0.75)',
+                color: activeBottomTab === 'corridors'
+                  ? '#FFFFFF'
+                  : (isCitizen ? 'rgba(255, 255, 255, 0.75)' : '#082B29'),
                 fontWeight: 800,
                 fontSize: '0.84rem',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                transition: 'all 0.2s ease'
+                transition: 'all 0.2s ease',
+                boxShadow: activeBottomTab === 'corridors' && !isCitizen ? '0 2px 8px rgba(40, 122, 69, 0.3)' : 'none'
               }}
             >
-              <Navigation size={16} color="#38BDF8" />
+              <Navigation size={16} color={activeBottomTab === 'corridors' && !isCitizen ? '#FFFFFF' : '#38BDF8'} />
               <span>Highway Corridors Passability ({filteredCorridors.length})</span>
             </button>
 
-            {/* Convoys Tab (ONLY FOR OFFICERS - user instruction: "for officers show both but for citizen show only hazards") */}
+            {/* Convoys Tab (ONLY FOR OFFICERS) */}
             {!isCitizen && (
               <button
                 onClick={() => setActiveBottomTab('convoys')}
                 style={{
-                  background: activeBottomTab === 'convoys' ? 'rgba(6, 182, 212, 0.25)' : 'rgba(14, 38, 32, 0.65)',
-                  border: `1px solid ${activeBottomTab === 'convoys' ? '#06B6D4' : 'rgba(255, 255, 255, 0.12)'}`,
+                  background: activeBottomTab === 'convoys' ? '#287A45' : '#FFFFFF',
+                  border: activeBottomTab === 'convoys' ? '1px solid #287A45' : '1px solid rgba(8, 43, 41, 0.15)',
                   borderRadius: '12px',
                   padding: '9px 18px',
-                  color: activeBottomTab === 'convoys' ? '#FFFFFF' : 'rgba(255, 255, 255, 0.75)',
+                  color: activeBottomTab === 'convoys' ? '#FFFFFF' : '#082B29',
                   fontWeight: 800,
                   fontSize: '0.84rem',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
-                  transition: 'all 0.2s ease'
+                  transition: 'all 0.2s ease',
+                  boxShadow: activeBottomTab === 'convoys' ? '0 2px 8px rgba(40, 122, 69, 0.3)' : 'none'
                 }}
               >
-                <Truck size={16} color="#06B6D4" />
+                <Truck size={16} color={activeBottomTab === 'convoys' ? '#FFFFFF' : '#287A45'} />
                 <span>Active Convoys & Telemetry ({filteredFleets.length})</span>
               </button>
             )}
           </div>
 
-          <span style={{ fontSize: '0.74rem', color: 'rgba(255, 255, 255, 0.65)' }}>
+          <span style={{ fontSize: '0.74rem', color: isCitizen ? 'rgba(255, 255, 255, 0.65)' : '#718477' }}>
             {isCitizen ? 'Showing civilian hazard reports & designated shelters' : 'Showing combined tactical telemetry & hazard matrix'}
           </span>
         </div>
@@ -1162,13 +1179,13 @@ export const GISMap = () => {
         {selectedItem && (
           <div
             style={{
-              background: 'rgba(14, 38, 32, 0.85)',
-              backdropFilter: 'blur(20px)',
-              WebkitBackdropFilter: 'blur(20px)',
-              border: '1px solid rgba(16, 185, 129, 0.45)',
+              background: isCitizen ? 'rgba(14, 38, 32, 0.85)' : '#F7F8F2',
+              backdropFilter: isCitizen ? 'blur(20px)' : 'none',
+              WebkitBackdropFilter: isCitizen ? 'blur(20px)' : 'none',
+              border: isCitizen ? '1px solid rgba(16, 185, 129, 0.45)' : '1px solid rgba(8, 43, 41, 0.12)',
               borderRadius: '16px',
               padding: '18px 24px',
-              boxShadow: '0 8px 30px rgba(0, 0, 0, 0.4)',
+              boxShadow: isCitizen ? '0 8px 30px rgba(0, 0, 0, 0.4)' : '0 5px 18px rgba(8, 43, 41, 0.08)',
               display: 'flex',
               flexDirection: 'column',
               gap: '12px'
@@ -1177,12 +1194,12 @@ export const GISMap = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 {selectedItem.type === 'incident' && <AlertTriangle size={24} color="#EF4444" />}
-                {selectedItem.type === 'corridor' && <Navigation size={24} color="#38BDF8" />}
-                {selectedItem.type === 'shelter' && <Building2 size={24} color="#75E5D2" />}
-                {selectedItem.type === 'fleet' && <Truck size={24} color="#06B6D4" />}
+                {selectedItem.type === 'corridor' && <Navigation size={24} color={isCitizen ? "#38BDF8" : "#287A45"} />}
+                {selectedItem.type === 'shelter' && <Building2 size={24} color={isCitizen ? "#75E5D2" : "#287A45"} />}
+                {selectedItem.type === 'fleet' && <Truck size={24} color={isCitizen ? "#06B6D4" : "#287A45"} />}
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#FFFFFF', margin: 0 }}>
+                    <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: isCitizen ? '#FFFFFF' : '#082B29', margin: 0 }}>
                       {selectedItem.data.name || selectedItem.data.title || selectedItem.data.id}
                     </h3>
                     <span
@@ -1191,15 +1208,15 @@ export const GISMap = () => {
                         fontWeight: 900,
                         padding: '2px 8px',
                         borderRadius: '8px',
-                        background: selectedItem.type === 'incident' ? '#EF444425' : '#20C9BD25',
-                        color: selectedItem.type === 'incident' ? '#EF4444' : '#75E5D2',
-                        border: `1px solid ${selectedItem.type === 'incident' ? '#EF4444' : '#20C9BD'}55`
+                        background: selectedItem.type === 'incident' ? '#EF444425' : (isCitizen ? '#20C9BD25' : '#287A4520'),
+                        color: selectedItem.type === 'incident' ? '#EF4444' : (isCitizen ? '#75E5D2' : '#287A45'),
+                        border: `1px solid ${selectedItem.type === 'incident' ? '#EF4444' : (isCitizen ? '#20C9BD' : '#287A45')}55`
                       }}
                     >
                       {selectedItem.data.status || selectedItem.data.severity || 'ACTIVE'}
                     </span>
                   </div>
-                  <p style={{ fontSize: '0.78rem', color: 'rgba(255, 255, 255, 0.8)', margin: '4px 0 0' }}>
+                  <p style={{ fontSize: '0.78rem', color: isCitizen ? 'rgba(255, 255, 255, 0.8)' : '#718477', margin: '4px 0 0' }}>
                     {selectedItem.data.description || selectedItem.data.address || selectedItem.data.route || selectedItem.data.activeAlert}
                   </p>
                 </div>
@@ -1211,7 +1228,7 @@ export const GISMap = () => {
                     onClick={handleGenerateAI}
                     disabled={loadingAi}
                     style={{
-                      background: 'linear-gradient(135deg, #7C3AED, #6366F1)',
+                      background: isCitizen ? 'linear-gradient(135deg, #7C3AED, #6366F1)' : '#287A45',
                       border: 'none',
                       borderRadius: '8px',
                       padding: '7px 14px',
@@ -1221,7 +1238,8 @@ export const GISMap = () => {
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '6px'
+                      gap: '6px',
+                      boxShadow: '0 2px 8px rgba(40, 122, 69, 0.25)'
                     }}
                   >
                     <Sparkles size={14} className={loadingAi ? 'spin-animation' : ''} />
@@ -1231,13 +1249,14 @@ export const GISMap = () => {
                 <button
                   onClick={() => setSelectedItem(null)}
                   style={{
-                    background: 'rgba(255, 255, 255, 0.08)',
-                    border: '1px solid rgba(255, 255, 255, 0.15)',
+                    background: isCitizen ? 'rgba(255, 255, 255, 0.08)' : '#FFFFFF',
+                    border: isCitizen ? '1px solid rgba(255, 255, 255, 0.15)' : '1px solid rgba(8, 43, 41, 0.15)',
                     borderRadius: '8px',
                     padding: '7px 12px',
-                    color: 'rgba(255, 255, 255, 0.75)',
+                    color: isCitizen ? 'rgba(255, 255, 255, 0.75)' : '#082B29',
                     fontSize: '0.74rem',
-                    cursor: 'pointer'
+                    cursor: 'pointer',
+                    fontWeight: 600
                   }}
                 >
                   Close
@@ -1249,8 +1268,8 @@ export const GISMap = () => {
             {selectedItem.type === 'incident' && aiIntelligence && (
               <div
                 style={{
-                  background: 'rgba(0, 0, 0, 0.3)',
-                  border: '1px solid rgba(167, 139, 250, 0.4)',
+                  background: isCitizen ? 'rgba(0, 0, 0, 0.3)' : '#EAF1E8',
+                  border: isCitizen ? '1px solid rgba(167, 139, 250, 0.4)' : '1px solid rgba(8, 43, 41, 0.15)',
                   borderRadius: '12px',
                   padding: '14px',
                   marginTop: '6px',
@@ -1259,15 +1278,15 @@ export const GISMap = () => {
                   gap: '8px'
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#A78BFA', fontSize: '0.78rem', fontWeight: 800 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: isCitizen ? '#A78BFA' : '#287A45', fontSize: '0.78rem', fontWeight: 800 }}>
                   <Sparkles size={14} />
                   <span>Amazon Bedrock Hazard Assessment ({aiIntelligence.model_used || 'Claude 3.5 Sonnet'})</span>
                 </div>
-                <p style={{ fontSize: '0.76rem', color: '#FFFFFF', margin: 0, lineHeight: 1.45 }}>
+                <p style={{ fontSize: '0.76rem', color: isCitizen ? '#FFFFFF' : '#082B29', margin: 0, lineHeight: 1.45 }}>
                   {aiIntelligence.summary || aiIntelligence.reasoning || 'Terrain analysis complete. Immediate clearance equipment deployed.'}
                 </p>
                 {aiIntelligence.suggested_response_actions && (
-                  <div style={{ fontSize: '0.72rem', color: '#75E5D2', fontWeight: 700 }}>
+                  <div style={{ fontSize: '0.72rem', color: isCitizen ? '#75E5D2' : '#287A45', fontWeight: 700 }}>
                     Recommended Action: {aiIntelligence.suggested_response_actions[0] || 'Divert civilian traffic via secondary high-ridge corridor.'}
                   </div>
                 )}
@@ -1289,15 +1308,16 @@ export const GISMap = () => {
               <div
                 style={{
                   gridColumn: '1 / -1',
-                  background: 'rgba(14, 38, 32, 0.72)',
+                  background: isCitizen ? 'rgba(14, 38, 32, 0.72)' : '#F7F8F2',
                   borderRadius: '16px',
+                  border: isCitizen ? 'none' : '1px solid rgba(8, 43, 41, 0.10)',
                   padding: '30px',
                   textAlign: 'center',
-                  color: 'rgba(255, 255, 255, 0.7)'
+                  color: isCitizen ? 'rgba(255, 255, 255, 0.7)' : '#718477'
                 }}
               >
-                <CheckCircle2 size={32} color="#20C9BD" style={{ margin: '0 auto 8px' }} />
-                <h4 style={{ color: '#FFF', margin: '0 0 4px' }}>No Active Hazards in Selected Region</h4>
+                <CheckCircle2 size={32} color="#287A45" style={{ margin: '0 auto 8px' }} />
+                <h4 style={{ color: isCitizen ? '#FFF' : '#082B29', margin: '0 0 4px' }}>No Active Hazards in Selected Region</h4>
                 <p style={{ fontSize: '0.78rem', margin: 0 }}>All major highway sectors nominal and free of reported blockages.</p>
               </div>
             ) : (
@@ -1310,10 +1330,14 @@ export const GISMap = () => {
                     key={inc.id}
                     onClick={() => setSelectedItem({ type: 'incident', data: inc })}
                     style={{
-                      background: isSelected ? 'rgba(239, 68, 68, 0.22)' : 'rgba(14, 38, 32, 0.72)',
-                      backdropFilter: 'blur(16px)',
-                      WebkitBackdropFilter: 'blur(16px)',
-                      border: `1px solid ${isSelected ? '#EF4444' : 'rgba(255, 255, 255, 0.12)'}`,
+                      background: isCitizen
+                        ? (isSelected ? 'rgba(239, 68, 68, 0.22)' : 'rgba(14, 38, 32, 0.72)')
+                        : (isSelected ? '#FFFFFF' : '#F7F8F2'),
+                      backdropFilter: isCitizen ? 'blur(16px)' : 'none',
+                      WebkitBackdropFilter: isCitizen ? 'blur(16px)' : 'none',
+                      border: isCitizen
+                        ? `1px solid ${isSelected ? '#EF4444' : 'rgba(255, 255, 255, 0.12)'}`
+                        : `1px solid ${isSelected ? '#D6FB00' : 'rgba(8, 43, 41, 0.10)'}`,
                       borderLeft: `4px solid ${inc.severity === 'CRITICAL' ? '#EF4444' : '#F59E0B'}`,
                       borderRadius: '16px',
                       padding: '18px 20px',
@@ -1323,7 +1347,7 @@ export const GISMap = () => {
                       justifyContent: 'space-between',
                       gap: '12px',
                       transition: 'all 0.2s ease',
-                      boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)'
+                      boxShadow: isCitizen ? '0 8px 24px rgba(0, 0, 0, 0.35)' : '0 5px 18px rgba(8, 43, 41, 0.08)'
                     }}
                   >
                     <div>
@@ -1335,34 +1359,34 @@ export const GISMap = () => {
                             padding: '2px 8px',
                             borderRadius: '6px',
                             background: inc.severity === 'CRITICAL' ? '#EF444425' : '#F59E0B25',
-                            color: inc.severity === 'CRITICAL' ? '#EF4444' : '#F59E0B',
+                            color: inc.severity === 'CRITICAL' ? '#EF4444' : '#B45309',
                             border: `1px solid ${inc.severity === 'CRITICAL' ? '#EF4444' : '#F59E0B'}55`
                           }}
                         >
                           {inc.severity || 'HAZARD ALERT'}
                         </span>
 
-                        <span style={{ fontSize: '0.68rem', color: 'rgba(255, 255, 255, 0.6)' }}>
+                        <span style={{ fontSize: '0.68rem', color: isCitizen ? 'rgba(255, 255, 255, 0.6)' : '#718477' }}>
                           {inc.timestamp || 'Active'}
                         </span>
                       </div>
 
-                      <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#FFFFFF', margin: '0 0 4px' }}>
+                      <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: isCitizen ? '#FFFFFF' : '#082B29', margin: '0 0 4px' }}>
                         {inc.title}
                       </h4>
 
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.74rem', color: '#38BDF8', marginBottom: '8px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.74rem', color: isCitizen ? '#38BDF8' : '#287A45', marginBottom: '8px', fontWeight: 600 }}>
                         <MapPin size={13} />
                         <span>{inc.locationName || inc.location_name}</span>
                       </div>
 
-                      <p style={{ fontSize: '0.78rem', color: 'rgba(255, 255, 255, 0.8)', margin: 0, lineHeight: 1.4 }}>
+                      <p style={{ fontSize: '0.78rem', color: isCitizen ? 'rgba(255, 255, 255, 0.8)' : '#082B29', margin: 0, lineHeight: 1.4 }}>
                         {inc.description}
                       </p>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '8px', borderTop: '1px solid rgba(255, 255, 255, 0.08)', fontSize: '0.72rem' }}>
-                      <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '8px', borderTop: isCitizen ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid rgba(8, 43, 41, 0.08)', fontSize: '0.72rem' }}>
+                      <span style={{ color: isCitizen ? 'rgba(255, 255, 255, 0.6)' : '#718477' }}>
                         Reporter: <strong>{inc.reporter || 'Field Unit'}</strong>
                       </span>
                       <span style={{ color: '#EF4444', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -1395,10 +1419,14 @@ export const GISMap = () => {
                   key={c.id}
                   onClick={() => setSelectedItem({ type: 'corridor', data: c })}
                   style={{
-                    background: isSelected ? 'rgba(56, 189, 248, 0.22)' : 'rgba(14, 38, 32, 0.72)',
-                    backdropFilter: 'blur(16px)',
-                    WebkitBackdropFilter: 'blur(16px)',
-                    border: `1px solid ${isSelected ? '#38BDF8' : 'rgba(255, 255, 255, 0.12)'}`,
+                    background: isCitizen
+                      ? (isSelected ? 'rgba(56, 189, 248, 0.22)' : 'rgba(14, 38, 32, 0.72)')
+                      : (isSelected ? '#FFFFFF' : '#F7F8F2'),
+                    backdropFilter: isCitizen ? 'blur(16px)' : 'none',
+                    WebkitBackdropFilter: isCitizen ? 'blur(16px)' : 'none',
+                    border: isCitizen
+                      ? `1px solid ${isSelected ? '#38BDF8' : 'rgba(255, 255, 255, 0.12)'}`
+                      : `1px solid ${isSelected ? '#D6FB00' : 'rgba(8, 43, 41, 0.10)'}`,
                     borderLeft: `4px solid ${statusColor}`,
                     borderRadius: '16px',
                     padding: '18px 20px',
@@ -1407,12 +1435,12 @@ export const GISMap = () => {
                     flexDirection: 'column',
                     justifyContent: 'space-between',
                     gap: '12px',
-                    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)'
+                    boxShadow: isCitizen ? '0 8px 24px rgba(0, 0, 0, 0.35)' : '0 5px 18px rgba(8, 43, 41, 0.08)'
                   }}
                 >
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                      <span style={{ fontSize: '0.84rem', fontWeight: 900, color: '#38BDF8' }}>
+                      <span style={{ fontSize: '0.84rem', fontWeight: 900, color: isCitizen ? '#38BDF8' : '#082B29' }}>
                         {c.name}
                       </span>
                       <span
@@ -1430,23 +1458,29 @@ export const GISMap = () => {
                       </span>
                     </div>
 
-                    <p style={{ fontSize: '0.78rem', color: 'rgba(255, 255, 255, 0.85)', margin: '0 0 6px', fontWeight: 600 }}>
+                    <p style={{ fontSize: '0.78rem', color: isCitizen ? 'rgba(255, 255, 255, 0.85)' : '#082B29', margin: '0 0 6px', fontWeight: 600 }}>
                       Route: {c.route}
                     </p>
 
+                    {c.liveWeather && (
+                      <p style={{ fontSize: '0.72rem', color: isCitizen ? '#75E5D2' : '#0F766E', margin: '0 0 4px', fontWeight: 600 }}>
+                        🌤️ {c.liveWeather.condition_description} • {c.liveWeather.temp_celsius}°C • {c.liveWeather.precipitation_mm} mm • Synced {c.liveWeather.updated_at}
+                      </p>
+                    )}
+
                     {c.activeAlert && (
-                      <p style={{ fontSize: '0.74rem', color: '#FBBF24', margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <AlertTriangle size={13} color="#FBBF24" />
+                      <p style={{ fontSize: '0.74rem', color: '#B45309', margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <AlertTriangle size={13} color="#B45309" />
                         <span>{c.activeAlert}</span>
                       </p>
                     )}
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '8px', borderTop: '1px solid rgba(255, 255, 255, 0.08)', fontSize: '0.72rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>
-                      Length: {c.lengthKm} km • State: {c.state.toUpperCase()}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', paddingTop: '8px', borderTop: isCitizen ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid rgba(8, 43, 41, 0.08)', fontSize: '0.72rem' }}>
+                    <span style={{ color: isCitizen ? 'rgba(255, 255, 255, 0.6)' : '#718477' }}>
+                      Length: {c.length_km || c.lengthKm || '—'} km • State: {c.state.toUpperCase()}
                     </span>
-                    <span style={{ color: '#38BDF8', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <span style={{ color: isCitizen ? '#38BDF8' : '#287A45', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap', flexShrink: 0 }}>
                       <span>View Sector</span>
                       <ArrowRight size={13} />
                     </span>
@@ -1470,15 +1504,16 @@ export const GISMap = () => {
               <div
                 style={{
                   gridColumn: '1 / -1',
-                  background: 'rgba(14, 38, 32, 0.72)',
+                  background: '#F7F8F2',
                   borderRadius: '16px',
+                  border: '1px solid rgba(8, 43, 41, 0.10)',
                   padding: '30px',
                   textAlign: 'center',
-                  color: 'rgba(255, 255, 255, 0.7)'
+                  color: '#718477'
                 }}
               >
-                <Truck size={32} color="#06B6D4" style={{ margin: '0 auto 8px' }} />
-                <h4 style={{ color: '#FFF', margin: '0 0 4px' }}>No Active Convoys in Selected State</h4>
+                <Truck size={32} color="#287A45" style={{ margin: '0 auto 8px' }} />
+                <h4 style={{ color: '#082B29', margin: '0 0 4px' }}>No Active Convoys in Selected State</h4>
                 <p style={{ fontSize: '0.78rem', margin: 0 }}>All relief trucks currently stationed at regional staging hubs.</p>
               </div>
             ) : (
@@ -1490,10 +1525,8 @@ export const GISMap = () => {
                     key={f.id}
                     onClick={() => setSelectedItem({ type: 'fleet', data: f })}
                     style={{
-                      background: isSelected ? 'rgba(6, 182, 212, 0.22)' : 'rgba(14, 38, 32, 0.72)',
-                      backdropFilter: 'blur(16px)',
-                      WebkitBackdropFilter: 'blur(16px)',
-                      border: `1px solid ${isSelected ? '#06B6D4' : 'rgba(255, 255, 255, 0.12)'}`,
+                      background: isSelected ? '#FFFFFF' : '#F7F8F2',
+                      border: `1px solid ${isSelected ? '#D6FB00' : 'rgba(8, 43, 41, 0.10)'}`,
                       borderRadius: '16px',
                       padding: '18px 20px',
                       cursor: 'pointer',
@@ -1501,12 +1534,12 @@ export const GISMap = () => {
                       flexDirection: 'column',
                       justifyContent: 'space-between',
                       gap: '12px',
-                      boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)'
+                      boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)'
                     }}
                   >
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                        <span style={{ fontSize: '0.9rem', fontWeight: 900, color: '#22D3EE' }}>
+                        <span style={{ fontSize: '0.9rem', fontWeight: 900, color: '#082B29' }}>
                           🚚 {f.id}
                         </span>
                         <span
@@ -1515,35 +1548,35 @@ export const GISMap = () => {
                             fontWeight: 900,
                             padding: '2px 8px',
                             borderRadius: '6px',
-                            background: f.status === 'emergency' ? '#EF444425' : '#20C9BD25',
-                            color: f.status === 'emergency' ? '#EF4444' : '#20C9BD',
-                            border: `1px solid ${f.status === 'emergency' ? '#EF4444' : '#20C9BD'}55`
+                            background: f.status === 'emergency' ? '#EF444425' : '#287A4520',
+                            color: f.status === 'emergency' ? '#EF4444' : '#287A45',
+                            border: `1px solid ${f.status === 'emergency' ? '#EF4444' : '#287A45'}55`
                           }}
                         >
                           {f.status.toUpperCase()}
                         </span>
                       </div>
 
-                      <h4 style={{ fontSize: '0.88rem', fontWeight: 800, color: '#FFFFFF', margin: '0 0 2px' }}>
+                      <h4 style={{ fontSize: '0.88rem', fontWeight: 800, color: '#082B29', margin: '0 0 2px' }}>
                         {f.category}
                       </h4>
-                      <p style={{ fontSize: '0.74rem', color: 'rgba(255, 255, 255, 0.7)', margin: '0 0 8px' }}>
+                      <p style={{ fontSize: '0.74rem', color: '#718477', margin: '0 0 8px' }}>
                         Payload: {f.payload}
                       </p>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', background: 'rgba(0, 0, 0, 0.25)', padding: '8px 10px', borderRadius: '8px', fontSize: '0.72rem' }}>
-                        <div>Speed: <strong style={{ color: '#22D3EE' }}>{f.speedKm} km/h</strong></div>
-                        <div>Cold Chain: <strong style={{ color: f.cargoTempC < 10 ? '#75E5D2' : '#FBBF24' }}>{f.cargoTempC}°C</strong></div>
-                        <div>Fuel: <strong>{f.fuelPercent}%</strong></div>
-                        <div>ETA: <strong style={{ color: '#FBBF24' }}>{f.eta}</strong></div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', background: '#EAF1E8', padding: '8px 10px', borderRadius: '8px', fontSize: '0.72rem', color: '#082B29' }}>
+                        <div>Speed: <strong style={{ color: '#287A45' }}>{f.speedKm} km/h</strong></div>
+                        <div>Cold Chain: <strong style={{ color: f.cargoTempC < 10 ? '#287A45' : '#B45309' }}>{f.cargoTempC}°C</strong></div>
+                        <div>Fuel: <strong style={{ color: '#082B29' }}>{f.fuelPercent}%</strong></div>
+                        <div>ETA: <strong style={{ color: '#B45309' }}>{f.eta}</strong></div>
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '8px', borderTop: '1px solid rgba(255, 255, 255, 0.08)', fontSize: '0.72rem' }}>
-                      <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '8px', borderTop: '1px solid rgba(8, 43, 41, 0.08)', fontSize: '0.72rem' }}>
+                      <span style={{ color: '#718477' }}>
                         Driver: <strong>{f.driver}</strong>
                       </span>
-                      <span style={{ color: '#06B6D4', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <span style={{ color: '#287A45', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
                         <span>Inspect Telemetry</span>
                         <ArrowRight size={13} />
                       </span>

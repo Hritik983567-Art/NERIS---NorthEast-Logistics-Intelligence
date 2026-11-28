@@ -123,108 +123,123 @@ export const CitizenSOS = () => {
     <div
       className="citizen-sos-container"
       style={{
-        padding: '28px 32px',
+        padding: '24px 28px 48px',
         maxWidth: '1360px',
         margin: '0 auto',
         display: 'flex',
         flexDirection: 'column',
         gap: '24px',
-        color: '#082B29'
+        backgroundColor: 'transparent',
+        color: '#F7F8F2'
       }}
     >
       {/* 1. TOP EMERGENCY BANNER */}
-      <div
-        className="neris-card"
+      <section
+        className="neris-section-container"
         style={{
-          background: '#F7F8F2',
-          borderRadius: '16px',
-          border: '1px solid rgba(220, 38, 38, 0.35)',
-          padding: '24px 28px',
-          boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '16px'
+          background: '#EAF1E8',
+          borderRadius: '20px',
+          padding: '20px',
+          boxShadow: '0 8px 30px rgba(0, 0, 0, 0.22)',
+          border: '1px solid rgba(8, 43, 41, 0.12)'
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div
-            style={{
-              width: '48px',
-              height: '48px',
-              borderRadius: '12px',
-              background: '#FEE2E2',
-              border: '1px solid #FCA5A5',
-              color: '#DC2626',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-              boxShadow: '0 2px 8px rgba(220, 38, 38, 0.15)'
-            }}
-          >
-            <Radio size={26} />
-          </div>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-              <span
-                style={{
-                  fontSize: '0.68rem',
-                  fontWeight: 900,
-                  color: '#FFFFFF',
-                  background: '#DC2626',
-                  padding: '2px 8px',
-                  borderRadius: '12px',
-                  letterSpacing: '0.06em'
-                }}
-              >
-                PRIORITY 1 RESCUE BEACON
-              </span>
-              <span style={{ fontSize: '0.74rem', color: '#718477', fontWeight: 600 }}>
-                GPS Locked: {gpsCoords.lat.toFixed(4)}° N, {gpsCoords.lng.toFixed(4)}° E
-              </span>
-            </div>
-            <h1
+        <div
+          className="neris-card"
+          style={{
+            background: '#F7F8F2',
+            borderRadius: '16px',
+            border: '1px solid rgba(220, 38, 38, 0.35)',
+            padding: '24px 28px',
+            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '16px'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <div
               style={{
-                fontSize: '1.45rem',
-                fontWeight: 900,
-                color: '#082B29',
-                margin: 0,
-                letterSpacing: '-0.02em'
+                width: '48px',
+                height: '48px',
+                borderRadius: '12px',
+                background: '#FEE2E2',
+                border: '1px solid #FCA5A5',
+                color: '#DC2626',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                boxShadow: '0 2px 8px rgba(220, 38, 38, 0.15)'
               }}
             >
-              Instant Emergency SOS Distress Center
-            </h1>
-            <p style={{ fontSize: '0.84rem', color: '#718477', margin: '4px 0 0' }}>
-              1-Tap encrypted distress broadcast directly transmitted to SDRF, NDRF, and District Emergency Control Rooms.
-            </p>
+              <Radio size={26} />
+            </div>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                <span
+                  style={{
+                    fontSize: '0.68rem',
+                    fontWeight: 900,
+                    color: '#FFFFFF',
+                    background: '#DC2626',
+                    padding: '2px 8px',
+                    borderRadius: '12px',
+                    letterSpacing: '0.06em'
+                  }}
+                >
+                  PRIORITY 1 RESCUE BEACON
+                </span>
+                <span style={{ fontSize: '0.74rem', color: '#718477', fontWeight: 600 }}>
+                  GPS Locked: {gpsCoords.lat.toFixed(4)}° N, {gpsCoords.lng.toFixed(4)}° E
+                </span>
+              </div>
+              <h1
+                style={{
+                  fontSize: '1.45rem',
+                  fontWeight: 900,
+                  color: '#082B29',
+                  margin: 0,
+                  letterSpacing: '-0.02em'
+                }}
+              >
+                Instant Emergency SOS Distress Center
+              </h1>
+              <p style={{ fontSize: '0.84rem', color: '#718477', margin: '4px 0 0' }}>
+                1-Tap encrypted distress broadcast directly transmitted to SDRF, NDRF, and District Emergency Control Rooms.
+              </p>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: '10px' }}>
+            <a
+              href="tel:112"
+              style={{
+                background: '#DC2626',
+                color: '#FFFFFF',
+                borderRadius: '10px',
+                padding: '11px 20px',
+                minHeight: '44px',
+                boxSizing: 'border-box',
+                fontWeight: 800,
+                fontSize: '0.82rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                textDecoration: 'none',
+                boxShadow: '0 4px 14px rgba(220, 38, 38, 0.35)',
+                transition: 'all 0.2s ease'
+              }}
+            >
+              <Phone size={16} />
+              <span>DIAL 112 DIRECT</span>
+            </a>
           </div>
         </div>
-
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <a
-            href="tel:112"
-            style={{
-              background: '#DC2626',
-              color: '#FFFFFF',
-              borderRadius: '10px',
-              padding: '11px 20px',
-              fontWeight: 800,
-              fontSize: '0.82rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              textDecoration: 'none',
-              boxShadow: '0 4px 14px rgba(220, 38, 38, 0.35)',
-              transition: 'all 0.2s ease'
-            }}
-          >
-            <Phone size={16} />
-            <span>DIAL 112 DIRECT</span>
-          </a>
-        </div>
-      </div>
+      </section>
 
       {/* 2. ACTIVE BEACON STATUS CARD (IF TRIGGERED) */}
       {activeBeacon && (
@@ -301,312 +316,364 @@ export const CitizenSOS = () => {
       )}
 
       {/* 3. MAIN SOS DISPATCH DESK */}
-      <div
+      <section
+        className="neris-section-container"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-          gap: '24px'
+          background: '#EAF1E8',
+          borderRadius: '20px',
+          padding: '24px',
+          boxShadow: '0 8px 30px rgba(0, 0, 0, 0.22)',
+          border: '1px solid rgba(8, 43, 41, 0.12)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '20px'
         }}
       >
-        {/* Left: Interactive Distress Configuration */}
         <div
-          className="neris-card"
           style={{
-            background: '#F7F8F2',
-            borderRadius: '16px',
-            border: '1px solid rgba(8, 43, 41, 0.10)',
-            padding: '24px 28px',
-            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '18px'
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+            gap: '24px'
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <AlertTriangle size={20} color="#DC2626" />
-            <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#082B29', margin: 0 }}>
-              1. Select Emergency Type
-            </h2>
-          </div>
-
-          {/* Emergency type cards */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {emergencyTypes.map((t) => {
-              const isSelected = sosType === t.id;
-              return (
-                <div
-                  key={t.id}
-                  onClick={() => setSosType(t.id)}
-                  style={{
-                    background: '#FFFFFF',
-                    border: isSelected ? '2px solid #DC2626' : '1px solid rgba(8, 43, 41, 0.08)',
-                    borderRadius: '12px',
-                    padding: '12px 16px',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '14px',
-                    boxShadow: isSelected
-                      ? '0 0 0 2px rgba(220, 38, 38, 0.2), 0 4px 12px rgba(8, 43, 41, 0.06)'
-                      : '0 2px 6px rgba(8, 43, 41, 0.03)',
-                    transition: 'all 0.18s ease'
-                  }}
-                >
-                  <span style={{ fontSize: '1.6rem', flexShrink: 0 }}>{t.icon}</span>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: '0.88rem', fontWeight: 800, color: isSelected ? '#991B1B' : '#082B29' }}>
-                      {t.title}
-                    </div>
-                    <div style={{ fontSize: '0.74rem', color: '#718477', marginTop: '2px' }}>
-                      {t.desc}
-                    </div>
-                  </div>
-                  {isSelected && (
-                    <div
-                      style={{
-                        width: '22px',
-                        height: '22px',
-                        borderRadius: '50%',
-                        background: '#DC2626',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0
-                      }}
-                    >
-                      <Check size={14} color="#FFF" strokeWidth={3} />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* People Count Selector */}
-          <div>
-            <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#082B29', marginBottom: '8px' }}>
-              Number of Persons Requiring Evacuation:
-            </label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
-              {['1 Person', '2-4 persons', '5-10 group', '10+ crowd'].map((cnt) => {
-                const isSelected = peopleCount === cnt;
-                return (
-                  <button
-                    key={cnt}
-                    type="button"
-                    onClick={() => setPeopleCount(cnt)}
-                    style={{
-                      background: isSelected ? '#082B29' : '#FFFFFF',
-                      border: `1px solid ${isSelected ? '#082B29' : 'rgba(8, 43, 41, 0.12)'}`,
-                      borderRadius: '8px',
-                      padding: '8px 4px',
-                      color: isSelected ? '#D6FB00' : '#718477',
-                      fontSize: '0.74rem',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)',
-                      transition: 'all 0.18s ease'
-                    }}
-                  >
-                    {cnt}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* Right: Location & Distress Transmission Trigger */}
-        <div
-          className="neris-card"
-          style={{
-            background: '#F7F8F2',
-            borderRadius: '16px',
-            border: '1px solid rgba(8, 43, 41, 0.10)',
-            padding: '24px 28px',
-            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            gap: '18px'
-          }}
-        >
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-              <MapPin size={20} color="#287A45" />
+          {/* Left: Interactive Distress Configuration */}
+          <div
+            className="neris-card"
+            style={{
+              background: '#F7F8F2',
+              borderRadius: '16px',
+              border: '1px solid rgba(8, 43, 41, 0.10)',
+              padding: '24px 28px',
+              boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '18px'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <AlertTriangle size={20} color="#DC2626" />
               <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#082B29', margin: 0 }}>
-                2. Location & Notes
+                1. Select Emergency Type
               </h2>
             </div>
 
-            {/* GPS Lock Box */}
-            <div
-              style={{
-                background: '#FFFFFF',
-                border: '1px solid rgba(40, 122, 69, 0.25)',
-                borderRadius: '12px',
-                padding: '12px 14px',
-                marginBottom: '14px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
-              }}
-            >
-              <div>
-                <div style={{ fontSize: '0.68rem', color: '#287A45', fontWeight: 800, letterSpacing: '0.05em' }}>
-                  GPS ACCURACY: ±4 METERS
-                </div>
-                <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#082B29', marginTop: '2px' }}>
-                  {gpsCoords.lat.toFixed(4)}° N, {gpsCoords.lng.toFixed(4)}° E
-                </div>
-              </div>
-              <span
-                style={{
-                  fontSize: '0.66rem',
-                  fontWeight: 800,
-                  padding: '3px 8px',
-                  borderRadius: '10px',
-                  background: '#EAF1E8',
-                  color: '#287A45',
-                  border: '1px solid rgba(40, 122, 69, 0.25)'
-                }}
-              >
-                SATELLITE SYNC
-              </span>
+            {/* Emergency type cards */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {emergencyTypes.map((t) => {
+                const isSelected = sosType === t.id;
+                return (
+                  <div
+                    key={t.id}
+                    onClick={() => setSosType(t.id)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSosType(t.id); } }}
+                    style={{
+                      background: '#FFFFFF',
+                      border: isSelected ? '2px solid #DC2626' : '1px solid rgba(8, 43, 41, 0.08)',
+                      borderRadius: '12px',
+                      padding: '12px 16px',
+                      minHeight: '52px',
+                      boxSizing: 'border-box',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '14px',
+                      boxShadow: isSelected
+                        ? '0 0 0 2px rgba(220, 38, 38, 0.2), 0 4px 12px rgba(8, 43, 41, 0.06)'
+                        : '0 2px 6px rgba(8, 43, 41, 0.03)',
+                      transition: 'all 0.18s ease'
+                    }}
+                  >
+                    <span style={{ fontSize: '1.6rem', flexShrink: 0 }}>{t.icon}</span>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: '0.88rem', fontWeight: 800, color: isSelected ? '#991B1B' : '#082B29' }}>
+                        {t.title}
+                      </div>
+                      <div style={{ fontSize: '0.74rem', color: '#718477', marginTop: '2px' }}>
+                        {t.desc}
+                      </div>
+                    </div>
+                    {isSelected && (
+                      <div
+                        style={{
+                          width: '22px',
+                          height: '22px',
+                          borderRadius: '50%',
+                          background: '#DC2626',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0
+                        }}
+                      >
+                        <Check size={14} color="#FFF" strokeWidth={3} />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
 
-            {/* Location Landmark Input */}
-            <div style={{ marginBottom: '14px' }}>
-              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#082B29', marginBottom: '6px' }}>
-                Location Landmark / Building:
-              </label>
-              <input
-                type="text"
-                value={locationText}
-                onChange={(e) => setLocationText(e.target.value)}
-                placeholder="e.g. Near Khanapara flyover, 2nd floor balcony..."
-                style={{
-                  width: '100%',
-                  background: '#FFFFFF',
-                  border: '1px solid rgba(8, 43, 41, 0.15)',
-                  borderRadius: '10px',
-                  padding: '10px 14px',
-                  color: '#082B29',
-                  fontSize: '0.84rem',
-                  outline: 'none',
-                  boxSizing: 'border-box',
-                  boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
-                }}
-              />
-            </div>
-
-            {/* Critical Notes */}
+            {/* People Count Selector */}
             <div>
-              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#082B29', marginBottom: '6px' }}>
-                Special Conditions (Injuries, elderly, infants, water level):
+              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#082B29', marginBottom: '8px' }}>
+                Number of Persons Requiring Evacuation:
               </label>
-              <textarea
-                value={urgentNotes}
-                onChange={(e) => setUrgentNotes(e.target.value)}
-                placeholder="e.g. Water is waist-high and rising fast. One elderly person requires stretcher."
-                rows={3}
-                style={{
-                  width: '100%',
-                  background: '#FFFFFF',
-                  border: '1px solid rgba(8, 43, 41, 0.15)',
-                  borderRadius: '10px',
-                  padding: '10px 14px',
-                  color: '#082B29',
-                  fontSize: '0.84rem',
-                  outline: 'none',
-                  boxSizing: 'border-box',
-                  resize: 'none',
-                  boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
-                }}
-              />
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
+                {['1 Person', '2-4 persons', '5-10 group', '10+ crowd'].map((cnt) => {
+                  const isSelected = peopleCount === cnt;
+                  return (
+                    <button
+                      key={cnt}
+                      type="button"
+                      onClick={() => setPeopleCount(cnt)}
+                      style={{
+                        background: isSelected ? '#082B29' : '#FFFFFF',
+                        border: `1px solid ${isSelected ? '#082B29' : 'rgba(8, 43, 41, 0.12)'}`,
+                        borderRadius: '8px',
+                        padding: '10px 6px',
+                        minHeight: '44px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: isSelected ? '#D6FB00' : '#718477',
+                        fontSize: '0.74rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)',
+                        transition: 'all 0.18s ease'
+                      }}
+                    >
+                      {cnt}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-          {/* Distress Trigger Button */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <button
-              onClick={handleTriggerSOS}
-              disabled={isTransmitting}
-              style={{
-                width: '100%',
-                background: 'linear-gradient(135deg, #DC2626, #B91C1C)',
-                border: 'none',
-                borderRadius: '12px',
-                padding: '15px',
-                color: '#FFFFFF',
-                fontWeight: 900,
-                fontSize: '0.95rem',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '10px',
-                boxShadow: '0 4px 16px rgba(220, 38, 38, 0.35)',
-                transition: 'all 0.2s ease',
-                letterSpacing: '0.04em'
-              }}
-            >
-              <Radio size={22} className={isTransmitting ? 'spin-animation' : ''} />
-              <span>{isTransmitting ? 'TRANSMITTING BEACON...' : 'TRANSMIT RESCUE DISTRESS BEACON'}</span>
-            </button>
+          {/* Right: Location & Distress Transmission Trigger */}
+          <div
+            className="neris-card"
+            style={{
+              background: '#F7F8F2',
+              borderRadius: '16px',
+              border: '1px solid rgba(8, 43, 41, 0.10)',
+              padding: '24px 28px',
+              boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              gap: '18px'
+            }}
+          >
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+                <MapPin size={20} color="#287A45" />
+                <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#082B29', margin: 0 }}>
+                  2. Location & Notes
+                </h2>
+              </div>
 
-            {/* Offline Fallback SMS Button */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-              <a
-                href={generateOfflineSms()}
+              {/* GPS Lock Box */}
+              <div
                 style={{
                   background: '#FFFFFF',
-                  border: '1px solid rgba(8, 43, 41, 0.15)',
-                  borderRadius: '10px',
-                  padding: '9px',
-                  color: '#082B29',
-                  fontSize: '0.74rem',
-                  fontWeight: 700,
-                  textAlign: 'center',
-                  textDecoration: 'none',
+                  border: '1px solid rgba(40, 122, 69, 0.25)',
+                  borderRadius: '12px',
+                  padding: '12px 14px',
+                  marginBottom: '14px',
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '6px',
+                  justifyContent: 'space-between',
                   boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
                 }}
               >
-                <MessageSquare size={14} color="#718477" />
-                <span>Offline SMS to 112</span>
-              </a>
+                <div>
+                  <div style={{ fontSize: '0.68rem', color: '#287A45', fontWeight: 800, letterSpacing: '0.05em' }}>
+                    GPS ACCURACY: ±4 METERS
+                  </div>
+                  <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#082B29', marginTop: '2px' }}>
+                    {gpsCoords.lat.toFixed(4)}° N, {gpsCoords.lng.toFixed(4)}° E
+                  </div>
+                </div>
+                <span
+                  style={{
+                    fontSize: '0.66rem',
+                    fontWeight: 800,
+                    padding: '3px 8px',
+                    borderRadius: '10px',
+                    background: '#EAF1E8',
+                    color: '#287A45',
+                    border: '1px solid rgba(40, 122, 69, 0.25)'
+                  }}
+                >
+                  SATELLITE SYNC
+                </span>
+              </div>
 
-              <a
-                href="tel:1070"
+              {/* Location Landmark Input */}
+              <div style={{ marginBottom: '14px' }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#082B29', marginBottom: '6px' }}>
+                  Location Landmark / Building:
+                </label>
+                <input
+                  type="text"
+                  value={locationText}
+                  onChange={(e) => setLocationText(e.target.value)}
+                  placeholder="e.g. Near Khanapara flyover, 2nd floor balcony..."
+                  style={{
+                    width: '100%',
+                    background: '#FFFFFF',
+                    border: '1px solid rgba(8, 43, 41, 0.15)',
+                    borderRadius: '10px',
+                    padding: '10px 14px',
+                    color: '#082B29',
+                    fontSize: '0.84rem',
+                    outline: 'none',
+                    boxSizing: 'border-box',
+                    boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
+                  }}
+                />
+              </div>
+
+              {/* Critical Notes */}
+              <div>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#082B29', marginBottom: '6px' }}>
+                  Special Conditions (Injuries, elderly, infants, water level):
+                </label>
+                <textarea
+                  value={urgentNotes}
+                  onChange={(e) => setUrgentNotes(e.target.value)}
+                  placeholder="e.g. Water is waist-high and rising fast. One elderly person requires stretcher."
+                  rows={3}
+                  style={{
+                    width: '100%',
+                    background: '#FFFFFF',
+                    border: '1px solid rgba(8, 43, 41, 0.15)',
+                    borderRadius: '10px',
+                    padding: '10px 14px',
+                    color: '#082B29',
+                    fontSize: '0.84rem',
+                    outline: 'none',
+                    boxSizing: 'border-box',
+                    resize: 'none',
+                    boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Distress Trigger Button */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {/* Accessible Live Transmission Status Banner */}
+              {statusMessage && (
+                <div
+                  aria-live="assertive"
+                  role="alert"
+                  style={{
+                    padding: '11px 16px',
+                    borderRadius: '10px',
+                    background: '#FEF2F2',
+                    border: '1.5px solid #DC2626',
+                    color: '#991B1B',
+                    fontSize: '0.82rem',
+                    fontWeight: 800,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    boxShadow: '0 2px 8px rgba(220, 38, 38, 0.15)'
+                  }}
+                >
+                  <AlertTriangle size={18} color="#DC2626" />
+                  <span>{statusMessage}</span>
+                </div>
+              )}
+
+              <button
+                onClick={handleTriggerSOS}
+                disabled={isTransmitting}
                 style={{
-                  background: '#FFFFFF',
-                  border: '1px solid rgba(8, 43, 41, 0.15)',
-                  borderRadius: '10px',
-                  padding: '9px',
-                  color: '#082B29',
-                  fontSize: '0.74rem',
-                  fontWeight: 700,
-                  textAlign: 'center',
-                  textDecoration: 'none',
+                  width: '100%',
+                  background: 'linear-gradient(135deg, #DC2626, #B91C1C)',
+                  border: 'none',
+                  borderRadius: '12px',
+                  padding: '15px',
+                  minHeight: '52px',
+                  color: '#FFFFFF',
+                  fontWeight: 900,
+                  fontSize: '0.95rem',
+                  cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '6px',
-                  boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
+                  gap: '10px',
+                  boxShadow: '0 4px 16px rgba(220, 38, 38, 0.35)',
+                  transition: 'all 0.2s ease',
+                  letterSpacing: '0.04em'
                 }}
               >
-                <Phone size={14} color="#287A45" />
-                <span>Call 1070 (SEOC)</span>
-              </a>
+                <Radio size={22} className={isTransmitting ? 'spin-animation' : ''} />
+                <span>{isTransmitting ? 'TRANSMITTING BEACON...' : 'TRANSMIT RESCUE DISTRESS BEACON'}</span>
+              </button>
+
+              {/* Offline Fallback SMS Button */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                <a
+                  href={generateOfflineSms()}
+                  style={{
+                    background: '#FFFFFF',
+                    border: '1px solid rgba(8, 43, 41, 0.15)',
+                    borderRadius: '10px',
+                    padding: '11px 10px',
+                    minHeight: '44px',
+                    boxSizing: 'border-box',
+                    color: '#082B29',
+                    fontSize: '0.74rem',
+                    fontWeight: 700,
+                    textAlign: 'center',
+                    textDecoration: 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                    boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
+                  }}
+                >
+                  <MessageSquare size={14} color="#718477" />
+                  <span>Offline SMS to 112</span>
+                </a>
+
+                <a
+                  href="tel:1070"
+                  style={{
+                    background: '#FFFFFF',
+                    border: '1px solid rgba(8, 43, 41, 0.15)',
+                    borderRadius: '10px',
+                    padding: '11px 10px',
+                    minHeight: '44px',
+                    boxSizing: 'border-box',
+                    color: '#082B29',
+                    fontSize: '0.74rem',
+                    fontWeight: 700,
+                    textAlign: 'center',
+                    textDecoration: 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                    boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
+                  }}
+                >
+                  <Phone size={14} color="#287A45" />
+                  <span>Call 1070 (SEOC)</span>
+                </a>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 };

@@ -44,7 +44,7 @@ export const NerisLogoIntro = ({ onComplete }) => {
         position: 'fixed',
         inset: 0,
         zIndex: 99999,
-        background: '#F0F4F8',
+        background: '#082B29',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -56,20 +56,20 @@ export const NerisLogoIntro = ({ onComplete }) => {
       }}
       className="neris-logo-intro-container"
     >
-      {/* Subtle Soft UI Radial Depth Glow */}
+      {/* Subtle Electric Lime Glow */}
       <div
         style={{
           position: 'absolute',
           width: '480px',
           height: '480px',
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(37, 99, 235, 0.08) 0%, rgba(240, 244, 248, 0) 70%)',
+          background: 'radial-gradient(circle, rgba(214, 251, 0, 0.12) 0%, rgba(8, 43, 41, 0) 70%)',
           pointerEvents: 'none',
           filter: 'blur(30px)'
         }}
       />
 
-      {/* Centerpiece: Clean Soft UI Emblem Well */}
+      {/* Centerpiece: Clean Deep Forest Well */}
       <div
         style={{
           display: 'flex',
@@ -78,8 +78,9 @@ export const NerisLogoIntro = ({ onComplete }) => {
           justifyContent: 'center',
           padding: '36px 44px',
           borderRadius: '28px',
-          background: '#F0F4F8',
-          boxShadow: '-10px -10px 24px #FFFFFF, 10px 10px 24px #D1D9E6',
+          background: '#052321',
+          border: '1.5px solid rgba(214, 251, 0, 0.30)',
+          boxShadow: '0 0 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(214, 251, 0, 0.15)',
           transform: stage >= 2 ? 'scale(1)' : 'scale(0.94)',
           opacity: stage >= 2 ? 1 : 0.4,
           transition: 'all 0.6s cubic-bezier(0.16, 1, 0.3, 1)'
@@ -105,63 +106,63 @@ export const NerisLogoIntro = ({ onComplete }) => {
             {/* Left Peak Line */}
             <polygon
               points="12,36 24,14 36,36"
-              stroke="#2563EB"
-              strokeWidth="2.6"
-              fill={stage >= 2 ? 'rgba(37, 99, 235, 0.08)' : 'none'}
+              stroke="#D6FB00"
+              strokeWidth="2.8"
+              fill={stage >= 2 ? 'rgba(214, 251, 0, 0.08)' : 'none'}
               strokeLinejoin="round"
               strokeDasharray="90"
               strokeDashoffset={stage >= 2 ? 0 : 90}
               style={{
                 transition: 'stroke-dashoffset 0.8s ease-out, fill 0.5s ease',
-                filter: 'drop-shadow(0 2px 4px rgba(37, 99, 235, 0.25))'
+                filter: 'drop-shadow(0 0 6px rgba(214, 251, 0, 0.4))'
               }}
             />
             {/* Left Peak Snowcap */}
             <polygon
               points="24,14 20,22 28,22"
-              fill={stage >= 2 ? '#3B82F6' : 'none'}
+              fill={stage >= 2 ? '#ECFFB6' : 'none'}
               style={{ transition: 'fill 0.4s ease 0.3s' }}
             />
 
             {/* Center Dominant Peak Line */}
             <polygon
               points="22,36 38,4 54,36"
-              stroke="#1D4ED8"
+              stroke="#D6FB00"
               strokeWidth="3.2"
-              fill={stage >= 2 ? 'rgba(29, 78, 216, 0.12)' : 'none'}
+              fill={stage >= 2 ? 'rgba(214, 251, 0, 0.12)' : 'none'}
               strokeLinejoin="round"
               strokeDasharray="120"
               strokeDashoffset={stage >= 2 ? 0 : 120}
               style={{
                 transition: 'stroke-dashoffset 0.9s cubic-bezier(0.4, 0, 0.2, 1), fill 0.5s ease',
-                filter: 'drop-shadow(0 3px 6px rgba(29, 78, 216, 0.3))'
+                filter: 'drop-shadow(0 0 8px rgba(214, 251, 0, 0.5))'
               }}
             />
             {/* Center Dominant Peak Snowcap */}
             <polygon
               points="38,4 32,16 44,16"
-              fill={stage >= 2 ? '#2563EB' : 'none'}
+              fill={stage >= 2 ? '#ECFFB6' : 'none'}
               style={{ transition: 'fill 0.4s ease 0.35s' }}
             />
 
             {/* Right Peak Line */}
             <polygon
               points="40,36 52,18 64,36"
-              stroke="#2563EB"
-              strokeWidth="2.6"
-              fill={stage >= 2 ? 'rgba(37, 99, 235, 0.08)' : 'none'}
+              stroke="#D6FB00"
+              strokeWidth="2.8"
+              fill={stage >= 2 ? 'rgba(214, 251, 0, 0.08)' : 'none'}
               strokeLinejoin="round"
               strokeDasharray="90"
               strokeDashoffset={stage >= 2 ? 0 : 90}
               style={{
                 transition: 'stroke-dashoffset 0.8s ease-out 0.15s, fill 0.5s ease',
-                filter: 'drop-shadow(0 2px 4px rgba(37, 99, 235, 0.25))'
+                filter: 'drop-shadow(0 0 6px rgba(214, 251, 0, 0.4))'
               }}
             />
             {/* Right Peak Snowcap */}
             <polygon
               points="52,18 48,24 56,24"
-              fill={stage >= 2 ? '#3B82F6' : 'none'}
+              fill={stage >= 2 ? '#ECFFB6' : 'none'}
               style={{ transition: 'fill 0.4s ease 0.4s' }}
             />
           </svg>
@@ -173,7 +174,7 @@ export const NerisLogoIntro = ({ onComplete }) => {
             fontSize: '1.9rem',
             fontWeight: 900,
             letterSpacing: '0.16em',
-            color: '#1F2937',
+            color: '#FFFFFF',
             margin: 0,
             lineHeight: 1,
             opacity: stage >= 2 ? 1 : 0,

@@ -7,9 +7,6 @@ import { RightContextualPanel } from './RightContextualPanel';
 import { FloatingCameraToolbar } from './FloatingCameraToolbar';
 import { HybridOperationalDock } from './HybridOperationalDock';
 import { NerisLogoIntro } from '../NerisLogoIntro';
-import { NerisCinematicHero } from '../HeroSection/NerisCinematicHero';
-import { SevenSistersChapter } from '../HeroSection/SevenSistersChapter';
-import { ScrollStorytellingEngine } from '../ScrollStorytellingEngine';
 import { SEVEN_SISTERS_DATA } from './geoUtils';
 import { X, ExternalLink, ChevronDown } from 'lucide-react';
 
@@ -32,6 +29,12 @@ export const NerisCommandCentre = () => {
   const [cameraAction, setCameraAction] = useState(null);
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [rightPanelCollapsed, setRightPanelCollapsed] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return window.innerWidth < 1024;
+    }
+    return false;
+  });
 
   const heroRef = useRef(null);
 
@@ -59,6 +62,8 @@ export const NerisCommandCentre = () => {
     if (inc.state) {
       setSelectedStateId(inc.state);
     }
+    // Auto-open right panel if collapsed
+    setRightPanelCollapsed(false);
   };
 
   // Camera toolbar triggers
@@ -72,43 +77,62 @@ export const NerisCommandCentre = () => {
     setReportModalOpen(true);
   };
 
-  const scrollToStory = () => {
-    const el = document.getElementById('section-seven-sisters') || document.getElementById('section-regional-threat');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
   return (
     <div
       style={{
         position: 'relative',
-        width: '100%',
-        minHeight: '100vh',
-        background: '#071F26',
+        width: '100vw',
+        height: '100vh',
+        background: '#04181B',
         color: '#E5F5F2',
-        overflowX: 'hidden'
+        overflow: 'hidden'
       }}
       className="neris-command-centre-wrapper"
     >
       {/* 1. Authentic Logo Introduction Animation (Plays on entry with Skip option) */}
       {showIntro && <NerisLogoIntro onComplete={handleIntroComplete} />}
 
-      {/* 2. Cinematic Homepage Hero (Phase 2 Approved Design) */}
-      <NerisCinematicHero
-        onExploreClick={scrollToStory}
-        onSelectState={handleSelectState}
+      {/* 2. Top Hybrid Navigation */}
+      <TopHybridNav
+        onToggleMenu={() => setMobileMenuOpen(!mobileMenuOpen)}
+        onOpenAlerts={() => setActiveTab('alerts')}
       />
 
-      {/* 3. Chapter 01: The Seven Sisters (Seamless Second Chapter) */}
-      <SevenSistersChapter onSelectState={handleSelectState} />
-
-      {/* =========================================================================
-          SECTIONS 2 - 10: IMMERSIVE SCROLL-DRIVEN STORYTELLING & ANALYTICS
-          ========================================================================= */}
-      <ScrollStorytellingEngine
-        onFocusState={handleSelectState}
+      {/* 3. Three.js Geospatial 3D Engine Centerpiece */}
+      <GeospatialEngine3D
+        selectedStateId={selectedStateId}
+        onSelectState={handleSelectState}
         onSelectIncident={handleSelectIncident}
+        activeLayers={activeLayers}
+        cameraAction={cameraAction}
+      />
+
+      {/* 4. Left Intelligence Panel */}
+      <LeftIntelligencePanel
+        selectedStateId={selectedStateId}
+        onSelectState={handleSelectState}
+        activeLayers={activeLayers}
+        onToggleLayer={handleToggleLayer}
+      />
+
+      {/* 5. Floating Camera Toolbar */}
+      <FloatingCameraToolbar
+        onCameraAction={handleCameraAction}
+        isRightPanelOpen={!rightPanelCollapsed}
+      />
+
+      {/* 6. Right Contextual Panel */}
+      <RightContextualPanel
+        incident={selectedIncident}
+        selectedStateId={selectedStateId}
+        onViewReport={handleViewReport}
+        isCollapsed={rightPanelCollapsed}
+        onToggleCollapse={() => setRightPanelCollapsed((prev) => !prev)}
+      />
+
+      {/* 7. Bottom Hybrid Operational Dock */}
+      <HybridOperationalDock
+        onSelectState={handleSelectState}
       />
 
       {/* Full Incident Intelligence Modal (when "View Full Report" is clicked) */}
@@ -118,7 +142,7 @@ export const NerisCommandCentre = () => {
             position: 'fixed',
             inset: 0,
             zIndex: 100,
-            background: 'rgba(7, 31, 38, 0.88)',
+            background: 'rgba(4, 24, 27, 0.88)',
             backdropFilter: 'blur(20px)',
             display: 'flex',
             alignItems: 'center',
@@ -131,11 +155,11 @@ export const NerisCommandCentre = () => {
             style={{
               width: '100%',
               maxWidth: '560px',
-              background: 'rgba(18, 60, 67, 0.95)',
-              border: '1.5px solid rgba(117, 229, 210, 0.45)',
+              background: 'rgba(4, 24, 27, 0.96)',
+              border: '1.5px solid rgba(214, 251, 0, 0.35)',
               borderRadius: '20px',
               padding: '24px',
-              color: '#E5F5F2',
+              color: '#F7F8F2',
               boxShadow: '0 24px 64px rgba(0, 0, 0, 0.85)',
               position: 'relative'
             }}
@@ -182,10 +206,10 @@ export const NerisCommandCentre = () => {
               </span>
             </div>
 
-            <h2 style={{ fontSize: '1.45rem', fontWeight: 900, marginBottom: '6px', color: '#E5F5F2' }}>
+            <h2 style={{ fontSize: '1.45rem', fontWeight: 900, marginBottom: '6px', color: '#F7F8F2' }}>
               {selectedIncident?.title || 'Flood Alert'} — {selectedIncident?.location || 'Dhemaji District'}
             </h2>
-            <p style={{ fontSize: '0.86rem', color: '#E5F5F2', marginBottom: '18px', lineHeight: '1.5' }}>
+            <p style={{ fontSize: '0.86rem', color: '#EAF1E8', marginBottom: '18px', lineHeight: '1.5' }}>
               {selectedIncident?.details ||
                 'Brahmaputra tributary Jiadhal river breach causing inundation in Dhemaji revenue circle. Relief shelters activated.'}
             </p>
@@ -196,32 +220,32 @@ export const NerisCommandCentre = () => {
                 gridTemplateColumns: 'repeat(2, 1fr)',
                 gap: '12px',
                 marginBottom: '20px',
-                background: 'rgba(11, 48, 56, 0.65)',
+                background: 'rgba(8, 43, 41, 0.70)',
                 padding: '14px',
                 borderRadius: '12px',
-                border: '1px solid rgba(117, 229, 210, 0.2)'
+                border: '1px solid rgba(214, 251, 0, 0.18)'
               }}
             >
               <div>
-                <div style={{ fontSize: '0.68rem', color: '#91AAA9', fontWeight: 600 }}>
+                <div style={{ fontSize: '0.68rem', color: '#BAC8BE', fontWeight: 600 }}>
                   Estimated Affected Citizens
                 </div>
-                <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#20C9BD' }}>
+                <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#D6FB00' }}>
                   {selectedIncident?.affectedPopulation || '≈ 18,400'}
                 </div>
               </div>
 
               <div>
-                <div style={{ fontSize: '0.68rem', color: '#91AAA9', fontWeight: 600 }}>
+                <div style={{ fontSize: '0.68rem', color: '#BAC8BE', fontWeight: 600 }}>
                   Active Response Units
                 </div>
-                <div style={{ fontSize: '0.90rem', fontWeight: 800, color: '#75E5D2' }}>
+                <div style={{ fontSize: '0.90rem', fontWeight: 800, color: '#D6FB00' }}>
                   {selectedIncident?.resourcesDeployed || 'NDRF (1), SDRF (2), Boats (6)'}
                 </div>
               </div>
 
               <div>
-                <div style={{ fontSize: '0.68rem', color: '#91AAA9', fontWeight: 600 }}>
+                <div style={{ fontSize: '0.68rem', color: '#BAC8BE', fontWeight: 600 }}>
                   Infrastructure Impact
                 </div>
                 <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#F59E0B' }}>
@@ -230,10 +254,10 @@ export const NerisCommandCentre = () => {
               </div>
 
               <div>
-                <div style={{ fontSize: '0.68rem', color: '#91AAA9', fontWeight: 600 }}>
+                <div style={{ fontSize: '0.68rem', color: '#BAC8BE', fontWeight: 600 }}>
                   First Logged Telemetry
                 </div>
-                <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#E5F5F2' }}>
+                <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#F7F8F2' }}>
                   {selectedIncident?.timestamp || '14 mins ago'}
                 </div>
               </div>
@@ -253,7 +277,7 @@ export const NerisCommandCentre = () => {
                   gap: '8px',
                   padding: '12px',
                   borderRadius: '10px',
-                  background: 'linear-gradient(135deg, #087F83, #20C9BD)',
+                  background: '#287A45',
                   border: 'none',
                   color: '#FFFFFF',
                   fontWeight: 800,
@@ -273,9 +297,9 @@ export const NerisCommandCentre = () => {
                 style={{
                   padding: '12px 18px',
                   borderRadius: '10px',
-                  background: 'rgba(11, 48, 56, 0.8)',
-                  border: '1px solid rgba(117, 229, 210, 0.3)',
-                  color: '#E5F5F2',
+                  background: 'rgba(214, 251, 0, 0.12)',
+                  border: '1px solid rgba(214, 251, 0, 0.40)',
+                  color: '#D6FB00',
                   fontWeight: 700,
                   fontSize: '0.84rem',
                   cursor: 'pointer'

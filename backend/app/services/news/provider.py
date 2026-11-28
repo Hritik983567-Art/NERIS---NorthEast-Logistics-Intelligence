@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 import asyncio
 import re
 import html
+import json
 from datetime import datetime, timezone
 from typing import List, Optional, Dict, Any, Tuple
 
@@ -177,8 +178,254 @@ def normalize_state_key(loc: Optional[str]) -> str:
     return s
 
 
+DIRECT_PUBLISHER_FEEDS = [
+    {"url": "https://nenow.in/feed", "source": "NorthEast Now", "default_location": "ASSAM"},
+    {"url": "https://www.eastmojo.com/feed/", "source": "EastMojo", "default_location": "ASSAM"},
+]
+
+# Strict North-East India 8-state & regional corridor keywords (excludes non-NER articles like Himachal/Bihar/UP)
+NER_STRICT_STATE_KEYWORDS = {
+    "ASSAM": ["assam", "guwahati", "silchar", "tezpur", "dibrugarh", "jorhat", "dima hasao", "haflong", "diphu", "karbi", "cachar", "barak", "brahmaputra", "kaziranga", "kamrup", "chaygaon", "nh-27", "nh-37", "असम", "गुवाहाटी"],
+    "MEGHALAYA": ["meghalaya", "shillong", "cherrapunji", "jowai", "khasi", "jaintia", "tura", "garo", "dawki", "nongpoh", "sonapur", "byrnihat", "nh-06", "nh-40", "nh-44"],
+    "ARUNACHAL PRADESH": ["arunachal", "itanagar", "pasighat", "tawang", "sela", "bhalukpong", "bomdila", "ziro", "kurung kumey", "dibang", "siang", "nh-13", "अरुणाचल", "तवांग"],
+    "MANIPUR": ["manipur", "imphal", "jiribam", "mao gate", "ukhrul", "senapati", "churachandpur", "nh-02", "nh-37", "मणिपुर", "इंफाल"],
+    "MIZORAM": ["mizoram", "aizawl", "kolasib", "lunglei", "champhai", "nh-54", "nh-306"],
+    "TRIPURA": ["tripura", "agartala", "dharmanagar", "udaipur", "ambassa", "nh-08", "nh-8"],
+    "NAGALAND": ["nagaland", "kohima", "dimapur", "mokokchung", "wokha", "mon", "nh-29", "nh-02"],
+    "SIKKIM": ["sikkim", "gangtok", "namchi", "teesta", "rangpo", "mangan", "lachung", "lachen", "singtam", "nh-10"],
+}
+
+NER_REGION_TERMS = [
+    "north east", "north-east", "northeast", "seven sisters", "पूर्वोत्तर"
+]
+
+
+def _detect_ner_state_strict(text: str) -> Optional[str]:
+    """Return matching NER state name if text is explicitly about the 8 North Eastern states, else None."""
+    text_lower = text.lower()
+    for state_name, keywords in NER_STRICT_STATE_KEYWORDS.items():
+        if any(kw in text_lower for kw in keywords):
+            return state_name
+    if any(term in text_lower for term in NER_REGION_TERMS):
+        return "ASSAM"
+    return None
+
+
+_ARTICLE_MEDIA_CACHE: Dict[str, Tuple[str, Optional[str]]] = {}
+
+
+def _resolve_google_news_url(gurl: str) -> str:
+    """Decode Google News RSS redirect link to the actual publisher article URL."""
+    if not gurl or "news.google.com" not in gurl:
+        return gurl
+    try:
+        req = urllib.request.Request(
+            gurl,
+            headers={
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+            }
+        )
+        page = urllib.request.urlopen(req, timeout=6.0).read().decode("utf-8", "ignore")
+        ts = re.search(r'data-n-a-ts="([^"]+)"', page)
+        sg = re.search(r'data-n-a-sg="([^"]+)"', page)
+        art_id = gurl.split("/articles/")[-1].split("?")[0]
+        if ts and sg and art_id:
+            payload = [[[
+                "Fbv4je",
+                f'["garturlreq",[["X","X",["X","X"],null,null,1,1,"US:en",null,1,null,null,null,null,null,0,1],"X","X",1,[1,1,1],1,1,null,0,0,null,0],"{art_id}",{ts.group(1)},"{sg.group(1)}"]',
+                None,
+                "generic"
+            ]]]
+            body = urllib.parse.urlencode({"f.req": json.dumps(payload)}).encode()
+            batch_req = urllib.request.Request(
+                "https://news.google.com/_/DotsSplashUi/data/batchexecute",
+                data=body,
+                headers={
+                    "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+                }
+            )
+            resp = urllib.request.urlopen(batch_req, timeout=6.0).read().decode("utf-8", "ignore")
+            m = re.search(r'\["garturlres","(https?://[^"]+)"', resp.replace('\\"', '"'))
+            if m:
+                return m.group(1)
+    except Exception:
+        pass
+    return gurl
+
+
+def _is_valid_article_image(url: str) -> bool:
+    if not url or not url.startswith("http"):
+        return False
+    low = url.lower()
+    bad = ("512x512.png", "favicon", "gravatar", "emoji", "/logo", "site-icon", "placeholder", "default-image")
+    return not any(b in low for b in bad)
+
+
+def _fetch_og_image(article_url: str) -> Optional[str]:
+    """Fetch og:image / twitter:image / JSON-LD image / featured img from the publisher article HTML."""
+    if not article_url or not article_url.startswith("http") or "news.google.com" in article_url:
+        return None
+    try:
+        req = urllib.request.Request(
+            article_url,
+            headers={
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+            }
+        )
+        with urllib.request.urlopen(req, timeout=6.0) as resp:
+            page_head = resp.read(220000).decode("utf-8", "ignore")
+            for prop in ("og:image", "og:image:secure_url", "twitter:image", "twitter:image:src"):
+                og = re.search(rf'<meta[^>]+(?:property|name)=["\']{prop}["\'][^>]+content=["\']([^"\']+)["\']', page_head, re.IGNORECASE)
+                if not og:
+                    og = re.search(rf'<meta[^>]+content=["\']([^"\']+)["\'][^>]+(?:property|name)=["\']{prop}["\']', page_head, re.IGNORECASE)
+                if og:
+                    og_url = html.unescape(og.group(1).strip())
+                    if _is_valid_article_image(og_url):
+                        return og_url
+
+            # Fallback 1: <link rel="image_src" href="...">
+            link_img = re.search(r'<link[^>]+rel=["\']image_src["\'][^>]+href=["\']([^"\']+)["\']', page_head, re.IGNORECASE)
+            if link_img:
+                u = html.unescape(link_img.group(1).strip())
+                if _is_valid_article_image(u):
+                    return u
+
+            # Fallback 2: JSON-LD "image": "https://..." or "image": {"url": "https://..."}
+            ld_img = re.search(r'"image"\s*:\s*(?:\{\s*"@type"\s*:\s*"ImageObject"\s*,\s*"url"\s*:\s*)?"(https?://[^"]+\.(?:jpg|jpeg|png|webp)[^"]*)"', page_head, re.IGNORECASE)
+            if ld_img:
+                u = html.unescape(ld_img.group(1).strip())
+                if _is_valid_article_image(u):
+                    return u
+
+            # Fallback 3: WordPress / CMS featured article image
+            wp_img = re.search(r'(https?://[^\s"\'<>]+/wp-content/uploads/[^\s"\'<>]+\.(?:jpg|jpeg|png|webp))', page_head, re.IGNORECASE)
+            if wp_img:
+                u = html.unescape(wp_img.group(1).strip())
+                if _is_valid_article_image(u):
+                    return u
+    except Exception:
+        pass
+    return None
+
+
+def _enrich_article_media(art: NERISNewsArticle) -> None:
+    """Resolve real publisher URL and extract the exact article image."""
+    orig_url = art.source_url
+    if not orig_url:
+        return
+    if orig_url in _ARTICLE_MEDIA_CACHE:
+        resolved_url, img_url = _ARTICLE_MEDIA_CACHE[orig_url]
+        art.source_url = resolved_url
+        if img_url:
+            art.image_url = img_url
+            return
+
+    resolved_url = _resolve_google_news_url(orig_url)
+    img_url = _fetch_og_image(resolved_url)
+    if img_url:
+        _ARTICLE_MEDIA_CACHE[orig_url] = (resolved_url, img_url)
+        art.image_url = img_url
+    art.source_url = resolved_url
+
+
+def _extract_image_from_rss_item(item: ET.Element, article_url: str = "") -> Optional[str]:
+    """Extract the authentic article image URL from RSS media tags, HTML description, or og:image."""
+    # 1. Check media:content, media:thumbnail, enclosure
+    for elem in item.iter():
+        tag = elem.tag.lower()
+        if tag.endswith("content") or tag.endswith("thumbnail") or tag.endswith("enclosure"):
+            url = elem.attrib.get("url") or elem.attrib.get("href")
+            if url and url.startswith("http") and not url.endswith("512x512.png"):
+                return html.unescape(url)
+
+    # 2. Check <img> tags inside description or content:encoded
+    raw_xml = ET.tostring(item, encoding="unicode")
+    img_matches = re.findall(r'https?://[^\s"\'<>]+\.(?:jpg|jpeg|png|webp)(?:\?[^\s"\'<>]*)?', raw_xml, re.IGNORECASE)
+    for img in img_matches:
+        if "512x512.png" not in img and "gravatar" not in img and "emoji" not in img:
+            return html.unescape(img)
+
+    # 3. For direct publisher URLs (non-Google-News), fetch og:image from the article page
+    if article_url and article_url.startswith("http") and "news.google.com" not in article_url:
+        try:
+            req = urllib.request.Request(
+                article_url,
+                headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
+            )
+            with urllib.request.urlopen(req, timeout=3.5) as resp:
+                page_head = resp.read(65000).decode("utf-8", "ignore")
+                og = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', page_head, re.IGNORECASE)
+                if not og:
+                    og = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']', page_head, re.IGNORECASE)
+                if og:
+                    og_url = html.unescape(og.group(1).strip())
+                    if og_url.startswith("http") and "512x512.png" not in og_url:
+                        return og_url
+        except Exception:
+            pass
+
+    return None
+
+
+def _fetch_direct_publisher_feed(feed_cfg: Dict[str, str], retrieved_at: str) -> List[NERISNewsArticle]:
+    """Fetch authentic regional NER articles with their real article images from direct publisher RSS."""
+    fetched: List[NERISNewsArticle] = []
+    try:
+        req = urllib.request.Request(
+            feed_cfg["url"],
+            headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
+        )
+        with urllib.request.urlopen(req, timeout=5.0) as response:
+            xml_data = response.read()
+            root = ET.fromstring(xml_data)
+
+            for item in root.findall('.//item')[:8]:
+                clean_title = html.unescape(item.findtext('title', '')).strip()
+                if not clean_title:
+                    continue
+                link = item.findtext('link') or feed_cfg["url"]
+                pub_date = item.findtext('pubDate', retrieved_at)
+                description_raw = item.findtext('description', '')
+                clean_summary = re.sub(r'<[^>]+>', ' ', description_raw)
+                clean_summary = html.unescape(clean_summary).replace('\xa0', ' ').replace('&nbsp;', ' ')
+                clean_summary = re.sub(r'\s+', ' ', clean_summary).strip()
+                if len(clean_summary) > 260:
+                    clean_summary = clean_summary[:257] + "..."
+
+                matched_state = _detect_ner_state_strict(f"{clean_title} {clean_summary}")
+                if not matched_state:
+                    continue
+
+                image_url = _extract_image_from_rss_item(item, link)
+                if not image_url:
+                    continue
+
+                article = normalize_article_record(
+                    title=clean_title,
+                    summary=clean_summary or clean_title,
+                    source=feed_cfg["source"],
+                    source_url=link,
+                    published_at=pub_date,
+                    retrieved_at=retrieved_at,
+                    location=matched_state,
+                    image_url=image_url,
+                    is_demo=False,
+                    original_language="en",
+                    title_native=clean_title,
+                    summary_native=clean_summary or clean_title
+                )
+                fetched.append(article)
+    except Exception as err:
+        logger.warning(f"Direct publisher RSS error for '{feed_cfg['url']}': {err}")
+
+    return fetched
+
+
 def _fetch_single_topic(topic: Dict[str, str], retrieved_at: str) -> List[NERISNewsArticle]:
-    query_str = topic["query"]
+    query_str = f"{topic['query']} when:30d"
     encoded_query = urllib.parse.quote(query_str)
     hl = topic.get("hl", "en-IN")
     ceid = topic.get("ceid", "IN:en")
@@ -229,6 +476,12 @@ def _fetch_single_topic(topic: Dict[str, str], retrieved_at: str) -> List[NERISN
                 if len(clean_summary) < 15:
                     clean_summary = f"Regional disaster & logistics update published by {publisher_name} regarding {clean_title}."
 
+                matched_state = _detect_ner_state_strict(f"{clean_title} {clean_summary}")
+                if not matched_state:
+                    continue
+
+                image_url = _extract_image_from_rss_item(item, link)
+
                 article = normalize_article_record(
                     title=clean_title,
                     summary=clean_summary,
@@ -236,7 +489,8 @@ def _fetch_single_topic(topic: Dict[str, str], retrieved_at: str) -> List[NERISN
                     source_url=link,
                     published_at=pub_date,
                     retrieved_at=retrieved_at,
-                    location=topic["default_location"],
+                    location=matched_state,
+                    image_url=image_url,
                     is_demo=False,
                     original_language=lang_code,
                     title_native=clean_title,
@@ -263,8 +517,11 @@ class LiveRSSNewsProvider(BaseNewsProvider):
         seen_keys = set()
         articles: List[NERISNewsArticle] = []
 
-        # Run all topic RSS queries concurrently using asyncio.to_thread
-        tasks = [asyncio.to_thread(_fetch_single_topic, topic, retrieved_at) for topic in SEARCH_TOPICS]
+        # Run direct publisher feeds (with authentic article images) + Google News RSS queries concurrently
+        tasks = [
+            *[asyncio.to_thread(_fetch_direct_publisher_feed, feed, retrieved_at) for feed in DIRECT_PUBLISHER_FEEDS],
+            *[asyncio.to_thread(_fetch_single_topic, topic, retrieved_at) for topic in SEARCH_TOPICS]
+        ]
         results = await asyncio.gather(*tasks)
 
         for topic_articles in results:
@@ -272,12 +529,23 @@ class LiveRSSNewsProvider(BaseNewsProvider):
                 if art.id not in seen_keys:
                     seen_keys.add(art.id)
                     articles.append(art)
-                    # Persist normalized news article to AWS DynamoDB table ('ner_news_articles')
-                    try:
-                        from app.adapters.aws_dynamodb import get_dynamodb_adapter
-                        get_dynamodb_adapter().save_news_article(art.dict())
-                    except Exception as db_err:
-                        logger.warning(f"Failed to persist article '{art.id}' to DynamoDB: {db_err}")
+
+        # Concurrently resolve Google News links & extract exact og:image from each article (bounded concurrency)
+        needs_media = [art for art in articles if not art.image_url]
+        if needs_media:
+            sem = asyncio.Semaphore(6)
+            async def _bounded_enrich(a: NERISNewsArticle) -> None:
+                async with sem:
+                    await asyncio.to_thread(_enrich_article_media, a)
+            await asyncio.gather(*(_bounded_enrich(art) for art in needs_media))
+
+        for art in articles:
+            # Persist normalized news article to AWS DynamoDB table ('ner_news_articles')
+            try:
+                from app.adapters.aws_dynamodb import get_dynamodb_adapter
+                get_dynamodb_adapter().save_news_article(art.dict())
+            except Exception as db_err:
+                logger.warning(f"Failed to persist article '{art.id}' to DynamoDB: {db_err}")
 
         return articles
 
@@ -364,7 +632,7 @@ class NewsServiceManager:
         severity: Optional[str] = None,
         language: Optional[str] = None,
         q: Optional[str] = None,
-        sort_by: Optional[str] = "relevance",
+        sort_by: Optional[str] = "newest",
         force_demo: bool = False,
         force_refresh: bool = False
     ) -> Dict[str, Any]:

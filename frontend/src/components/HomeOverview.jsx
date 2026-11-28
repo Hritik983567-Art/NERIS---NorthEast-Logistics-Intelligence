@@ -58,29 +58,21 @@ import {
 
 // Basemap Tile Providers for Leaflet
 const BASEMAP_TILES = {
-  dark: {
-    id: 'dark',
-    name: 'Tactical Dark',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+  terrain: {
+    id: 'terrain',
+    name: '⛰️ Terrain',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
     subdomains: '',
-    maxZoom: 16,
-    attribution: '&copy; Esri, HERE, Garmin'
+    maxZoom: 18,
+    attribution: 'Tiles &copy; Esri, USGS, NOAA'
   },
   satellite: {
     id: 'satellite',
-    name: 'Satellite',
+    name: '🛰️ Satellite',
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     subdomains: '',
     maxZoom: 18,
     attribution: 'Tiles &copy; Esri, Maxar'
-  },
-  osm: {
-    id: 'osm',
-    name: 'OpenStreetMap',
-    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    subdomains: 'abc',
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap'
   }
 };
 
@@ -206,7 +198,10 @@ export const HomeOverview = () => {
     nerStates: nerStatesContext,
     stateFilter,
     setStateFilter,
-    sendTelemetryPing
+    sendTelemetryPing,
+    goBagChecklist,
+    setGoBagChecklist,
+    toggleGoBagItem
   } = useApp();
 
   const isCitizen = Boolean(
@@ -227,17 +222,29 @@ export const HomeOverview = () => {
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [audioProgress, setAudioProgress] = useState(0);
 
-  // Citizen checklist
-  const [goBagList, setGoBagList] = useState({
+  // Synchronized Citizen Go-Bag checklist across Home & Evacuation Center
+  const goBagList = goBagChecklist || {
     water: true,
     torch: true,
     meds: false,
     docs: true,
     food: false
-  });
+  };
+  const setGoBagList = (updater) => {
+    if (typeof updater === 'function') {
+      setGoBagChecklist((prev) => {
+        const next = updater(prev);
+        try { localStorage.setItem('neris_gobag_checklist', JSON.stringify(next)); } catch (e) {}
+        return next;
+      });
+    } else {
+      setGoBagChecklist(updater);
+      try { localStorage.setItem('neris_gobag_checklist', JSON.stringify(updater)); } catch (e) {}
+    }
+  };
 
   // Officer GIS Map & Workspace Controls
-  const [mapTileStyle, setMapTileStyle] = useState('dark'); // dark, satellite, osm
+  const [mapTileStyle, setMapTileStyle] = useState('terrain'); // terrain, satellite
   const [showBoundaries, setShowBoundaries] = useState(true);
   const [showStateBadges, setShowStateBadges] = useState(true);
   const [showCorridors, setShowCorridors] = useState(true);
@@ -732,56 +739,62 @@ export const HomeOverview = () => {
       {/* LEVEL 1: SLIM REGIONAL COMMAND OVERVIEW HEADER                     */}
       {/* ================================================================== */}
       <section
+        className="neris-section-container"
         style={{
-          background: 'rgba(10, 28, 22, 0.90)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          border: '1px solid rgba(16, 185, 129, 0.35)',
-          borderRadius: '16px',
-          padding: '14px 20px',
-          boxShadow: '0 8px 30px rgba(0, 0, 0, 0.5)',
+          background: '#EAF1E8',
+          border: '1px solid rgba(8, 43, 41, 0.12)',
+          borderRadius: '20px',
+          padding: '20px 24px',
+          boxShadow: '0 8px 30px rgba(0, 0, 0, 0.22)',
           display: 'flex',
           flexDirection: 'column',
-          gap: '12px'
+          gap: '14px',
+          color: '#082B29'
         }}
       >
-        {/* Top Header Row */}
+        {/* Top Header Card */}
         <div
+          className="soft-surface neris-card"
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: '14px'
+            gap: '14px',
+            background: '#F7F8F2',
+            padding: '16px 20px',
+            borderRadius: '16px',
+            border: '1px solid rgba(8, 43, 41, 0.10)',
+            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)'
           }}
         >
           {/* Identity & Status */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div
               style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '10px',
-                background: 'rgba(16, 185, 129, 0.15)',
-                border: '1.5px solid #20C9BD',
+                width: '42px',
+                height: '42px',
+                borderRadius: '12px',
+                background: 'rgba(40, 122, 69, 0.12)',
+                border: '1.5px solid #287A45',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#75E5D2',
-                boxShadow: '0 0 12px rgba(16, 185, 129, 0.3)'
+                color: '#287A45',
+                boxShadow: '0 2px 8px rgba(40, 122, 69, 0.2)'
               }}
             >
-              <ShieldAlert size={20} />
+              <ShieldAlert size={22} />
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <h1
                   style={{
-                    fontSize: '1.08rem',
+                    fontSize: '1.18rem',
                     fontWeight: 900,
-                    color: '#FFFFFF',
+                    color: '#082B29',
                     margin: 0,
-                    letterSpacing: '0.04em'
+                    letterSpacing: '-0.01em'
                   }}
                 >
                   NORTHEAST REGIONAL COMMAND CENTRE
@@ -803,8 +816,8 @@ export const HomeOverview = () => {
               </div>
               <p
                 style={{
-                  fontSize: '0.74rem',
-                  color: 'rgba(255, 255, 255, 0.65)',
+                  fontSize: '0.76rem',
+                  color: '#718477',
                   margin: '2px 0 0',
                   fontWeight: 600
                 }}
@@ -829,10 +842,11 @@ export const HomeOverview = () => {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '7px',
-                background: 'rgba(0, 0, 0, 0.32)',
+                background: '#FFFFFF',
                 padding: '6px 12px',
                 borderRadius: '10px',
-                border: '1px solid rgba(255, 255, 255, 0.1)'
+                border: '1px solid rgba(8, 43, 41, 0.10)',
+                boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)'
               }}
             >
               <span
@@ -841,12 +855,12 @@ export const HomeOverview = () => {
                   width: '8px',
                   height: '8px',
                   borderRadius: '50%',
-                  background: '#20C9BD',
-                  boxShadow: '0 0 8px #20C9BD',
+                  background: '#287A45',
+                  boxShadow: '0 0 8px #287A45',
                   animation: 'pulse 1.8s infinite'
                 }}
               />
-              <span style={{ color: '#75E5D2', fontWeight: 800 }}>SAT-7 RELAY ONLINE</span>
+              <span style={{ color: '#287A45', fontWeight: 800 }}>SAT-7 RELAY ONLINE</span>
             </div>
 
             <div
@@ -854,22 +868,23 @@ export const HomeOverview = () => {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '12px',
-                background: 'rgba(0, 0, 0, 0.28)',
+                background: '#FFFFFF',
                 padding: '6px 12px',
                 borderRadius: '10px',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                color: 'rgba(255, 255, 255, 0.85)'
+                border: '1px solid rgba(8, 43, 41, 0.10)',
+                color: '#082B29',
+                boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)'
               }}
             >
-              <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#38BDF8' }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#0284C7', fontWeight: 700 }}>
                 <Droplets size={13} /> 54 Basin Feeds
               </span>
-              <span style={{ color: 'rgba(255, 255, 255, 0.25)' }}>|</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#FBBF24' }}>
+              <span style={{ color: 'rgba(8, 43, 41, 0.20)' }}>|</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#D97706', fontWeight: 700 }}>
                 <Wind size={13} /> 14 km/h NE
               </span>
-              <span style={{ color: 'rgba(255, 255, 255, 0.25)' }}>|</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#75E5D2' }}>
+              <span style={{ color: 'rgba(8, 43, 41, 0.20)' }}>|</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#287A45', fontWeight: 700 }}>
                 <ShieldCheck size={13} /> 8/8 Hubs Sync
               </span>
             </div>
@@ -877,19 +892,21 @@ export const HomeOverview = () => {
             <button
               onClick={handleRefreshPulse}
               title="Refresh Telemetry Pulse"
+              aria-label="Refresh Telemetry Pulse"
               style={{
-                background: 'rgba(16, 185, 129, 0.16)',
-                border: '1px solid rgba(16, 185, 129, 0.4)',
+                background: '#287A45',
+                border: 'none',
                 borderRadius: '10px',
-                padding: '6px 12px',
-                color: '#75E5D2',
+                padding: '7px 14px',
+                color: '#FFFFFF',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
                 fontSize: '0.74rem',
                 fontWeight: 800,
-                transition: 'all 0.2s ease'
+                boxShadow: '0 2px 8px rgba(40, 122, 69, 0.3)',
+                transition: 'all 0.18s ease'
               }}
             >
               <RefreshCw size={12} className={isRefreshing ? 'spin-animation' : ''} />
@@ -900,33 +917,38 @@ export const HomeOverview = () => {
 
         {/* Bottom Filter & Warning Banner */}
         <div
+          className="soft-surface neris-card"
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '10px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-            paddingTop: '10px'
+            background: '#F7F8F2',
+            padding: '12px 18px',
+            borderRadius: '14px',
+            border: '1px solid rgba(8, 43, 41, 0.10)',
+            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)'
           }}
         >
           {/* Quick State Selector Pills */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflowX: 'auto', paddingBottom: '2px' }}>
-            <span style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.55)', fontWeight: 700, whiteSpace: 'nowrap' }}>
+            <span style={{ fontSize: '0.72rem', color: '#718477', fontWeight: 700, whiteSpace: 'nowrap' }}>
               Region Filter:
             </span>
             <button
               onClick={handleResetMapView}
               style={{
-                background: selectedStateId === 'all' ? '#20C9BD' : 'rgba(255, 255, 255, 0.08)',
-                color: selectedStateId === 'all' ? '#021619' : 'rgba(255, 255, 255, 0.85)',
-                border: `1px solid ${selectedStateId === 'all' ? '#20C9BD' : 'rgba(255, 255, 255, 0.14)'}`,
-                padding: '3px 10px',
+                background: selectedStateId === 'all' ? '#082B29' : '#FFFFFF',
+                color: selectedStateId === 'all' ? '#D6FB00' : '#082B29',
+                border: `1.5px solid ${selectedStateId === 'all' ? '#082B29' : 'rgba(8, 43, 41, 0.12)'}`,
+                padding: '4px 12px',
                 borderRadius: '9999px',
                 fontSize: '0.72rem',
                 fontWeight: 800,
                 cursor: 'pointer',
-                whiteSpace: 'nowrap'
+                whiteSpace: 'nowrap',
+                boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
               }}
             >
               All 8 NER States
@@ -939,15 +961,16 @@ export const HomeOverview = () => {
                   data-testid={`state-pill-${st.id}`}
                   onClick={() => handleSelectState(st)}
                   style={{
-                    background: isSelected ? 'rgba(16, 185, 129, 0.35)' : 'rgba(255, 255, 255, 0.06)',
-                    color: isSelected ? '#75E5D2' : 'rgba(255, 255, 255, 0.8)',
-                    border: `1px solid ${isSelected ? '#75E5D2' : 'rgba(255, 255, 255, 0.12)'}`,
-                    padding: '3px 9px',
+                    background: isSelected ? '#082B29' : '#FFFFFF',
+                    color: isSelected ? '#D6FB00' : '#082B29',
+                    border: `1.5px solid ${isSelected ? '#082B29' : 'rgba(8, 43, 41, 0.12)'}`,
+                    padding: '4px 10px',
                     borderRadius: '9999px',
                     fontSize: '0.70rem',
                     fontWeight: 700,
                     cursor: 'pointer',
-                    whiteSpace: 'nowrap'
+                    whiteSpace: 'nowrap',
+                    boxShadow: '0 2px 6px rgba(8, 43, 41, 0.04)'
                   }}
                 >
                   {st.name}
@@ -956,23 +979,23 @@ export const HomeOverview = () => {
             })}
           </div>
 
-          {/* Regional Alert Ticker */}
+          {/* Quick Warning Notice */}
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '8px',
+              gap: '6px',
               fontSize: '0.73rem',
-              color: '#FBBF24',
-              background: 'rgba(245, 158, 11, 0.12)',
-              border: '1px solid rgba(245, 158, 11, 0.3)',
+              color: '#92400E',
+              background: '#FEF3C7',
+              border: '1px solid #FDE68A',
               padding: '4px 10px',
               borderRadius: '8px'
             }}
           >
-            <AlertTriangle size={13} />
-            <span style={{ fontWeight: 700 }}>HIGH PRIORITY:</span>
-            <span style={{ color: 'rgba(255, 255, 255, 0.9)' }}>
+            <AlertTriangle size={13} color="#D97706" />
+            <span style={{ fontWeight: 800, color: '#B45309' }}>HIGH PRIORITY:</span>
+            <span style={{ color: '#92400E', fontWeight: 600 }}>
               Brahmaputra basin waterlogging & NH-2 Mao Gate cutoff. 2 convoys rerouted.
             </span>
           </div>
@@ -994,13 +1017,13 @@ export const HomeOverview = () => {
         <div
           style={{
             position: 'relative',
-            background: 'rgba(10, 28, 22, 0.92)',
+            background: '#04181B',
             backdropFilter: 'blur(20px)',
             WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid rgba(16, 185, 129, 0.4)',
+            border: '1.5px solid rgba(214, 251, 0, 0.22)',
             borderRadius: '20px',
             overflow: 'hidden',
-            boxShadow: '0 16px 45px rgba(0, 0, 0, 0.6)',
+            boxShadow: '0 16px 45px rgba(0, 0, 0, 0.65)',
             height: '560px',
             display: 'flex',
             flexDirection: 'column'
@@ -1138,10 +1161,20 @@ export const HomeOverview = () => {
 
               {/* Dynamic Basemap Layer */}
               <TileLayer
-                url={BASEMAP_TILES[mapTileStyle].url}
-                subdomains={BASEMAP_TILES[mapTileStyle].subdomains}
-                maxZoom={BASEMAP_TILES[mapTileStyle].maxZoom}
+                key={`home-basemap-${mapTileStyle}`}
+                url={BASEMAP_TILES[mapTileStyle]?.url || BASEMAP_TILES.terrain.url}
+                maxZoom={BASEMAP_TILES[mapTileStyle]?.maxZoom || 18}
+                detectRetina={true}
               />
+              {mapTileStyle === 'terrain' && (
+                <TileLayer
+                  key="home-terrain-hillshade"
+                  url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}"
+                  maxNativeZoom={13}
+                  maxZoom={18}
+                  opacity={0.42}
+                />
+              )}
 
               {/* 1. State Boundaries Polygons */}
               {showBoundaries &&
@@ -1202,11 +1235,24 @@ export const HomeOverview = () => {
                   );
                 })}
 
-              {/* 2. Major Transport Corridors */}
+              {/* 2. Major Transport Corridors (Live Incident Status) */}
               {showCorridors &&
                 majorCorridors.map((corr) => {
-                  const isBlocked = corr.status === 'blocked';
-                  const isCaution = corr.status === 'caution';
+                  const corrState = String(corr.state || '').toLowerCase().replace(' pradesh', '').trim();
+                  const corrId = String(corr.id || '').toLowerCase();
+                  const matchingLive = (incidents || []).filter((inc) => {
+                    const incState = String(inc.state || '').toLowerCase().replace(' pradesh', '').trim();
+                    const text = `${inc.title || ''} ${inc.locationName || ''} ${inc.description || ''}`.toLowerCase();
+                    return (corrId && text.includes(corrId)) || incState === corrState;
+                  });
+                  const directCritical = matchingLive.some((inc) => {
+                    const text = `${inc.title || ''} ${inc.locationName || ''} ${inc.description || ''}`.toLowerCase();
+                    return corrId && text.includes(corrId) && String(inc.severity).toUpperCase() === 'CRITICAL';
+                  });
+                  const liveStatus = matchingLive.length === 0 ? 'clear' : (directCritical ? 'blocked' : 'caution');
+                  const liveAlert = matchingLive.length > 0 ? `${matchingLive.length} live advisory/incident(s)` : 'Clear — No active hazards';
+                  const isBlocked = liveStatus === 'blocked';
+                  const isCaution = liveStatus === 'caution';
                   const strokeColor = isBlocked ? '#EF4444' : isCaution ? '#F59E0B' : '#20C9BD';
 
                   return (
@@ -1221,14 +1267,14 @@ export const HomeOverview = () => {
                       }}
                       eventHandlers={{
                         click: () => {
-                          setSelectedEntity({ type: 'corridor', data: corr });
+                          setSelectedEntity({ type: 'corridor', data: { ...corr, status: liveStatus, activeAlert: liveAlert } });
                         }
                       }}
                     >
                       <Tooltip sticky direction="top" opacity={0.95}>
                         <div style={{ fontSize: '11px', fontWeight: 800 }}>
                           <div>{corr.name}</div>
-                          <div style={{ color: strokeColor }}>Status: {corr.status.toUpperCase()} ({corr.activeAlert})</div>
+                          <div style={{ color: strokeColor }}>Status: {liveStatus.toUpperCase()} ({liveAlert})</div>
                         </div>
                       </Tooltip>
                     </Polyline>
@@ -1361,13 +1407,13 @@ export const HomeOverview = () => {
         {/* Right Side: Contextual Tactical Inspector */}
         <div
           style={{
-            background: 'rgba(10, 28, 22, 0.90)',
+            background: '#072428',
             backdropFilter: 'blur(20px)',
             WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid rgba(16, 185, 129, 0.35)',
+            border: '1.5px solid rgba(214, 251, 0, 0.22)',
             borderRadius: '20px',
             padding: '20px',
-            boxShadow: '0 16px 45px rgba(0, 0, 0, 0.5)',
+            boxShadow: '0 16px 45px rgba(0, 0, 0, 0.55)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -1406,7 +1452,7 @@ export const HomeOverview = () => {
                   <div style={{ fontSize: '1.15rem', fontWeight: 900, color: selectedEntity.data.color || '#20C9BD' }}>
                     {selectedEntity.data.name}
                   </div>
-                  <div style={{ fontSize: '0.74rem', color: 'rgba(255, 255, 255, 0.65)' }}>
+                  <div style={{ fontSize: '0.74rem', color: '#718477' }}>
                     Capital: {selectedEntity.data.capital || 'Regional SEOC Hub'}
                   </div>
                 </div>
@@ -1423,22 +1469,22 @@ export const HomeOverview = () => {
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Current Advisory:</span>
+                    <span style={{ color: '#718477' }}>Current Advisory:</span>
                     <span style={{ color: '#FBBF24', fontWeight: 700 }}>
                       {selectedEntity.data.advisory || 'Monsoon Surveillance'}
                     </span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Network Stability:</span>
+                    <span style={{ color: '#718477' }}>Network Stability:</span>
                     <span style={{ color: '#75E5D2', fontWeight: 700 }}>92% Operable</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>SDRF Readiness:</span>
+                    <span style={{ color: '#718477' }}>SDRF Readiness:</span>
                     <span style={{ color: '#FFFFFF', fontWeight: 700 }}>Battalion Pre-positioned</span>
                   </div>
                 </div>
 
-                <p style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.8)', margin: 0, lineHeight: 1.45 }}>
+                <p style={{ fontSize: '0.75rem', color: '#082B29', margin: 0, lineHeight: 1.45 }}>
                   State emergency coordination grid active. Satellite telemetry synched with State Disaster Management Authority.
                 </p>
               </div>
@@ -1467,17 +1513,17 @@ export const HomeOverview = () => {
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Operational Status:</span>
+                    <span style={{ color: '#718477' }}>Operational Status:</span>
                     <span style={{ color: selectedEntity.data.status === 'blocked' ? '#EF4444' : '#F59E0B', fontWeight: 800 }}>
                       {selectedEntity.data.status.toUpperCase()}
                     </span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Corridor Length:</span>
+                    <span style={{ color: '#718477' }}>Corridor Length:</span>
                     <span style={{ color: '#FFFFFF', fontWeight: 700 }}>{selectedEntity.data.lengthKm} km</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Active Alert:</span>
+                    <span style={{ color: '#718477' }}>Active Alert:</span>
                     <span style={{ color: '#F87171', fontWeight: 700 }}>{selectedEntity.data.activeAlert}</span>
                   </div>
                 </div>
@@ -1512,7 +1558,7 @@ export const HomeOverview = () => {
                   <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#38BDF8' }}>
                     {selectedEntity.data.name}
                   </div>
-                  <div style={{ fontSize: '0.74rem', color: 'rgba(255, 255, 255, 0.65)' }}>
+                  <div style={{ fontSize: '0.74rem', color: '#718477' }}>
                     {selectedEntity.data.station}
                   </div>
                 </div>
@@ -1529,21 +1575,21 @@ export const HomeOverview = () => {
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Current Gauge Level:</span>
+                    <span style={{ color: '#718477' }}>Current Gauge Level:</span>
                     <span style={{ color: selectedEntity.data.currentLevel >= selectedEntity.data.dangerLevel ? '#EF4444' : '#F59E0B', fontWeight: 800 }}>
                       {selectedEntity.data.currentLevel.toFixed(2)}m
                     </span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Danger Mark:</span>
+                    <span style={{ color: '#718477' }}>Danger Mark:</span>
                     <span style={{ color: '#FFFFFF', fontWeight: 700 }}>{selectedEntity.data.dangerLevel}m</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Discharge Rate:</span>
+                    <span style={{ color: '#718477' }}>Discharge Rate:</span>
                     <span style={{ color: '#38BDF8', fontWeight: 700 }}>{selectedEntity.data.trend}</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Status:</span>
+                    <span style={{ color: '#718477' }}>Status:</span>
                     <span style={{ color: '#FBBF24', fontWeight: 800 }}>{selectedEntity.data.status}</span>
                   </div>
                 </div>
@@ -1556,7 +1602,7 @@ export const HomeOverview = () => {
                   <div style={{ fontSize: '1.02rem', fontWeight: 900, color: '#EF4444' }}>
                     {selectedEntity.data.title}
                   </div>
-                  <div style={{ fontSize: '0.74rem', color: 'rgba(255, 255, 255, 0.65)' }}>
+                  <div style={{ fontSize: '0.74rem', color: '#718477' }}>
                     Location: {selectedEntity.data.locationName || selectedEntity.data.state}
                   </div>
                 </div>
@@ -1573,11 +1619,11 @@ export const HomeOverview = () => {
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Severity:</span>
+                    <span style={{ color: '#718477' }}>Severity:</span>
                     <span style={{ color: '#EF4444', fontWeight: 800 }}>{selectedEntity.data.severity}</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Reporter:</span>
+                    <span style={{ color: '#718477' }}>Reporter:</span>
                     <span style={{ color: '#FFFFFF', fontWeight: 700 }}>{selectedEntity.data.reporter || 'Field SDRF'}</span>
                   </div>
                   <div style={{ fontSize: '0.74rem', color: 'rgba(255, 255, 255, 0.85)', lineHeight: 1.4 }}>
@@ -1610,7 +1656,7 @@ export const HomeOverview = () => {
                   <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#06B6D4' }}>
                     Convoy {selectedEntity.data.id}
                   </div>
-                  <div style={{ fontSize: '0.74rem', color: 'rgba(255, 255, 255, 0.65)' }}>
+                  <div style={{ fontSize: '0.74rem', color: '#718477' }}>
                     Payload: {selectedEntity.data.payload}
                   </div>
                 </div>
@@ -1627,15 +1673,15 @@ export const HomeOverview = () => {
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Transit Speed:</span>
+                    <span style={{ color: '#718477' }}>Transit Speed:</span>
                     <span style={{ color: '#75E5D2', fontWeight: 800 }}>{selectedEntity.data.speedKm || 38} km/h</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Cold-Chain Temp:</span>
+                    <span style={{ color: '#718477' }}>Cold-Chain Temp:</span>
                     <span style={{ color: '#38BDF8', fontWeight: 800 }}>{selectedEntity.data.cargoTempC || 3.2}°C</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Destination:</span>
+                    <span style={{ color: '#718477' }}>Destination:</span>
                     <span style={{ color: '#FFFFFF', fontWeight: 700 }}>{selectedEntity.data.destination || 'Guwahati Hub'}</span>
                   </div>
                 </div>
@@ -1694,24 +1740,24 @@ export const HomeOverview = () => {
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Active Field Incidents:</span>
+                    <span style={{ color: '#718477' }}>Active Field Incidents:</span>
                     <span style={{ color: '#EF4444', fontWeight: 800 }}>{incidents?.length || 6} Critical/Active</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Convoys in Transit:</span>
+                    <span style={{ color: '#718477' }}>Convoys in Transit:</span>
                     <span style={{ color: '#06B6D4', fontWeight: 800 }}>{fleets?.length || 18} Tracked</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Inundated Corridors:</span>
+                    <span style={{ color: '#718477' }}>Inundated Corridors:</span>
                     <span style={{ color: '#F59E0B', fontWeight: 800 }}>NH-2 & NH-27</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Monitored Basins:</span>
+                    <span style={{ color: '#718477' }}>Monitored Basins:</span>
                     <span style={{ color: '#38BDF8', fontWeight: 800 }}>Brahmaputra, Barak, Teesta</span>
                   </div>
                 </div>
 
-                <p style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.75)', margin: 0, lineHeight: 1.45 }}>
+                <p style={{ fontSize: '0.75rem', color: '#718477', margin: 0, lineHeight: 1.45 }}>
                   Click any state polygon, corridor polyline, river station, or convoy marker to inspect tactical metrics and trigger actions.
                 </p>
               </div>
@@ -1747,20 +1793,30 @@ export const HomeOverview = () => {
       {/* ================================================================== */}
       {/* LEVEL 3: CONTEXTUAL REGIONAL INTELLIGENCE & 8-STATE THREAT MATRIX  */}
       {/* ================================================================== */}
-      <section>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+      <section
+        className="neris-section-container"
+        style={{
+          background: '#EAF1E8',
+          borderRadius: '20px',
+          padding: '22px 24px',
+          boxShadow: '0 8px 30px rgba(0, 0, 0, 0.22)',
+          border: '1px solid rgba(8, 43, 41, 0.12)',
+          color: '#082B29'
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
           <h2
             style={{
-              fontSize: '1.05rem',
+              fontSize: '1.12rem',
               fontWeight: 900,
-              color: '#FFFFFF',
+              color: '#082B29',
               margin: 0,
               display: 'flex',
               alignItems: 'center',
               gap: '8px'
             }}
           >
-            <Compass size={18} color="#20C9BD" />
+            <Compass size={18} color="#287A45" />
             <span>Northeast 8-State Threat Matrix</span>
             <span
               style={{
@@ -1768,15 +1824,15 @@ export const HomeOverview = () => {
                 fontWeight: 900,
                 padding: '2px 8px',
                 borderRadius: '12px',
-                background: 'rgba(52, 211, 153, 0.2)',
-                color: '#75E5D2',
-                border: '1px solid rgba(52, 211, 153, 0.4)'
+                background: '#EAF7EF',
+                color: '#287A45',
+                border: '1px solid #BBF7D0'
               }}
             >
               MAP SYNCED
             </span>
           </h2>
-          <span style={{ fontSize: '0.74rem', color: 'rgba(255, 255, 255, 0.65)' }}>
+          <span style={{ fontSize: '0.74rem', color: '#718477', fontWeight: 600 }}>
             Select state to fly map & inspect tactical telemetry
           </span>
         </div>
@@ -1786,7 +1842,7 @@ export const HomeOverview = () => {
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-            gap: '10px'
+            gap: '12px'
           }}
         >
           {sisterStatesData.map((st) => {
@@ -1796,27 +1852,24 @@ export const HomeOverview = () => {
                 key={st.id}
                 data-testid={`state-card-${st.id}`}
                 onClick={() => handleSelectState(st)}
+                className={`neris-card-interactive ${isSelected ? 'neris-card-selected' : ''}`}
                 style={{
-                  background: isSelected
-                    ? 'rgba(16, 185, 129, 0.28)'
-                    : 'rgba(10, 28, 22, 0.76)',
-                  backdropFilter: 'blur(16px)',
-                  WebkitBackdropFilter: 'blur(16px)',
-                  border: `1.5px solid ${isSelected ? '#75E5D2' : 'rgba(255, 255, 255, 0.12)'}`,
+                  background: isSelected ? '#082B29' : '#F7F8F2',
+                  border: isSelected ? '1.5px solid #082B29' : '1px solid rgba(8, 43, 41, 0.10)',
                   borderRadius: '14px',
                   padding: '12px 14px',
                   cursor: 'pointer',
-                  transition: 'all 0.2s ease',
+                  transition: 'all 0.18s ease',
                   boxShadow: isSelected
-                    ? '0 6px 22px rgba(52, 211, 153, 0.3)'
-                    : '0 4px 14px rgba(0, 0, 0, 0.3)',
+                    ? '0 6px 20px rgba(8, 43, 41, 0.25)'
+                    : '0 4px 14px rgba(8, 43, 41, 0.05)',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '6px'
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.88rem', fontWeight: 900, color: isSelected ? '#75E5D2' : '#FFFFFF' }}>
+                  <span style={{ fontSize: '0.88rem', fontWeight: 900, color: isSelected ? '#D6FB00' : '#082B29' }}>
                     {st.name}
                   </span>
                   <span
@@ -1825,24 +1878,25 @@ export const HomeOverview = () => {
                       fontWeight: 800,
                       padding: '1px 6px',
                       borderRadius: '8px',
-                      background: `${st.color}25`,
-                      color: st.color
+                      background: `${st.color}20`,
+                      color: st.color,
+                      border: `1px solid ${st.color}44`
                     }}
                   >
                     {st.riskPct}%
                   </span>
                 </div>
 
-                <div style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.88)', fontWeight: 700 }}>
+                <div style={{ fontSize: '0.70rem', color: isSelected ? '#EAF1E8' : '#287A45', fontWeight: 700 }}>
                   {st.hazard}
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.65rem', color: 'rgba(255, 255, 255, 0.65)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.68rem', color: isSelected ? '#BAC8BE' : '#718477' }}>
                   <span>{st.temp}</span>
                   <span>{st.rain}</span>
                 </div>
 
-                <div style={{ fontSize: '0.62rem', color: 'rgba(255, 255, 255, 0.5)', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '4px', marginTop: '2px' }}>
+                <div style={{ fontSize: '0.64rem', color: isSelected ? '#BAC8BE' : '#718477', borderTop: isSelected ? '1px solid rgba(255,255,255,0.1)' : '1px solid rgba(8, 43, 41, 0.08)', paddingTop: '4px', marginTop: '2px' }}>
                   {st.corridor}
                 </div>
               </div>
@@ -1855,32 +1909,39 @@ export const HomeOverview = () => {
       {/* LEVEL 4: ENVIRONMENTAL MONITORING (AI RISK & RIVER HYDROGRAPHS)    */}
       {/* ================================================================== */}
       <section
+        className="neris-section-container"
         style={{
+          background: '#EAF1E8',
+          borderRadius: '20px',
+          padding: '24px',
+          boxShadow: '0 8px 30px rgba(0, 0, 0, 0.22)',
+          border: '1px solid rgba(8, 43, 41, 0.12)',
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-          gap: '20px'
+          gap: '20px',
+          color: '#082B29'
         }}
       >
         {/* Left: Northeast Composite AI Risk Barometer */}
         <div
+          className="soft-surface neris-card"
           style={{
-            background: 'rgba(10, 28, 22, 0.88)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            border: `1px solid ${currentScenario.color}55`,
+            background: '#F7F8F2',
+            border: '1px solid rgba(8, 43, 41, 0.10)',
             borderRadius: '18px',
             padding: '20px 22px',
-            boxShadow: `0 12px 36px ${currentScenario.glow}`,
+            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            gap: '16px'
+            gap: '16px',
+            color: '#082B29'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Activity size={18} color={currentScenario.color} />
-              <h3 style={{ fontSize: '0.98rem', fontWeight: 900, color: '#FFFFFF', margin: 0 }}>
+              <Activity size={18} color="#287A45" />
+              <h3 style={{ fontSize: '1.02rem', fontWeight: 900, color: '#082B29', margin: 0 }}>
                 Northeast Composite AI Risk Index
               </h3>
             </div>
@@ -1935,10 +1996,10 @@ export const HomeOverview = () => {
                   textAlign: 'center'
                 }}
               >
-                <span style={{ fontSize: '1.8rem', fontWeight: 900, color: '#FFFFFF', lineHeight: 1 }}>
+                <span style={{ fontSize: '1.8rem', fontWeight: 900, color: '#082B29', lineHeight: 1 }}>
                   {currentScenario.score}
                 </span>
-                <span style={{ fontSize: '0.62rem', color: 'rgba(255, 255, 255, 0.65)', fontWeight: 700 }}>
+                <span style={{ fontSize: '0.62rem', color: '#718477', fontWeight: 700 }}>
                   / 100 RISK
                 </span>
               </div>
@@ -1946,28 +2007,28 @@ export const HomeOverview = () => {
 
             {/* Description & Simulation Switcher */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <p style={{ fontSize: '0.80rem', color: 'rgba(255, 255, 255, 0.88)', margin: 0, lineHeight: 1.45 }}>
+              <p style={{ fontSize: '0.80rem', color: '#082B29', margin: 0, lineHeight: 1.45 }}>
                 {currentScenario.description}
               </p>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
-                <span style={{ fontSize: '0.68rem', color: 'rgba(255, 255, 255, 0.55)', fontWeight: 600 }}>
+                <span style={{ fontSize: '0.68rem', color: '#718477', fontWeight: 600 }}>
                   Simulate:
                 </span>
                 {[
-                  { id: 'nominal', label: 'Nominal (28)', color: '#20C9BD' },
-                  { id: 'monsoon', label: 'Monsoon (68)', color: '#F59E0B' },
-                  { id: 'critical', label: 'Critical (91)', color: '#EF4444' }
+                  { id: 'nominal', label: 'Nominal (28)', color: '#287A45' },
+                  { id: 'monsoon', label: 'Monsoon (68)', color: '#D97706' },
+                  { id: 'critical', label: 'Critical (91)', color: '#DC2626' }
                 ].map((sc) => (
                   <button
                     key={sc.id}
                     onClick={() => setSimulationScenario(sc.id)}
                     style={{
-                      background: simulationScenario === sc.id ? `${sc.color}33` : 'rgba(255, 255, 255, 0.06)',
-                      border: `1px solid ${simulationScenario === sc.id ? sc.color : 'rgba(255, 255, 255, 0.15)'}`,
+                      background: simulationScenario === sc.id ? `${sc.color}22` : '#FFFFFF',
+                      border: `1px solid ${simulationScenario === sc.id ? sc.color : 'rgba(8, 43, 41, 0.15)'}`,
                       borderRadius: '8px',
                       padding: '3px 8px',
-                      color: simulationScenario === sc.id ? sc.color : 'rgba(255, 255, 255, 0.75)',
+                      color: simulationScenario === sc.id ? sc.color : '#082B29',
                       fontSize: '0.68rem',
                       fontWeight: 700,
                       cursor: 'pointer'
@@ -1986,63 +2047,63 @@ export const HomeOverview = () => {
               display: 'grid',
               gridTemplateColumns: 'repeat(2, 1fr)',
               gap: '10px',
-              background: 'rgba(0, 0, 0, 0.28)',
+              background: '#EAF1E8',
               borderRadius: '14px',
               padding: '12px 14px',
-              border: '1px solid rgba(255, 255, 255, 0.08)'
+              border: '1px solid rgba(8, 43, 41, 0.10)'
             }}
           >
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#38BDF8', fontSize: '0.70rem', fontWeight: 700 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#0284C7', fontSize: '0.70rem', fontWeight: 700 }}>
                 <Droplets size={12} /> River Surcharge
               </div>
-              <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#FFFFFF' }}>{currentScenario.surcharge}</div>
-              <div style={{ fontSize: '0.62rem', color: 'rgba(255, 255, 255, 0.6)' }}>Above Danger Mark</div>
+              <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#082B29' }}>{currentScenario.surcharge}</div>
+              <div style={{ fontSize: '0.62rem', color: '#718477' }}>Above Danger Mark</div>
             </div>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#F97316', fontSize: '0.70rem', fontWeight: 700 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#EA580C', fontSize: '0.70rem', fontWeight: 700 }}>
                 <Activity size={12} /> Landslide Risk
               </div>
-              <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#FFFFFF' }}>{currentScenario.landslideProb}</div>
-              <div style={{ fontSize: '0.62rem', color: 'rgba(255, 255, 255, 0.6)' }}>Dima Hasao & Sela Pass</div>
+              <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#082B29' }}>{currentScenario.landslideProb}</div>
+              <div style={{ fontSize: '0.62rem', color: '#718477' }}>Dima Hasao & Sela Pass</div>
             </div>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#75E5D2', fontSize: '0.70rem', fontWeight: 700 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#287A45', fontSize: '0.70rem', fontWeight: 700 }}>
                 <Compass size={12} /> Passability
               </div>
-              <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#FFFFFF' }}>{currentScenario.passability}</div>
-              <div style={{ fontSize: '0.62rem', color: 'rgba(255, 255, 255, 0.6)' }}>NH-27 & NH-10 Operable</div>
+              <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#082B29' }}>{currentScenario.passability}</div>
+              <div style={{ fontSize: '0.62rem', color: '#718477' }}>NH-27 & NH-10 Operable</div>
             </div>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#A78BFA', fontSize: '0.70rem', fontWeight: 700 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#7C3AED', fontSize: '0.70rem', fontWeight: 700 }}>
                 <ShieldCheck size={12} /> SDRF Readiness
               </div>
-              <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#FFFFFF' }}>8 SDRF Bases</div>
-              <div style={{ fontSize: '0.62rem', color: 'rgba(255, 255, 255, 0.6)' }}>Pre-Positioned Boats</div>
+              <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#082B29' }}>8 SDRF Bases</div>
+              <div style={{ fontSize: '0.62rem', color: '#718477' }}>Pre-Positioned Boats</div>
             </div>
           </div>
         </div>
 
         {/* Right: Live River Hydrograph Barometer */}
         <div
+          className="soft-surface neris-card"
           style={{
-            background: 'rgba(10, 28, 22, 0.88)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid rgba(56, 189, 248, 0.35)',
+            background: '#F7F8F2',
+            border: '1px solid rgba(8, 43, 41, 0.10)',
             borderRadius: '18px',
             padding: '20px 22px',
-            boxShadow: '0 12px 36px rgba(0, 0, 0, 0.45)',
+            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            gap: '14px'
+            gap: '14px',
+            color: '#082B29'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Droplets size={18} color="#38BDF8" />
-              <h3 style={{ fontSize: '0.98rem', fontWeight: 900, color: '#FFFFFF', margin: 0 }}>
+              <Droplets size={18} color="#0284C7" />
+              <h3 style={{ fontSize: '1.02rem', fontWeight: 900, color: '#082B29', margin: 0 }}>
                 Live River Hydrograph Barometer
               </h3>
             </div>
@@ -2113,7 +2174,7 @@ export const HomeOverview = () => {
                     />
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px', fontSize: '0.64rem', color: 'rgba(255, 255, 255, 0.6)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px', fontSize: '0.64rem', color: '#718477' }}>
                     <span>{river.station}</span>
                     <span>{river.trend}</span>
                   </div>
@@ -2128,24 +2189,24 @@ export const HomeOverview = () => {
       {/* LEVEL 5: OPERATIONAL TACTICAL INTELLIGENCE HUB                     */}
       {/* ================================================================== */}
       <section
+        className="neris-section-container"
         style={{
-          background: 'rgba(10, 28, 22, 0.88)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          border: '1px solid rgba(16, 185, 129, 0.35)',
+          background: '#EAF1E8',
           borderRadius: '20px',
-          padding: '20px 24px',
-          boxShadow: '0 12px 35px rgba(0, 0, 0, 0.45)'
+          padding: '22px 24px',
+          boxShadow: '0 8px 30px rgba(0, 0, 0, 0.22)',
+          border: '1px solid rgba(8, 43, 41, 0.12)',
+          color: '#082B29'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Sparkles size={20} color="#20C9BD" />
-            <h3 style={{ fontSize: '1.02rem', fontWeight: 900, color: '#FFFFFF', margin: 0 }}>
+            <Sparkles size={20} color="#287A45" />
+            <h3 style={{ fontSize: '1.12rem', fontWeight: 900, color: '#082B29', margin: 0 }}>
               Officer Tactical Operations Hub
             </h3>
           </div>
-          <span style={{ fontSize: '0.74rem', color: 'rgba(255, 255, 255, 0.65)' }}>
+          <span style={{ fontSize: '0.74rem', color: '#718477', fontWeight: 600 }}>
             Real-time Command & Telemetry Actions
           </span>
         </div>
@@ -2160,8 +2221,9 @@ export const HomeOverview = () => {
           {/* 1. Convoy Telemetry Pulse */}
           <div
             style={{
-              background: 'rgba(6, 182, 212, 0.14)',
-              border: '1px solid rgba(6, 182, 212, 0.35)',
+              background: '#F7F8F2',
+              border: '1px solid rgba(8, 43, 41, 0.10)',
+              boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
               borderRadius: '16px',
               padding: '16px 18px',
               display: 'flex',
@@ -2175,10 +2237,10 @@ export const HomeOverview = () => {
                 <Truck size={18} />
                 <span>Convoy Telemetry Pulse</span>
               </div>
-              <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#FFFFFF' }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#082B29' }}>
                 {fleets?.[0]?.id || 'NER-MED-8041'} (Vaccines)
               </div>
-              <p style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.75)', margin: '2px 0 0' }}>
+              <p style={{ fontSize: '0.72rem', color: '#718477', margin: '2px 0 0' }}>
                 Speed: {fleets?.[0]?.speedKm || 38} km/h • Cold Chain: {fleets?.[0]?.cargoTempC || 3.2}°C
               </p>
             </div>
@@ -2235,10 +2297,10 @@ export const HomeOverview = () => {
                 <Navigation size={18} />
                 <span>AI Dijkstra Rerouter</span>
               </div>
-              <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#FFFFFF' }}>
+              <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#082B29' }}>
                 NH-27 Dima Hasao Bypass
               </div>
-              <p style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.75)', margin: '2px 0 0' }}>
+              <p style={{ fontSize: '0.72rem', color: '#718477', margin: '2px 0 0' }}>
                 Risk reduction: -42% hazard avoidance via Lumding route
               </p>
             </div>
@@ -2284,10 +2346,10 @@ export const HomeOverview = () => {
                 <AlertTriangle size={18} />
                 <span>Field Incident Dispatch</span>
               </div>
-              <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#FFFFFF' }}>
+              <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#082B29' }}>
                 {offlineQueue?.length || 0} Reports Queued / {incidents?.length || 5} Active
               </div>
-              <p style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.75)', margin: '2px 0 0' }}>
+              <p style={{ fontSize: '0.72rem', color: '#718477', margin: '2px 0 0' }}>
                 IndexedDB offline sync ready for zero-network conditions
               </p>
             </div>
@@ -2328,10 +2390,10 @@ export const HomeOverview = () => {
                 <Bell size={18} />
                 <span>CAP Emergency Alert</span>
               </div>
-              <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#FFFFFF' }}>
+              <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#082B29' }}>
                 State-Wide Push Notification
               </div>
-              <p style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.75)', margin: '2px 0 0' }}>
+              <p style={{ fontSize: '0.72rem', color: '#718477', margin: '2px 0 0' }}>
                 Issue priority CAP alert to all 8 Northeast state portals
               </p>
             </div>
@@ -2360,33 +2422,40 @@ export const HomeOverview = () => {
       {/* LEVEL 6: COMMUNICATIONS & COMMAND ACCESS                           */}
       {/* ================================================================== */}
       <section
+        className="neris-section-container"
         style={{
+          background: '#EAF1E8',
+          borderRadius: '20px',
+          padding: '24px',
+          boxShadow: '0 8px 30px rgba(0, 0, 0, 0.22)',
+          border: '1px solid rgba(8, 43, 41, 0.12)',
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-          gap: '20px'
+          gap: '20px',
+          color: '#082B29'
         }}
       >
         {/* Multilingual AI Voice Broadcast */}
         <div
+          className="soft-surface neris-card"
           style={{
-            background: 'rgba(10, 28, 22, 0.88)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid rgba(168, 85, 247, 0.35)',
+            background: '#F7F8F2',
+            border: '1px solid rgba(8, 43, 41, 0.10)',
             borderRadius: '18px',
             padding: '20px 22px',
-            boxShadow: '0 12px 35px rgba(0, 0, 0, 0.45)',
+            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            gap: '14px'
+            gap: '14px',
+            color: '#082B29'
           }}
         >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Volume2 size={18} color="#C084FC" />
-                <h3 style={{ fontSize: '0.98rem', fontWeight: 900, color: '#FFFFFF', margin: 0 }}>
+                <Volume2 size={18} color="#287A45" />
+                <h3 style={{ fontSize: '1.02rem', fontWeight: 900, color: '#082B29', margin: 0 }}>
                   NERIS AI Voice Broadcast
                 </h3>
               </div>
@@ -2404,7 +2473,7 @@ export const HomeOverview = () => {
               </span>
             </div>
 
-            <p style={{ fontSize: '0.78rem', color: 'rgba(255, 255, 255, 0.8)', margin: '0 0 12px', lineHeight: 1.4 }}>
+            <p style={{ fontSize: '0.78rem', color: '#082B29', margin: '0 0 12px', lineHeight: 1.4 }}>
               Multilingual emergency audio advisory designed for low-bandwidth and offline voice alerts across the North-East.
             </p>
 
@@ -2421,11 +2490,11 @@ export const HomeOverview = () => {
                     }
                   }}
                   style={{
-                    background: selectedVoiceLang === key ? 'rgba(192, 132, 252, 0.28)' : 'rgba(255, 255, 255, 0.07)',
-                    border: `1px solid ${selectedVoiceLang === key ? '#C084FC' : 'rgba(255, 255, 255, 0.14)'}`,
+                    background: selectedVoiceLang === key ? '#287A45' : '#FFFFFF',
+                    border: `1px solid ${selectedVoiceLang === key ? '#287A45' : 'rgba(8, 43, 41, 0.15)'}`,
                     borderRadius: '8px',
                     padding: '4px 10px',
-                    color: selectedVoiceLang === key ? '#FFFFFF' : 'rgba(255, 255, 255, 0.75)',
+                    color: selectedVoiceLang === key ? '#FFFFFF' : '#082B29',
                     fontSize: '0.72rem',
                     fontWeight: 700,
                     cursor: 'pointer'
@@ -2439,12 +2508,12 @@ export const HomeOverview = () => {
             {/* Script preview */}
             <div
               style={{
-                background: 'rgba(0, 0, 0, 0.3)',
+                background: '#EAF1E8',
                 padding: '12px 14px',
                 borderRadius: '12px',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                border: '1px solid rgba(8, 43, 41, 0.10)',
                 fontSize: '0.75rem',
-                color: 'rgba(255, 255, 255, 0.9)',
+                color: '#082B29',
                 lineHeight: 1.45,
                 minHeight: '60px'
               }}
@@ -2550,7 +2619,7 @@ export const HomeOverview = () => {
               </span>
             </div>
 
-            <p style={{ fontSize: '0.78rem', color: 'rgba(255, 255, 255, 0.75)', margin: '0 0 12px', lineHeight: 1.4 }}>
+            <p style={{ fontSize: '0.78rem', color: '#718477', margin: '0 0 12px', lineHeight: 1.4 }}>
               Direct launcher to specialized operational consoles across Northeast Emergency Management.
             </p>
 

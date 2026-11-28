@@ -452,30 +452,44 @@ export const AlertCenter = () => {
           margin: '0 auto',
           display: 'flex',
           flexDirection: 'column',
-          gap: '20px',
-          backgroundColor: '#EAF1E8',
-          color: '#082B29',
+          gap: '24px',
+          backgroundColor: 'transparent',
+          color: '#F7F8F2',
           fontFamily: "'Inter', sans-serif"
         }}
       >
         {/* ============================================================== */}
-        {/* 1. COMPACT HEADER                                              */}
+        {/* SECTION 1: CONTROLS & FILTERS CONTAINER                        */}
         {/* ============================================================== */}
-        <header
-          className="soft-surface"
+        <section
+          className="neris-section-container"
           style={{
-            padding: '20px 24px',
+            background: '#EAF1E8',
+            borderRadius: '20px',
+            padding: '22px 24px',
+            boxShadow: '0 8px 30px rgba(0, 0, 0, 0.22)',
+            border: '1px solid rgba(8, 43, 41, 0.12)',
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '16px',
-            background: '#F7F8F2',
-            borderRadius: '16px',
-            boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
-            border: '1px solid rgba(8, 43, 41, 0.10)'
+            flexDirection: 'column',
+            gap: '16px'
           }}
         >
+          {/* 1. COMPACT HEADER */}
+          <header
+            className="soft-surface neris-card"
+            style={{
+              padding: '20px 24px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '16px',
+              background: '#F7F8F2',
+              borderRadius: '16px',
+              boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+              border: '1px solid rgba(8, 43, 41, 0.10)'
+            }}
+          >
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <div
               className="soft-well"
@@ -518,6 +532,7 @@ export const AlertCenter = () => {
                     color: categoryCounts.CRITICAL > 0 ? '#B91C1C' : '#287A45',
                     border: `1px solid ${categoryCounts.CRITICAL > 0 ? '#FECACA' : '#BBF7D0'}`
                   }}
+                  aria-live="polite"
                 >
                   {combinedAlerts.length} Active {combinedAlerts.length === 1 ? 'Alert' : 'Alerts'}
                 </span>
@@ -579,90 +594,152 @@ export const AlertCenter = () => {
         </header>
 
         {/* ============================================================== */}
-        {/* 2. COMPACT CATEGORY NAVIGATION TOOLBAR                         */}
+        {/* 2. CONSOLIDATED FILTER & DISCOVERY DOCK                        */}
         {/* ============================================================== */}
         <div
+          className="soft-surface neris-card"
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            flexWrap: 'wrap'
-          }}
-        >
-          {[
-            { id: 'ALL', label: 'All', count: categoryCounts.ALL },
-            { id: 'CRITICAL', label: 'Critical', count: categoryCounts.CRITICAL, isCritical: true },
-            { id: 'FLOOD', label: 'Floods & Rivers', count: categoryCounts.FLOOD },
-            { id: 'HIGHWAY', label: 'Road Closures', count: categoryCounts.HIGHWAY },
-            { id: 'HEALTH', label: 'Health', count: categoryCounts.HEALTH },
-            { id: 'WEATHER', label: 'Weather', count: categoryCounts.WEATHER }
-          ].map((cat) => {
-            const isSelected = citizenFilter === cat.id;
-            return (
-              <button
-                key={cat.id}
-                onClick={() => setCitizenFilter(cat.id)}
-                className={`neris-card-interactive ${isSelected ? 'neris-card-selected' : ''}`}
-                style={{
-                  padding: '7px 14px',
-                  borderRadius: '12px',
-                  fontSize: '0.78rem',
-                  fontWeight: 800,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  transition: 'all 0.18s ease',
-                  background: isSelected ? (cat.isCritical ? '#DC2626' : '#082B29') : '#FFFFFF',
-                  color: isSelected ? (cat.isCritical ? '#FFFFFF' : '#D6FB00') : '#082B29',
-                  border: isSelected
-                    ? `1.5px solid ${cat.isCritical ? '#DC2626' : '#082B29'}`
-                    : '1px solid rgba(8, 43, 41, 0.10)',
-                  boxShadow: isSelected
-                    ? '0 2px 8px rgba(8, 43, 41, 0.15)'
-                    : '0 2px 8px rgba(8, 43, 41, 0.04)'
-                }}
-              >
-                <span>{cat.label}</span>
-                <span
-                  style={{
-                    fontSize: '0.68rem',
-                    fontWeight: 800,
-                    padding: '1px 6px',
-                    borderRadius: '9999px',
-                    background: isSelected
-                      ? (cat.isCritical ? 'rgba(255, 255, 255, 0.25)' : 'rgba(214, 251, 0, 0.25)')
-                      : '#F7F8F2',
-                    color: isSelected
-                      ? (cat.isCritical ? '#FFFFFF' : '#D6FB00')
-                      : '#718477'
-                  }}
-                >
-                  {cat.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* ============================================================== */}
-        {/* 3. INTEGRATED SEARCH & FILTER TOOLBAR                          */}
-        {/* ============================================================== */}
-        <div
-          className="soft-surface"
-          style={{
-            padding: '12px 16px',
+            padding: '16px 20px',
             background: '#F7F8F2',
             borderRadius: '16px',
             boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
             border: '1px solid rgba(8, 43, 41, 0.10)',
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '12px'
+            flexDirection: 'column',
+            gap: '14px'
           }}
         >
+          {/* Category & Severity Navigation Dock */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {/* Category Navigation Pills */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                flexWrap: 'wrap'
+              }}
+              role="toolbar"
+              aria-label="Filter alerts by hazard category"
+            >
+              {[
+                { id: 'ALL', label: 'All Categories', count: categoryCounts.ALL },
+                { id: 'CRITICAL', label: 'Critical Only', count: categoryCounts.CRITICAL, isCritical: true },
+                { id: 'FLOOD', label: 'Floods & Rivers', count: categoryCounts.FLOOD },
+                { id: 'HIGHWAY', label: 'Road Closures', count: categoryCounts.HIGHWAY },
+                { id: 'HEALTH', label: 'Health', count: categoryCounts.HEALTH },
+                { id: 'WEATHER', label: 'Weather', count: categoryCounts.WEATHER }
+              ].map((cat) => {
+                const isSelected = citizenFilter === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    onClick={() => setCitizenFilter(cat.id)}
+                    aria-label={`Category ${cat.label}, ${cat.count} alerts`}
+                    className={`neris-card-interactive ${isSelected ? 'neris-card-selected' : ''}`}
+                    style={{
+                      padding: '7px 14px',
+                      borderRadius: '12px',
+                      fontSize: '0.78rem',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      transition: 'all 0.18s ease',
+                      background: isSelected ? (cat.isCritical ? '#DC2626' : '#082B29') : '#FFFFFF',
+                      color: isSelected ? (cat.isCritical ? '#FFFFFF' : '#D6FB00') : '#082B29',
+                      border: isSelected
+                        ? `1.5px solid ${cat.isCritical ? '#DC2626' : '#082B29'}`
+                        : '1px solid rgba(8, 43, 41, 0.10)',
+                      boxShadow: isSelected
+                        ? '0 2px 8px rgba(8, 43, 41, 0.15)'
+                        : '0 2px 8px rgba(8, 43, 41, 0.04)'
+                    }}
+                  >
+                    <span>{cat.label}</span>
+                    <span
+                      style={{
+                        fontSize: '0.68rem',
+                        fontWeight: 800,
+                        padding: '1px 6px',
+                        borderRadius: '9999px',
+                        background: isSelected
+                          ? (cat.isCritical ? 'rgba(255, 255, 255, 0.25)' : 'rgba(214, 251, 0, 0.25)')
+                          : '#F7F8F2',
+                        color: isSelected
+                          ? (cat.isCritical ? '#FFFFFF' : '#D6FB00')
+                          : '#718477'
+                      }}
+                    >
+                      {cat.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Consolidated Severity Filter Sub-Row */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                flexWrap: 'wrap',
+                paddingTop: '6px'
+              }}
+              role="toolbar"
+              aria-label="Filter alerts by severity level"
+            >
+              <span style={{ fontSize: '0.70rem', fontWeight: 800, color: '#718477', textTransform: 'uppercase', letterSpacing: '0.05em', marginRight: '4px' }}>
+                Severity:
+              </span>
+              {[
+                { id: 'ALL', label: 'All Severities' },
+                { id: 'CRITICAL', label: 'Critical / Red', color: '#DC2626' },
+                { id: 'WARNING', label: 'Warning / Caution', color: '#EA580C' },
+                { id: 'ADVISORY', label: 'Advisory / Watch', color: '#287A45' }
+              ].map((sev) => {
+                const isSelected = citizenSeverityFilter === sev.id;
+                return (
+                  <button
+                    key={sev.id}
+                    onClick={() => setCitizenSeverityFilter(sev.id)}
+                    aria-label={`Severity filter ${sev.label}`}
+                    style={{
+                      padding: '5px 12px',
+                      borderRadius: '8px',
+                      fontSize: '0.74rem',
+                      fontWeight: isSelected ? 800 : 600,
+                      cursor: 'pointer',
+                      border: isSelected
+                        ? `1.5px solid ${sev.color || '#082B29'}`
+                        : '1px solid rgba(8, 43, 41, 0.10)',
+                      background: isSelected ? (sev.color ? `${sev.color}18` : '#082B29') : '#FFFFFF',
+                      color: isSelected ? (sev.color || '#D6FB00') : '#718477',
+                      transition: 'all 0.15s ease',
+                      boxShadow: isSelected ? '0 1px 4px rgba(8, 43, 41, 0.08)' : 'none'
+                    }}
+                  >
+                    {sev.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Integrated Search & Severity Bar */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '12px',
+              borderTop: '1px solid rgba(8, 43, 41, 0.08)',
+              paddingTop: '12px'
+            }}
+          >
           {/* Location / Agency / Keyword Search Box */}
           <div
             className="soft-well"
@@ -716,35 +793,8 @@ export const AlertCenter = () => {
             )}
           </div>
 
-          {/* Controls: Severity Filter & Reset */}
+          {/* Controls: Reset & Quick Actions */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#718477', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                Severity:
-              </span>
-              <select
-                value={citizenSeverityFilter}
-                onChange={(e) => setCitizenSeverityFilter(e.target.value)}
-                style={{
-                  background: '#FFFFFF',
-                  border: '1px solid rgba(8, 43, 41, 0.10)',
-                  borderRadius: '10px',
-                  padding: '6px 12px',
-                  fontSize: '0.76rem',
-                  fontWeight: 700,
-                  color: '#082B29',
-                  outline: 'none',
-                  boxShadow: '0 2px 8px rgba(8, 43, 41, 0.04)',
-                  cursor: 'pointer'
-                }}
-              >
-                <option value="ALL">All Severities</option>
-                <option value="CRITICAL">Critical / Red Alert</option>
-                <option value="WARNING">Warning / Caution</option>
-                <option value="ADVISORY">Advisory / Watch</option>
-              </select>
-            </div>
-
             {(citizenSearch || citizenFilter !== 'ALL' || citizenSeverityFilter !== 'ALL') && (
               <button
                 onClick={() => {
@@ -754,25 +804,60 @@ export const AlertCenter = () => {
                 }}
                 className="soft-button"
                 style={{
-                  padding: '6px 12px',
+                  padding: '7px 14px',
                   borderRadius: '10px',
-                  fontSize: '0.72rem',
+                  fontSize: '0.74rem',
                   fontWeight: 700,
                   color: '#DC2626',
                   background: '#FEF2F2',
                   border: '1px solid #FECACA',
-                  cursor: 'pointer'
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px'
                 }}
               >
-                Clear Filters
+                <X size={13} />
+                <span>Reset Filters</span>
               </button>
             )}
           </div>
         </div>
+      </div>
+    </section>
 
-        {/* ============================================================== */}
-        {/* 4. ALERTS FEED LIST                                            */}
-        {/* ============================================================== */}
+      {/* Screen Reader Live Region for Updates */}
+      <div aria-live="polite" className="sr-only" style={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>
+        Showing {totalMatchingAlerts} emergency dispatches on page {safeCitizenCurrentPage} of {citizenTotalPages}. Category: {citizenFilter}, Severity: {citizenSeverityFilter}.
+      </div>
+
+      {/* ============================================================== */}
+      {/* SECTION 2: ALERTS FEED & PAGINATION CONTAINER                  */}
+      {/* ============================================================== */}
+      <section
+        className="neris-section-container"
+        style={{
+          background: '#EAF1E8',
+          borderRadius: '20px',
+          padding: '24px',
+          boxShadow: '0 8px 30px rgba(0, 0, 0, 0.22)',
+          border: '1px solid rgba(8, 43, 41, 0.12)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '18px'
+        }}
+      >
+        {/* Total results subheader */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '4px' }}>
+          <span style={{ fontSize: '0.80rem', fontWeight: 800, color: '#082B29' }}>
+            Showing {startItemIndex + 1}–{endItemIndex} of {totalMatchingAlerts} Dispatches
+          </span>
+          <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#718477' }}>
+            Sorted by Severity &amp; Priority
+          </span>
+        </div>
+
+        {/* 4. ALERTS FEED LIST */}
         {filteredCitizenAlerts.length === 0 ? (
           <div
             className="soft-well"
@@ -1025,7 +1110,7 @@ export const AlertCenter = () => {
                     <button
                       onClick={() => toggleAcknowledge(item.id)}
                       style={{
-                        background: isAck ? '#EAF7EF' : '#FFFFFF',
+                        background: isAck ? '#EAF1E8' : '#FFFFFF',
                         border: `1.5px solid ${isAck ? '#287A45' : 'rgba(8, 43, 41, 0.15)'}`,
                         borderRadius: '10px',
                         padding: '7px 14px',
@@ -1188,6 +1273,7 @@ export const AlertCenter = () => {
             </nav>
           </div>
         )}
+        </section>
       </div>
     );
   }
@@ -1576,12 +1662,12 @@ export const AlertCenter = () => {
                 width: '38px',
                 height: '38px',
                 borderRadius: '50%',
-                background: 'rgba(34, 211, 238, 0.12)',
-                border: '1.5px solid rgba(34, 211, 238, 0.45)',
+                background: 'rgba(214, 251, 0, 0.12)',
+                border: '1.5px solid rgba(214, 251, 0, 0.45)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#22D3EE'
+                color: '#D6FB00'
               }}
             >
               <Radio size={20} />
@@ -1622,7 +1708,7 @@ export const AlertCenter = () => {
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <span style={{ fontSize: '0.74rem', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '5px' }}>
-              <RotateCcw size={13} color="#22D3EE" /> Updated: Just now
+              <RotateCcw size={13} color="#D6FB00" /> Updated: Just now
             </span>
           </div>
         </div>
@@ -1736,11 +1822,11 @@ export const AlertCenter = () => {
                   width: '34px',
                   height: '34px',
                   borderRadius: '8px',
-                  background: 'rgba(6, 182, 212, 0.18)',
+                  background: 'rgba(214, 251, 0, 0.14)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#22D3EE'
+                  color: '#D6FB00'
                 }}
               >
                 <Activity size={18} />
@@ -1754,7 +1840,7 @@ export const AlertCenter = () => {
             </div>
             {/* Sparkline curve */}
             <svg width="68" height="24" viewBox="0 0 68 24" fill="none">
-              <path d="M2 14 C 12 18, 20 6, 32 14 C 44 20, 52 4, 66 10" stroke="#22D3EE" strokeWidth="2.2" strokeLinecap="round" />
+              <path d="M2 14 C 12 18, 20 6, 32 14 C 44 20, 52 4, 66 10" stroke="#D6FB00" strokeWidth="2.2" strokeLinecap="round" />
             </svg>
           </div>
 
@@ -1834,17 +1920,17 @@ export const AlertCenter = () => {
                   padding: '7px 14px',
                   borderRadius: '8px',
                   background: isTabActive
-                    ? 'linear-gradient(135deg, rgba(34, 211, 238, 0.16) 0%, rgba(4, 22, 24, 0.92) 100%)'
+                    ? 'linear-gradient(135deg, rgba(214, 251, 0, 0.16) 0%, rgba(4, 22, 24, 0.92) 100%)'
                     : 'rgba(4, 22, 24, 0.90)',
                   backdropFilter: 'blur(14px)',
                   WebkitBackdropFilter: 'blur(14px)',
-                  border: `1px solid ${isTabActive ? '#22D3EE' : 'rgba(255, 255, 255, 0.1)'}`,
-                  color: isTabActive ? '#22D3EE' : '#CBD5E1',
+                  border: `1px solid ${isTabActive ? '#D6FB00' : 'rgba(255, 255, 255, 0.1)'}`,
+                  color: isTabActive ? '#D6FB00' : '#CBD5E1',
                   fontSize: '0.78rem',
                   fontWeight: 700,
                   cursor: 'pointer',
                   transition: 'all 0.2s ease',
-                  boxShadow: isTabActive ? '0 0 14px rgba(34, 211, 238, 0.22)' : '0 2px 8px rgba(0, 0, 0, 0.25)'
+                  boxShadow: isTabActive ? '0 0 14px rgba(214, 251, 0, 0.22)' : '0 2px 8px rgba(0, 0, 0, 0.25)'
                 }}
               >
                 <Icon size={14} />
@@ -1891,7 +1977,7 @@ export const AlertCenter = () => {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <ListFilter size={16} color="#22D3EE" />
+              <ListFilter size={16} color="#D6FB00" />
               <h2 style={{ fontSize: '0.95rem', fontWeight: 800, color: '#FFFFFF', margin: 0 }}>
                 Alert Feed
               </h2>
@@ -1914,7 +2000,7 @@ export const AlertCenter = () => {
                         padding: '3px 10px',
                         borderRadius: '4px',
                         border: 'none',
-                        background: isSel ? '#06B6D4' : 'transparent',
+                        background: isSel ? '#287A45' : 'transparent',
                         color: isSel ? '#FFFFFF' : '#94A3B8',
                         fontSize: '0.7rem',
                         fontWeight: 700,
@@ -2100,7 +2186,7 @@ export const AlertCenter = () => {
                 const isAckLoading = actionInProgress[item.id] === 'ack';
                 const isResLoading = actionInProgress[item.id] === 'res';
 
-                const accentColor = isResolved ? '#10B981' : isCritical ? '#EF4444' : isHigh ? '#F59E0B' : '#06B6D4';
+                const accentColor = isResolved ? '#10B981' : isCritical ? '#EF4444' : isHigh ? '#F59E0B' : '#D6FB00';
 
                 return (
                   <div
@@ -2108,7 +2194,7 @@ export const AlertCenter = () => {
                     onClick={() => toggleAccordion(item.id)}
                     style={{
                       background: isExpanded ? 'rgba(9, 38, 40, 0.95)' : 'rgba(8, 30, 32, 0.72)',
-                      border: `1px solid ${isExpanded ? 'rgba(34, 211, 238, 0.35)' : 'rgba(255, 255, 255, 0.07)'}`,
+                      border: `1px solid ${isExpanded ? 'rgba(214, 251, 0, 0.35)' : 'rgba(255, 255, 255, 0.07)'}`,
                       borderLeft: `3px solid ${accentColor}`,
                       borderRadius: '8px',
                       padding: '8px 12px',
@@ -2130,9 +2216,9 @@ export const AlertCenter = () => {
                               letterSpacing: '0.4px',
                               padding: '1px 6px',
                               borderRadius: '4px',
-                              background: isCritical ? 'rgba(239, 68, 68, 0.16)' : isHigh ? 'rgba(245, 158, 11, 0.16)' : 'rgba(34, 211, 238, 0.14)',
-                              color: isCritical ? '#F87171' : isHigh ? '#FBBF24' : '#22D3EE',
-                              border: `1px solid ${isCritical ? 'rgba(239, 68, 68, 0.32)' : isHigh ? 'rgba(245, 158, 11, 0.32)' : 'rgba(34, 211, 238, 0.28)'}`,
+                              background: isCritical ? 'rgba(239, 68, 68, 0.16)' : isHigh ? 'rgba(245, 158, 11, 0.16)' : 'rgba(214, 251, 0, 0.14)',
+                              color: isCritical ? '#F87171' : isHigh ? '#FBBF24' : '#D6FB00',
+                              border: `1px solid ${isCritical ? 'rgba(239, 68, 68, 0.32)' : isHigh ? 'rgba(245, 158, 11, 0.32)' : 'rgba(214, 251, 0, 0.28)'}`,
                               flexShrink: 0
                             }}
                           >
@@ -2298,7 +2384,7 @@ export const AlertCenter = () => {
                           {/* Reference ID */}
                           <div>
                             <span style={{ color: '#64748B', fontSize: '0.68rem', display: 'block' }}>Reference ID</span>
-                            <span style={{ color: '#22D3EE', fontWeight: 700, fontSize: '0.74rem' }}>{item.incidentId}</span>
+                            <span style={{ color: '#D6FB00', fontWeight: 700, fontSize: '0.74rem' }}>{item.incidentId}</span>
                           </div>
 
                           {/* Exact Timestamp */}
@@ -2392,11 +2478,11 @@ export const AlertCenter = () => {
                               setActiveTab('map');
                             }}
                             style={{
-                              background: 'rgba(34, 211, 238, 0.12)',
-                              border: '1px solid rgba(34, 211, 238, 0.35)',
+                              background: 'rgba(214, 251, 0, 0.12)',
+                              border: '1px solid rgba(214, 251, 0, 0.35)',
                               borderRadius: '5px',
                               padding: '4px 10px',
-                              color: '#22D3EE',
+                              color: '#D6FB00',
                               fontSize: '0.72rem',
                               fontWeight: 700,
                               cursor: 'pointer',
@@ -2474,9 +2560,9 @@ export const AlertCenter = () => {
                       width: '26px',
                       height: '26px',
                       borderRadius: '4px',
-                      border: isCur ? '1px solid #22D3EE' : '1px solid rgba(255, 255, 255, 0.1)',
-                      background: isCur ? '#06B6D4' : 'rgba(0, 0, 0, 0.3)',
-                      color: isCur ? '#000000' : '#CBD5E1',
+                      border: isCur ? '1px solid #D6FB00' : '1px solid rgba(255, 255, 255, 0.1)',
+                      background: isCur ? '#287A45' : 'rgba(0, 0, 0, 0.3)',
+                      color: isCur ? '#FFFFFF' : '#CBD5E1',
                       fontWeight: isCur ? 800 : 500,
                       cursor: 'pointer',
                       fontSize: '0.74rem'
@@ -2689,11 +2775,11 @@ export const AlertCenter = () => {
                   width: '28px',
                   height: '28px',
                   borderRadius: '6px',
-                  background: `${currentStatement.badgeColor || '#22D3EE'}22`,
+                  background: `${currentStatement.badgeColor || '#D6FB00'}22`,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: currentStatement.badgeColor || '#22D3EE'
+                  color: currentStatement.badgeColor || '#D6FB00'
                 }}
               >
                 <Snowflake size={16} />
@@ -2726,8 +2812,8 @@ export const AlertCenter = () => {
                   fontWeight: 800,
                   padding: '2px 7px',
                   borderRadius: '4px',
-                  background: 'rgba(34, 211, 238, 0.12)',
-                  color: '#22D3EE'
+                  background: 'rgba(214, 251, 0, 0.12)',
+                  color: '#D6FB00'
                 }}
               >
                 Cold-chain
@@ -2773,7 +2859,7 @@ export const AlertCenter = () => {
           >
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Send size={16} color="#22D3EE" />
+              <Send size={16} color="#D6FB00" />
               <h3 style={{ fontSize: '0.9rem', fontWeight: 800, color: '#FFFFFF', margin: 0 }}>
                 Advisory Dispatch
               </h3>

@@ -83,29 +83,54 @@
   --status-blocked: var(--color-error);
 
   /* ==========================================================================
-     NERIS OPERATIONAL & CITIZEN DESIGN SYSTEM TOKENS (FINAL BRAND PALETTE)
-     - Electric Lime:       #D6FB00 (48% Dominant Accent)
-     - Soft Sage Green:     #EAF1E8 (20% Operational Background)
-     - Deep Forest Green:   #082B29 (12% Headings & Primary Text)
-     - Natural Forest Green:#287A45 (10% Semantic Active/Success)
-     - Warm Ivory:          #F7F8F2 (10% Card Surface)
-     - Muted Sage Grey:     #718477 (Secondary/Metadata)
+     NERIS OPERATIONAL & CITIZEN DESIGN SYSTEM TOKENS (3-TIER BRAND PALETTE)
+     - Tier 1: Main Application Canvas: Deep Forest Green #082B29
+     - Tier 2: Large Content Sections:  Soft Sage Green   #EAF1E8
+     - Tier 3: Individual Cards:        Warm Ivory        #F7F8F2
+     - Highlights & Active Indicators:  Electric Lime     #D6FB00
+     - Buttons & Primary Actions:       Natural Forest    #287A45
+     - Dark Surface Supporting Meta:    Muted Sage Light  #BAC8BE
+     - Light Surface Supporting Text:   Muted Sage Grey   #718477
      ========================================================================== */
+  --neris-canvas-bg: #082B29;
+  --neris-section-bg: #EAF1E8;
+  --neris-surface-card: #F7F8F2;
+  --neris-surface-nested: #FFFFFF;
+
   --neris-electric-lime: #D6FB00;
   --neris-electric-lime-hover: #C2E400;
   --neris-soft-sage: #EAF1E8;
   --neris-deep-forest: #082B29;
   --neris-forest-green: #287A45;
+  --neris-forest-green-hover: #206337;
   --neris-warm-ivory: #F7F8F2;
   --neris-muted-sage: #718477;
-  --neris-surface-nested: #FFFFFF;
+  --neris-muted-sage-light: #BAC8BE;
 
-  --neris-bg-page: #EAF1E8;
-  --neris-surface-card: #F7F8F2;
+  --neris-bg-page: #082B29;
   --neris-card-border: rgba(8, 43, 41, 0.10);
   --neris-card-border-hover: rgba(8, 43, 41, 0.22);
   --neris-card-shadow: 0 5px 18px rgba(8, 43, 41, 0.08);
   --neris-card-shadow-hover: 0 8px 24px rgba(8, 43, 41, 0.12);
+  --neris-section-border: rgba(8, 43, 41, 0.12);
+  --neris-section-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
+
+  /* Dark Surface Typography (on Deep Forest Green #082B29 canvas) */
+  --neris-dark-text-primary: #F7F8F2;
+  --neris-dark-text-secondary: #EAF1E8;
+  --neris-dark-text-muted: #BAC8BE;
+  --neris-dark-accent: #D6FB00;
+
+  /* Light Surface Typography (on Soft Sage #EAF1E8 sections & Warm Ivory #F7F8F2 cards) */
+  --neris-light-text-primary: #082B29;
+  --neris-light-text-secondary: #718477;
+  --neris-light-text-muted: #718477;
+
+  /* Primary Buttons & Interactive States */
+  --neris-btn-primary: #287A45;
+  --neris-btn-primary-hover: #206337;
+  --neris-btn-accent: #D6FB00;
+  --neris-btn-accent-hover: #C2E400;
 
   --neris-text-primary: #082B29;
   --neris-text-muted: #718477;
@@ -445,9 +470,9 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-  box-shadow: var(--focus-ring);
+  outline: 2px solid #D6FB00 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 10px rgba(214, 251, 0, 0.45) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -497,21 +522,30 @@ body {
   position: relative;
 }
 
-/* Light Soft UI Mode for Citizen Home, News, and Alert Center */
+/* 3-Tier Operational Dashboard Architecture:
+   Tier 1: Canvas: Deep Forest Green #082B29
+   Tier 2: Content Sections: Soft Sage Green #EAF1E8
+   Tier 3: Individual Cards: Warm Ivory #F7F8F2
+   Active & Highlights: Electric Lime #D6FB00
+   Buttons: Natural Forest Green #287A45
+*/
 .app-wrapper.citizen-home-mode,
 .app-wrapper.citizen-news-mode,
 .app-wrapper.citizen-alerts-mode,
-.app-wrapper.citizen-mode {
-  background: var(--neris-bg-page, #EAF1E8) !important;
-  background-image: none !important;
+.app-wrapper.citizen-mode,
+.app-wrapper.officer-mode {
+  background: var(--neris-canvas-bg, #082B29) !important;
+  background-image: radial-gradient(circle at 50% 6%, #0e3d3a 0%, #082B29 80%) !important;
+  background-attachment: fixed !important;
 }
 
 .app-wrapper.citizen-home-mode .main-content,
 .app-wrapper.citizen-news-mode .main-content,
 .app-wrapper.citizen-alerts-mode .main-content,
-.app-wrapper.citizen-mode .main-content {
-  background: var(--neris-bg-page, #EAF1E8) !important;
-  color: var(--neris-text-primary, #082B29) !important;
+.app-wrapper.citizen-mode .main-content,
+.app-wrapper.officer-mode .main-content {
+  background: transparent !important;
+  color: var(--neris-dark-text-primary, #F7F8F2) !important;
   padding: 0 !important;
 }
 
@@ -520,8 +554,118 @@ body {
 .app-wrapper.sidebar-collapsed.citizen-alerts-mode .citizen-alert-hub,
 .app-wrapper.sidebar-collapsed.citizen-mode .citizen-portal-canvas,
 .app-wrapper.sidebar-collapsed.citizen-mode .evacuation-container,
-.app-wrapper.sidebar-collapsed.citizen-mode .citizen-sos-container {
+.app-wrapper.sidebar-collapsed.citizen-mode .citizen-sos-container,
+.app-wrapper.sidebar-collapsed.officer-mode .officer-command-center-container {
   padding-left: 36px !important;
+}
+
+/* Officer Operations Centre & Tactical Viewports */
+.officer-command-center-container {
+  padding: 20px 24px 40px;
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  color: var(--neris-dark-text-primary, #F7F8F2);
+  transition: padding-left 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tactical-viewport {
+  background: #04181B !important;
+  border: 1px solid rgba(214, 251, 0, 0.20) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45) !important;
+}
+
+.tactical-card {
+  background: #072428 !important;
+  border: 1px solid rgba(214, 251, 0, 0.22) !important;
+  border-radius: 12px !important;
+  color: #E5F5F2 !important;
+}
+
+/* ==========================================================================
+   OFFICER OPERATIONS CENTRE: OPTION A 3-TIER BRAND PALETTE
+   Canvas: Deep Forest Green #082B29
+   Sections: Soft Sage Green #EAF1E8
+   Cards: Warm Ivory #F7F8F2
+   Tactical Viewports: Deep Tactical Canvas #04181B
+   ========================================================================== */
+.app-wrapper.officer-mode .planner-grid,
+.app-wrapper.officer-mode .vehicle-tracker-container,
+.app-wrapper.officer-mode .analytics-container {
+  padding: 16px 20px;
+}
+
+.app-wrapper.officer-mode .glass-panel,
+.app-wrapper.officer-mode .stat-box,
+.app-wrapper.officer-mode .item-card,
+.app-wrapper.officer-mode .login-card-container,
+.app-wrapper.officer-mode .vehicle-tracker-inspector,
+.app-wrapper.officer-mode .vehicle-tracker-sidebar {
+  background: var(--neris-card-surface, #F7F8F2) !important;
+  color: var(--neris-light-text-primary, #082B29) !important;
+  border: 1px solid var(--neris-card-border, rgba(8, 43, 41, 0.10)) !important;
+  box-shadow: var(--neris-card-shadow, 0 5px 18px rgba(8, 43, 41, 0.08)) !important;
+  border-radius: 16px !important;
+}
+
+.app-wrapper.officer-mode .section-title,
+.app-wrapper.officer-mode .glass-panel h1,
+.app-wrapper.officer-mode .glass-panel h2,
+.app-wrapper.officer-mode .glass-panel h3,
+.app-wrapper.officer-mode .item-card-title {
+  color: var(--neris-light-text-primary, #082B29) !important;
+}
+
+.app-wrapper.officer-mode .form-label {
+  color: var(--neris-light-text-primary, #082B29) !important;
+  font-weight: 700 !important;
+}
+
+.app-wrapper.officer-mode .form-input,
+.app-wrapper.officer-mode select,
+.app-wrapper.officer-mode input {
+  background: #FFFFFF !important;
+  color: var(--neris-light-text-primary, #082B29) !important;
+  border: 1px solid rgba(8, 43, 41, 0.12) !important;
+  border-radius: 10px !important;
+}
+
+.app-wrapper.officer-mode .btn-primary {
+  background: var(--neris-btn-primary-bg, #287A45) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 10px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 2px 8px rgba(40, 122, 69, 0.3) !important;
+}
+
+.app-wrapper.officer-mode .btn-primary:hover {
+  background: var(--neris-btn-primary-hover, #206337) !important;
+}
+
+/* Tactical GIS map stays dark tactical */
+.app-wrapper.officer-mode .leaflet-container,
+.app-wrapper.officer-mode .map-container-box,
+.app-wrapper.officer-mode .tactical-viewport {
+  background: #04181B !important;
+}
+
+/* Tier 2: Large Content Section Containers (Soft Sage Green #EAF1E8) */
+.neris-section-container,
+.citizen-section-surface {
+  background: var(--neris-section-bg, #EAF1E8) !important;
+  border-radius: 20px !important;
+  padding: 24px !important;
+  border: 1px solid var(--neris-section-border, rgba(8, 43, 41, 0.12)) !important;
+  box-shadow: var(--neris-section-shadow, 0 8px 30px rgba(0, 0, 0, 0.22)) !important;
+  color: var(--neris-light-text-primary, #082B29) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 18px !important;
+  position: relative !important;
 }
 
 /* Responsive Grid Adapters for Citizen Home (Image 7 & 8 Alignment) */
@@ -552,46 +696,101 @@ body {
   }
 }
 
-/* NERIS Refined Card & Surface System (Brand Palette) */
+/* Tier 3: Individual Cards (Warm Ivory #F7F8F2) */
 .soft-surface,
 .neris-card {
-  background: var(--neris-surface-card, #F7F8F2);
-  border-radius: 16px;
-  box-shadow: var(--neris-card-shadow, 0 5px 18px rgba(8, 43, 41, 0.08));
-  border: 1px solid var(--neris-card-border, rgba(8, 43, 41, 0.10));
-  color: var(--neris-text-primary, #082B29);
+  background: var(--neris-surface-card, #F7F8F2) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--neris-card-shadow, 0 5px 18px rgba(8, 43, 41, 0.08)) !important;
+  border: 1px solid var(--neris-card-border, rgba(8, 43, 41, 0.10)) !important;
+  color: var(--neris-light-text-primary, #082B29) !important;
 }
 
 .soft-well,
 .neris-card-nested {
-  background: var(--neris-surface-nested, #FFFFFF);
-  border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(8, 43, 41, 0.04);
-  border: 1px solid rgba(8, 43, 41, 0.08);
-  color: var(--neris-text-primary, #082B29);
+  background: var(--neris-surface-nested, #FFFFFF) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 2px 8px rgba(8, 43, 41, 0.04) !important;
+  border: 1px solid rgba(8, 43, 41, 0.08) !important;
+  color: var(--neris-light-text-primary, #082B29) !important;
 }
 
 /* Interactive Card Elevation (Only on Interactive Elements) */
 .neris-card-interactive {
-  transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 220ms cubic-bezier(0.4, 0, 0.2, 1), border-color 220ms ease;
-  cursor: pointer;
+  transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 220ms cubic-bezier(0.4, 0, 0.2, 1), border-color 220ms ease !important;
+  cursor: pointer !important;
 }
 
 .neris-card-interactive:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--neris-card-shadow-hover, 0 8px 24px rgba(8, 43, 41, 0.12));
-  border-color: var(--neris-card-border-hover, rgba(8, 43, 41, 0.22));
+  transform: translateY(-2px) !important;
+  box-shadow: var(--neris-card-shadow-hover, 0 8px 24px rgba(8, 43, 41, 0.12)) !important;
+  border-color: var(--neris-card-border-hover, rgba(8, 43, 41, 0.22)) !important;
 }
 
 /* Selected or Highlighted State with Electric Lime Accent */
 .neris-card-selected {
   border-color: var(--neris-electric-lime, #D6FB00) !important;
-  box-shadow: 0 0 0 2px rgba(214, 251, 0, 0.45), 0 5px 18px rgba(8, 43, 41, 0.08) !important;
+  box-shadow: 0 0 0 2px rgba(214, 251, 0, 0.55), 0 5px 18px rgba(8, 43, 41, 0.08) !important;
 }
 
+/* Primary Buttons: Natural Forest Green #287A45 */
+.neris-btn-primary,
+.soft-button-primary {
+  padding: 0.65rem 1.25rem;
+  border-radius: 12px;
+  background: var(--neris-btn-primary, #287A45) !important;
+  color: #FFFFFF !important;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 2px 8px rgba(40, 122, 69, 0.25);
+  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.neris-btn-primary:hover,
+.soft-button-primary:hover {
+  background: var(--neris-btn-primary-hover, #206337) !important;
+  box-shadow: 0 4px 14px rgba(40, 122, 69, 0.40);
+  transform: translateY(-1px);
+}
+
+.neris-btn-primary:active,
+.soft-button-primary:active {
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+  transform: none;
+}
+
+/* Accent Buttons: Electric Lime #D6FB00 */
+.neris-btn-accent {
+  padding: 0.65rem 1.25rem;
+  border-radius: 12px;
+  background: var(--neris-electric-lime, #D6FB00) !important;
+  color: #082B29 !important;
+  font-weight: 800;
+  border: none !important;
+  box-shadow: 0 2px 10px rgba(214, 251, 0, 0.30);
+  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.neris-btn-accent:hover {
+  background: var(--neris-electric-lime-hover, #C2E400) !important;
+  box-shadow: 0 4px 16px rgba(214, 251, 0, 0.50);
+  transform: translateY(-1px);
+}
+
+/* Neutral Soft Button */
 .soft-button {
   padding: 0.65rem 1.25rem;
-  border: 1px solid rgba(8, 43, 41, 0.10);
+  border: 1px solid rgba(8, 43, 41, 0.12);
   border-radius: 12px;
   background: #FFFFFF;
   color: var(--neris-text-primary, #082B29);
@@ -603,7 +802,7 @@ body {
 
 .soft-button:hover {
   box-shadow: 0 4px 14px rgba(8, 43, 41, 0.08);
-  border-color: rgba(8, 43, 41, 0.20);
+  border-color: rgba(8, 43, 41, 0.22);
   transform: translateY(-1px);
 }
 
@@ -615,6 +814,39 @@ body {
 .soft-button:focus-visible {
   outline: 2px solid var(--neris-electric-lime, #D6FB00);
   outline-offset: 2px;
+}
+
+/* Typography on Dark Surfaces (Canvas #082B29) */
+.neris-dark-title {
+  color: var(--neris-dark-text-primary, #F7F8F2) !important;
+  font-weight: 800 !important;
+}
+
+.neris-dark-subtitle {
+  color: var(--neris-dark-text-secondary, #EAF1E8) !important;
+}
+
+.neris-dark-meta {
+  color: var(--neris-dark-text-muted, #BAC8BE) !important;
+}
+
+.neris-dark-highlight {
+  color: var(--neris-dark-accent, #D6FB00) !important;
+}
+
+/* Universal Visible Focus and Static Card Guard */
+.citizen-mode button:focus-visible,
+.citizen-mode input:focus-visible,
+.citizen-mode select:focus-visible,
+.citizen-mode textarea:focus-visible,
+.citizen-mode a:focus-visible {
+  outline: 2px solid var(--neris-electric-lime, #D6FB00) !important;
+  outline-offset: 2px !important;
+}
+
+.neris-card:not(.neris-card-interactive) {
+  cursor: default !important;
+  transform: none !important;
 }
 
 .tabular-nums {
@@ -1858,6 +2090,17 @@ textarea.form-input {
 }
 
 @media (max-width: 1024px) {
+  .planner-grid {
+    grid-template-columns: 1fr !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .sidebar-panel {
+    height: auto !important;
+    max-height: 480px !important;
+  }
+
   .vehicle-tracker-container {
     height: auto !important;
     overflow-y: auto !important;
@@ -2084,5 +2327,97 @@ textarea.form-input {
   .neris-hero-headline-container p {
     font-size: 0.72rem !important;
     letter-spacing: 0.18em !important;
+  }
+}
+
+/* ==========================================================================
+   3D COMMAND CENTRE RESPONSIVE RULES
+   ========================================================================== */
+@media (max-width: 1200px) {
+  .neris-nav-subtitle {
+    display: none !important;
+  }
+}
+
+@media (max-width: 992px) {
+  .neris-nav-center-pills {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .neris-camera-toolbar {
+    display: none !important;
+  }
+  .neris-top-nav-bar {
+    margin: 0 10px !important;
+    padding: 6px 12px !important;
+  }
+  .neris-nav-system-status {
+    display: none !important;
+  }
+  .neris-operational-dock {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 10px !important;
+  }
+  .dock-metric-secondary {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   GIS MAP RESPONSIVE LAYOUT (MOBILE, TABLET & WEB)
+   ========================================================================== */
+.gis-map-card {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+.gis-map-canvas {
+  height: 560px;
+}
+
+.gis-state-pills {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.gis-state-pills::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .gis-widescreen-wrapper {
+    padding: 14px 16px !important;
+    gap: 16px !important;
+  }
+  .gis-map-canvas {
+    height: 450px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .gis-widescreen-wrapper {
+    padding: 10px !important;
+    gap: 12px !important;
+  }
+  .gis-map-card {
+    border-radius: 14px !important;
+  }
+  .gis-controls-bar {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+  .gis-map-canvas {
+    height: 360px !important;
+  }
+  .gis-legend-bar {
+    padding: 8px 10px !important;
+    font-size: 0.68rem !important;
+  }
+  .gis-bottom-tabs button {
+    padding: 8px 12px !important;
+    font-size: 0.78rem !important;
   }
 }

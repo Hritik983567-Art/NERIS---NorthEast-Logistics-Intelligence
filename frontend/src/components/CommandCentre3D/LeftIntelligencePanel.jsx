@@ -23,7 +23,12 @@ export const LeftIntelligencePanel = ({
   onToggleLayer,
   onClose
 }) => {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return window.innerWidth < 768;
+    }
+    return false;
+  });
 
   const currentState = selectedStateId ? SEVEN_SISTERS_DATA[selectedStateId] : null;
 
@@ -38,9 +43,9 @@ export const LeftIntelligencePanel = ({
     { activeIncidents: 0, affectedAreas: 0, reliefCamps: 0 }
   );
 
-  const displayIncidents = currentState ? currentState.activeIncidents : 12;
-  const displayAffected = currentState ? currentState.affectedAreas : 28;
-  const displayCamps = currentState ? currentState.reliefCamps : 7;
+  const displayIncidents = currentState ? currentState.activeIncidents : aggregateMetrics.activeIncidents || 12;
+  const displayAffected = currentState ? currentState.affectedAreas : aggregateMetrics.affectedAreas || 28;
+  const displayCamps = currentState ? currentState.reliefCamps : aggregateMetrics.reliefCamps || 7;
   const displayWeather = currentState ? currentState.weather : {
     temp: '26°C',
     condition: 'Light Rain',
@@ -71,18 +76,18 @@ export const LeftIntelligencePanel = ({
           gap: '8px',
           padding: '10px 16px',
           borderRadius: '12px',
-          background: 'rgba(18, 60, 67, 0.90)',
-          border: '1px solid rgba(117, 229, 210, 0.4)',
-          color: '#E5F5F2',
+          background: 'rgba(4, 24, 27, 0.90)',
+          border: '1px solid rgba(214, 251, 0, 0.40)',
+          color: '#F7F8F2',
           fontSize: '0.85rem',
           fontWeight: 700,
           backdropFilter: 'blur(16px)',
           cursor: 'pointer',
-          boxShadow: '0 8px 24px rgba(7, 31, 38, 0.65)'
+          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.65)'
         }}
         title="Open Regional Intelligence"
       >
-        <Activity size={16} color="#20C9BD" />
+        <Activity size={16} color="#D6FB00" />
         <span>Regional Intelligence</span>
       </button>
     );
@@ -97,13 +102,13 @@ export const LeftIntelligencePanel = ({
         width: '320px',
         maxHeight: 'calc(100vh - 210px)',
         zIndex: 40,
-        background: 'rgba(18, 60, 67, 0.85)',
+        background: 'rgba(4, 24, 27, 0.90)',
         backdropFilter: 'blur(20px)',
-        border: '1px solid rgba(117, 229, 210, 0.22)',
+        border: '1px solid rgba(214, 251, 0, 0.22)',
         borderRadius: '16px',
         padding: '16px',
-        color: '#E5F5F2',
-        boxShadow: '0 16px 40px rgba(7, 31, 38, 0.75), 0 0 1px rgba(32, 201, 189, 0.35)',
+        color: '#F7F8F2',
+        boxShadow: '0 16px 40px rgba(0, 0, 0, 0.65), 0 0 1px rgba(214, 251, 0, 0.35)',
         overflowY: 'auto'
       }}
       className="neris-intelligence-panel"
@@ -115,7 +120,7 @@ export const LeftIntelligencePanel = ({
           alignItems: 'center',
           justifyContent: 'space-between',
           marginBottom: '14px',
-          borderBottom: '1px solid rgba(117, 229, 210, 0.15)',
+          borderBottom: '1px solid rgba(214, 251, 0, 0.15)',
           paddingBottom: '10px'
         }}
       >
@@ -125,8 +130,8 @@ export const LeftIntelligencePanel = ({
               width: '8px',
               height: '8px',
               borderRadius: '50%',
-              background: '#20C9BD',
-              boxShadow: '0 0 8px #20C9BD'
+              background: '#D6FB00',
+              boxShadow: '0 0 8px #D6FB00'
             }}
           />
           <h3
@@ -134,7 +139,8 @@ export const LeftIntelligencePanel = ({
               fontSize: '0.98rem',
               fontWeight: 800,
               letterSpacing: '0.02em',
-              margin: 0
+              margin: 0,
+              color: '#F7F8F2'
             }}
           >
             {currentState ? `${currentState.name} Intel` : 'Regional Intelligence'}
@@ -147,7 +153,7 @@ export const LeftIntelligencePanel = ({
           style={{
             background: 'transparent',
             border: 'none',
-            color: 'rgba(255, 255, 255, 0.6)',
+            color: '#BAC8BE',
             cursor: 'pointer',
             padding: '4px',
             borderRadius: '4px',
@@ -165,7 +171,7 @@ export const LeftIntelligencePanel = ({
         <div
           style={{
             fontSize: '0.68rem',
-            color: 'rgba(255, 255, 255, 0.55)',
+            color: '#BAC8BE',
             textTransform: 'uppercase',
             fontWeight: 700,
             letterSpacing: '0.08em',
@@ -181,15 +187,16 @@ export const LeftIntelligencePanel = ({
               padding: '4px 8px',
               borderRadius: '999px',
               fontSize: '0.72rem',
-              fontWeight: !selectedStateId ? 700 : 500,
+              fontWeight: !selectedStateId ? 800 : 500,
               background: !selectedStateId
-                ? 'rgba(8, 127, 131, 0.45)'
+                ? '#D6FB00'
                 : 'rgba(255, 255, 255, 0.06)',
               border: !selectedStateId
-                ? '1px solid rgba(32, 201, 189, 0.6)'
-                : '1px solid rgba(255, 255, 255, 0.1)',
-              color: !selectedStateId ? '#75E5D2' : 'rgba(255, 255, 255, 0.75)',
-              cursor: 'pointer'
+                ? '1px solid #D6FB00'
+                : '1px solid rgba(214, 251, 0, 0.15)',
+              color: !selectedStateId ? '#082B29' : '#EAF1E8',
+              cursor: 'pointer',
+              transition: 'all 0.18s ease'
             }}
           >
             All 7 States
@@ -205,15 +212,16 @@ export const LeftIntelligencePanel = ({
                   padding: '4px 8px',
                   borderRadius: '999px',
                   fontSize: '0.72rem',
-                  fontWeight: isSelected ? 700 : 500,
+                  fontWeight: isSelected ? 800 : 500,
                   background: isSelected
-                    ? 'rgba(56, 189, 248, 0.3)'
+                    ? '#D6FB00'
                     : 'rgba(255, 255, 255, 0.06)',
                   border: isSelected
-                    ? '1px solid rgba(56, 189, 248, 0.65)'
-                    : '1px solid rgba(255, 255, 255, 0.1)',
-                  color: isSelected ? '#38BDF8' : 'rgba(255, 255, 255, 0.75)',
-                  cursor: 'pointer'
+                    ? '1px solid #D6FB00'
+                    : '1px solid rgba(214, 251, 0, 0.15)',
+                  color: isSelected ? '#082B29' : '#EAF1E8',
+                  cursor: 'pointer',
+                  transition: 'all 0.18s ease'
                 }}
               >
                 {st.name}
@@ -226,8 +234,8 @@ export const LeftIntelligencePanel = ({
       {/* Current Weather Card */}
       <div
         style={{
-          background: 'rgba(255, 255, 255, 0.05)',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
+          background: 'rgba(8, 43, 41, 0.65)',
+          border: '1px solid rgba(214, 251, 0, 0.18)',
           borderRadius: '12px',
           padding: '12px',
           marginBottom: '14px',
@@ -242,24 +250,24 @@ export const LeftIntelligencePanel = ({
               width: '38px',
               height: '38px',
               borderRadius: '10px',
-              background: 'rgba(56, 189, 248, 0.15)',
-              border: '1px solid rgba(56, 189, 248, 0.3)',
+              background: 'rgba(40, 122, 69, 0.25)',
+              border: '1px solid rgba(40, 122, 69, 0.50)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#38BDF8'
+              color: '#D6FB00'
             }}
           >
             <CloudRain size={20} />
           </div>
           <div>
-            <div style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.6)' }}>
+            <div style={{ fontSize: '0.72rem', color: '#BAC8BE' }}>
               Current Weather
             </div>
-            <div style={{ fontSize: '0.90rem', fontWeight: 700, color: '#FFFFFF' }}>
+            <div style={{ fontSize: '0.90rem', fontWeight: 700, color: '#F7F8F2' }}>
               {displayWeather.condition}
             </div>
-            <div style={{ fontSize: '0.70rem', color: 'rgba(255, 255, 255, 0.5)' }}>
+            <div style={{ fontSize: '0.70rem', color: '#BAC8BE' }}>
               Wind {displayWeather.wind} • Rain {displayWeather.rain}
             </div>
           </div>
@@ -269,7 +277,7 @@ export const LeftIntelligencePanel = ({
           style={{
             fontSize: '1.65rem',
             fontWeight: 800,
-            color: '#FFFFFF',
+            color: '#F7F8F2',
             letterSpacing: '-0.02em'
           }}
         >
@@ -290,13 +298,13 @@ export const LeftIntelligencePanel = ({
         <div
           style={{
             background: 'rgba(239, 68, 68, 0.12)',
-            border: '1px solid rgba(239, 68, 68, 0.28)',
+            border: '1px solid rgba(239, 68, 68, 0.35)',
             borderRadius: '10px',
             padding: '10px 8px',
             textAlign: 'center'
           }}
         >
-          <div style={{ fontSize: '0.64rem', color: 'rgba(255, 255, 255, 0.65)', fontWeight: 600 }}>
+          <div style={{ fontSize: '0.64rem', color: '#BAC8BE', fontWeight: 600 }}>
             Active Incidents
           </div>
           <div
@@ -316,13 +324,13 @@ export const LeftIntelligencePanel = ({
         <div
           style={{
             background: 'rgba(245, 158, 11, 0.12)',
-            border: '1px solid rgba(245, 158, 11, 0.28)',
+            border: '1px solid rgba(245, 158, 11, 0.35)',
             borderRadius: '10px',
             padding: '10px 8px',
             textAlign: 'center'
           }}
         >
-          <div style={{ fontSize: '0.64rem', color: 'rgba(255, 255, 255, 0.65)', fontWeight: 600 }}>
+          <div style={{ fontSize: '0.64rem', color: '#BAC8BE', fontWeight: 600 }}>
             Affected Areas
           </div>
           <div
@@ -341,23 +349,23 @@ export const LeftIntelligencePanel = ({
         {/* Relief Camps */}
         <div
           style={{
-            background: 'rgba(6, 182, 212, 0.12)',
-            border: '1px solid rgba(6, 182, 212, 0.28)',
+            background: 'rgba(40, 122, 69, 0.20)',
+            border: '1px solid rgba(40, 122, 69, 0.45)',
             borderRadius: '10px',
             padding: '10px 8px',
             textAlign: 'center'
           }}
         >
-          <div style={{ fontSize: '0.64rem', color: 'rgba(255, 255, 255, 0.65)', fontWeight: 600 }}>
+          <div style={{ fontSize: '0.64rem', color: '#BAC8BE', fontWeight: 600 }}>
             Relief Camps
           </div>
           <div
             style={{
               fontSize: '1.45rem',
               fontWeight: 900,
-              color: '#06B6D4',
+              color: '#D6FB00',
               marginTop: '2px',
-              textShadow: '0 0 10px rgba(6, 182, 212, 0.45)'
+              textShadow: '0 0 10px rgba(214, 251, 0, 0.45)'
             }}
           >
             {displayCamps < 10 ? `0${displayCamps}` : displayCamps}
@@ -365,12 +373,12 @@ export const LeftIntelligencePanel = ({
         </div>
       </div>
 
-      {/* Quick Layers Section matching reference image */}
+      {/* Quick Layers Section */}
       <div>
         <div
           style={{
             fontSize: '0.74rem',
-            color: 'rgba(255, 255, 255, 0.6)',
+            color: '#BAC8BE',
             textTransform: 'uppercase',
             fontWeight: 700,
             letterSpacing: '0.08em',
@@ -395,34 +403,35 @@ export const LeftIntelligencePanel = ({
                   padding: '7px 10px',
                   borderRadius: '8px',
                   background: isEnabled ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.02)',
+                  border: isEnabled ? '1px solid rgba(214, 251, 0, 0.20)' : '1px solid transparent',
                   cursor: 'pointer',
-                  transition: 'background 0.2s ease'
+                  transition: 'all 0.2s ease'
                 }}
                 className="hover:bg-white/10"
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
-                  <Icon size={14} color={isEnabled ? '#20C9BD' : 'rgba(229, 245, 242, 0.4)'} />
+                  <Icon size={14} color={isEnabled ? '#D6FB00' : '#BAC8BE'} />
                   <span
                     style={{
                       fontSize: '0.80rem',
                       fontWeight: 600,
-                      color: isEnabled ? '#E5F5F2' : 'rgba(229, 245, 242, 0.6)'
+                      color: isEnabled ? '#F7F8F2' : '#BAC8BE'
                     }}
                   >
                     {item.label}
                   </span>
                 </div>
 
-                {/* Custom Sleek Toggle Switch */}
+                {/* Custom Sleek Toggle Switch in Natural Forest Green + Electric Lime */}
                 <div
                   style={{
                     width: '32px',
                     height: '18px',
                     borderRadius: '999px',
-                    background: isEnabled ? '#20C9BD' : 'rgba(255, 255, 255, 0.2)',
+                    background: isEnabled ? '#287A45' : 'rgba(255, 255, 255, 0.2)',
                     position: 'relative',
                     transition: 'background 0.2s ease',
-                    boxShadow: isEnabled ? '0 0 10px rgba(32, 201, 189, 0.6)' : 'none'
+                    boxShadow: isEnabled ? '0 0 10px rgba(214, 251, 0, 0.40)' : 'none'
                   }}
                 >
                   <div
@@ -430,12 +439,12 @@ export const LeftIntelligencePanel = ({
                       width: '14px',
                       height: '14px',
                       borderRadius: '50%',
-                      background: '#FFFFFF',
+                      background: isEnabled ? '#D6FB00' : '#FFFFFF',
                       position: 'absolute',
                       top: '2px',
                       left: isEnabled ? '16px' : '2px',
                       transition: 'left 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                      boxShadow: '0 1px 3px rgba(0, 0, 0, 0.3)'
+                      boxShadow: '0 1px 3px rgba(0, 0, 0, 0.4)'
                     }}
                   />
                 </div>

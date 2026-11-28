@@ -161,340 +161,353 @@ export const AIRoutePlanner = () => {
   const getPayName = (name) => localizedPayloads[name]?.[lang] || name;
 
   return (
-    <div className="planner-grid">
-      {/* Left Input Form Panel */}
-      <div className="glass-panel" style={{ padding: '20px', height: '100%', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
-        {/* Panel Header */}
-        <div style={{ marginBottom: '16px', flexShrink: 0 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-            <h2 className="section-title">
-              <Cpu size={20} color="#00F2FE" />
-              NERIS Route Planner Workflow
-            </h2>
-            <span className="pill blocked" style={{ padding: '3px 10px', fontSize: '0.7rem', background: 'rgba(16, 185, 129, 0.15)', color: '#20C9BD', borderColor: '#20C9BD' }}>
-              <ShieldCheck size={11} style={{ verticalAlign: 'middle', marginRight: '3px' }} />
-              LIVE ROUTE ENGINE
-            </span>
-          </div>
-          <p style={{ fontSize: '0.78rem', color: 'var(--color-muted)', marginTop: '4px' }}>
-            Disaster-aware intelligent route optimization consuming real-time incident data & weather risks
-          </p>
-        </div>
-
-        <form onSubmit={handleCalculate} style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-          <div className="form-group">
-            <label htmlFor="origin-select" className="form-label">{t.origin}</label>
-            <select
-              id="origin-select"
-              className="form-input"
-              value={origin}
-              onChange={(e) => setOrigin(e.target.value)}
-            >
-              <option value="Guwahati Central Depot (Assam)">{getLocName("Guwahati Central Depot (Assam)")}</option>
-              <option value="Shillong Hub (Meghalaya)">{getLocName("Shillong Hub (Meghalaya)")}</option>
-              <option value="Tezpur Transit Point (Assam)">{getLocName("Tezpur Transit Point (Assam)")}</option>
-              <option value="Silchar FCI Hub (Assam)">{getLocName("Silchar FCI Hub (Assam)")}</option>
-              <option value="Dimapur Railhead Yard (Nagaland)">{getLocName("Dimapur Railhead Yard (Nagaland)")}</option>
-              <option value="Agartala Multi-Modal Hub (Tripura)">{getLocName("Agartala Multi-Modal Hub (Tripura)")}</option>
-              <option value="Itanagar Gateway Depot (Arunachal Pradesh)">{getLocName("Itanagar Gateway Depot (Arunachal Pradesh)")}</option>
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="destination-select" className="form-label">{t.destination}</label>
-            <select
-              id="destination-select"
-              className="form-input"
-              value={destination}
-              onChange={(e) => setDestination(e.target.value)}
-            >
-              <option value="Silchar FCI Hub (Assam)">{getLocName("Silchar FCI Hub (Assam)")}</option>
-              <option value="Kaziranga Safari Highway (Assam)">{getLocName("Kaziranga Safari Highway (Assam)")}</option>
-              <option value="Imphal Gateway Depot (Manipur)">{getLocName("Imphal Gateway Depot (Manipur)")}</option>
-              <option value="Kohima Supply Depot (Nagaland)">{getLocName("Kohima Supply Depot (Nagaland)")}</option>
-              <option value="Aizawl Buffer Depot (Mizoram)">{getLocName("Aizawl Buffer Depot (Mizoram)")}</option>
-              <option value="Agartala Terminal (Tripura)">{getLocName("Agartala Terminal (Tripura)")}</option>
-              <option value="Cherrapunji High-Rainfall Zone (Meghalaya)">{getLocName("Cherrapunji High-Rainfall Zone (Meghalaya)")}</option>
-              <option value="Jowai Transit Hub (Meghalaya)">{getLocName("Jowai Transit Hub (Meghalaya)")}</option>
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="cargo-select" className="form-label">{t.cargoType}</label>
-            <select
-              id="cargo-select"
-              className="form-input"
-              value={commodity}
-              onChange={(e) => setCommodity(e.target.value)}
-            >
-              <option value="Life-Saving Vaccines & Insulin (Cold-Chain)">{getPayName("Life-Saving Vaccines & Insulin (Cold-Chain)")}</option>
-              <option value="Fortified Food Grains & Rice (FCI Supply)">{getPayName("Fortified Food Grains & Rice (FCI Supply)")}</option>
-              <option value="Liquid Medical Oxygen (Cryogenic Tanker)">{getPayName("Liquid Medical Oxygen (Cryogenic Tanker)")}</option>
-              <option value="Bridge & Road Heavy Steel Girders">{getPayName("Bridge & Road Heavy Steel Girders")}</option>
-              <option value="Petroleum & Diesel Fuel Supply">{getPayName("Petroleum & Diesel Fuel Supply")}</option>
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="weight-select" className="form-label">Convoy Weight Capacity (Metric Tonnes)</label>
-            <select
-              id="weight-select"
-              className="form-input"
-              value={convoyWeight}
-              onChange={(e) => setConvoyWeight(parseFloat(e.target.value))}
-            >
-              <option value={10.0}>Light Duty Convoy (10 Tonnes)</option>
-              <option value={15.0}>Medium Essential Carrier (15 Tonnes)</option>
-              <option value={25.0}>Heavy Multi-Axle Carrier (25 Tonnes)</option>
-              <option value={45.0}>Extreme Heavy Steel Transport (45 Tonnes)</option>
-            </select>
-          </div>
-
-          <button
-            type="submit"
-            className="btn-primary"
-            disabled={loading}
-            style={{ marginTop: '10px' }}
-          >
-            {loading ? (
-              <span>CALCULATING ROUTE...</span>
-            ) : (
-              <>
-                <Route size={18} />
-                Compute Operational Route
-              </>
-            )}
-          </button>
-        </form>
-
-        <div style={{ marginTop: '20px', padding: '12px 14px', borderRadius: '10px', background: 'var(--color-surface)', border: '1px solid var(--color-border)', flexShrink: 0 }}>
-          <h4 style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: '#20C9BD', marginBottom: '6px', fontWeight: 800 }}>
-            <ShieldCheck size={14} color="#20C9BD" style={{ verticalAlign: 'middle', marginRight: '4px' }} /> Operational Corridor Security
-          </h4>
-          <ul style={{ fontSize: '0.75rem', color: 'var(--color-muted)', listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '4px', paddingLeft: 0 }}>
-            <li>✓ Real-time corridor hazard intercept analysis</li>
-            <li>✓ All-weather highway path optimization</li>
-            <li>✓ Priority medical & essential cargo clearance</li>
-            <li>✓ Safest primary & alternate secondary bypass vectoring</li>
-          </ul>
-        </div>
-      </div>
-
-      {/* Right Results Panel */}
-      <div className="glass-panel" style={{ padding: '20px', height: '100%', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexShrink: 0 }}>
-          <div>
-            <h2 className="section-title">
-              <Navigation size={20} color="#20C9BD" />
-              Operational Route Results
-            </h2>
-            <p style={{ fontSize: '0.78rem', color: 'var(--color-muted)', marginTop: '2px' }}>
-              {t.origin}: <strong style={{ color: 'var(--color-text)' }}>{routeResult ? getLocName(routeResult.origin) : getLocName(origin)}</strong> ➔ {t.destination}: <strong style={{ color: 'var(--color-text)' }}>{routeResult ? getLocName(routeResult.destination) : getLocName(destination)}</strong>
+    <div className="neris-section-container" style={{ background: '#EAF1E8', borderRadius: '20px', padding: '20px', border: '1px solid rgba(8, 43, 41, 0.12)', boxShadow: '0 4px 20px rgba(8, 43, 41, 0.06)' }}>
+      <div className="planner-grid">
+        {/* Left Input Form Panel */}
+        <div className="glass-panel" style={{ background: '#F7F8F2', border: '1px solid rgba(8, 43, 41, 0.10)', boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)', borderRadius: '16px', padding: '20px', height: '100%', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
+          {/* Panel Header */}
+          <div style={{ marginBottom: '16px', flexShrink: 0 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+              <h2 className="section-title" style={{ color: '#082B29', margin: 0 }}>
+                <Cpu size={20} color="#287A45" />
+                NERIS Route Planner Workflow
+              </h2>
+              <span className="pill blocked" style={{ padding: '3px 10px', fontSize: '0.7rem', background: 'rgba(40, 122, 69, 0.12)', color: '#287A45', borderColor: '#287A45' }}>
+                <ShieldCheck size={11} style={{ verticalAlign: 'middle', marginRight: '3px' }} />
+                LIVE ROUTE ENGINE
+              </span>
+            </div>
+            <p style={{ fontSize: '0.78rem', color: '#718477', marginTop: '4px' }}>
+              Disaster-aware intelligent route optimization consuming real-time incident data & weather risks
             </p>
           </div>
-          {routeResult && (
-            <span className={`pill ${routeResult.risk_score > 40 ? 'caution' : 'clear'}`} style={{ fontSize: '0.8rem', padding: '4px 10px' }}>
-              Risk Index: {routeResult.risk_score}/100
-            </span>
-          )}
-        </div>
 
-        {/* Route Error Alert */}
-        {routeError && (
-          <div style={{ padding: '12px 14px', borderRadius: '8px', background: 'rgba(239, 68, 68, 0.15)', border: '1px solid #EF4444', color: '#FCA5A5', marginBottom: '14px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-            <AlertTriangle size={16} color="#EF4444" />
-            <span><strong>Routing Calculation Notice:</strong> {routeError}</span>
-          </div>
-        )}
-
-        {/* --- EXPLICIT ROUTE DECISION RATIONALE PANEL --- */}
-        {routeResult && (
-          <div style={{ padding: '12px 16px', borderRadius: '10px', background: 'rgba(2, 132, 199, 0.08)', border: '1px solid rgba(2, 132, 199, 0.3)', marginBottom: '14px', flexShrink: 0 }}>
-            <h4 style={{ fontSize: '0.84rem', fontWeight: 800, color: '#0284C7', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Info size={16} /> Route Decision Rationale (Why Selected)
-            </h4>
-            <p style={{ fontSize: '0.78rem', color: 'var(--color-text)', lineHeight: 1.45, margin: 0 }}>
-              {routeResult.decision_explanation}
-            </p>
-          </div>
-        )}
-
-        {/* Live Weather Indicator */}
-        <div style={{ padding: '8px 12px', borderRadius: '8px', background: 'var(--color-surface)', border: '1px solid var(--color-border)', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.76rem', color: 'var(--color-muted)', flexShrink: 0 }}>
-          <CloudRain size={16} color="#00F2FE" />
-          <span>{liveWeatherDesc} • Status: <strong style={{ color: '#20C9BD' }}>LIVE SYNCED</strong></span>
-        </div>
-
-        {/* Route Stack or Skeleton Loader */}
-        {loading ? (
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div className="skeleton-card" style={{ height: '110px' }} />
-            <div className="skeleton-card" style={{ height: '110px' }} />
-          </div>
-        ) : routeResult ? (
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '12px', overflowY: 'auto' }}>
-            {/* --- PRIMARY ROUTE CARD --- */}
-            <div
-              className={`route-card ${selectedRouteType === 'primary' ? 'recommended' : ''}`}
-              style={{
-                borderColor: selectedRouteType === 'primary' ? '#20C9BD' : undefined,
-                cursor: 'pointer'
-              }}
-              onClick={() => setSelectedRouteType('primary')}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontWeight: 800, fontSize: '0.95rem', color: '#20C9BD' }}>
-                    PRIMARY ROUTE ({routeResult.path_nodes.join(' ➔ ')})
-                  </span>
-                  <span className="pill clear" style={{ background: '#20C9BD', color: '#FFF' }}>
-                    <ShieldCheck size={12} /> PRIMARY RECOMMENDED
-                  </span>
-                </div>
-                <span className="pill clear">SAFEST ETA</span>
-              </div>
-
-              <div className="telemetry-grid" style={{ marginTop: '10px' }}>
-                <div className="telemetry-stat">
-                  <div className="stat-val">{routeResult.distance} <span style={{ fontSize: '0.7rem' }}>km</span></div>
-                  <div className="stat-lbl">Distance</div>
-                </div>
-                <div className="telemetry-stat">
-                  <div className="stat-val" style={{ color: '#FBBF24' }}>{routeResult.estimated_time} hrs</div>
-                  <div className="stat-lbl">Estimated Time</div>
-                </div>
-                <div className="telemetry-stat">
-                  <div className="stat-val" style={{ color: routeResult.risk_score < 30 ? '#75E5D2' : '#F59E0B' }}>
-                    {routeResult.risk_score}
-                  </div>
-                  <div className="stat-lbl">Risk Score</div>
-                </div>
-              </div>
-
-              {/* Identified Risk Factors */}
-              <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid var(--color-border)' }}>
-                <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--color-muted)', marginBottom: '4px' }}>
-                  Identified Risk Factors ({routeResult.risk_factors.length}):
-                </div>
-                <ul style={{ paddingLeft: '16px', margin: 0, fontSize: '0.74rem', color: 'var(--color-text)', lineHeight: 1.4 }}>
-                  {routeResult.risk_factors.map((rf, idx) => (
-                    <li key={idx}>{rf}</li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Blocked Segments */}
-              {routeResult.blocked_segments && routeResult.blocked_segments.length > 0 && (
-                <div style={{ marginTop: '8px', padding: '6px 10px', borderRadius: '6px', background: 'rgba(220, 38, 38, 0.1)', border: '1px solid #DC2626', color: '#DC2626', fontSize: '0.73rem' }}>
-                  <strong>🚨 Blocked Segments Detoured:</strong>
-                  <ul style={{ paddingLeft: '16px', margin: '2px 0 0 0' }}>
-                    {routeResult.blocked_segments.map((bs, idx) => (
-                      <li key={idx}>{bs}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', paddingTop: '8px', borderTop: '1px solid var(--color-border)' }}>
-                <span style={{ fontSize: '0.72rem', color: 'var(--color-muted)' }}>
-                  🛡️ Dynamic Risk & Terrain Analysis Verified
-                </span>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDispatchConvoy('primary');
-                  }}
-                  className="btn-primary"
-                  style={{ width: 'auto', padding: '6px 14px', fontSize: '0.76rem', minHeight: '36px' }}
-                >
-                  <Send size={13} /> Dispatch Primary Route
-                </button>
-              </div>
+          <form onSubmit={handleCalculate} style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <div className="form-group">
+              <label htmlFor="origin-select" className="form-label" style={{ color: '#082B29', fontWeight: 700 }}>{t.origin}</label>
+              <select
+                id="origin-select"
+                className="form-input"
+                style={{ background: '#FFFFFF', color: '#082B29', border: '1px solid rgba(8, 43, 41, 0.15)' }}
+                value={origin}
+                onChange={(e) => setOrigin(e.target.value)}
+              >
+                <option value="Guwahati Central Depot (Assam)">{getLocName("Guwahati Central Depot (Assam)")}</option>
+                <option value="Shillong Hub (Meghalaya)">{getLocName("Shillong Hub (Meghalaya)")}</option>
+                <option value="Tezpur Transit Point (Assam)">{getLocName("Tezpur Transit Point (Assam)")}</option>
+                <option value="Silchar FCI Hub (Assam)">{getLocName("Silchar FCI Hub (Assam)")}</option>
+                <option value="Dimapur Railhead Yard (Nagaland)">{getLocName("Dimapur Railhead Yard (Nagaland)")}</option>
+                <option value="Agartala Multi-Modal Hub (Tripura)">{getLocName("Agartala Multi-Modal Hub (Tripura)")}</option>
+                <option value="Itanagar Gateway Depot (Arunachal Pradesh)">{getLocName("Itanagar Gateway Depot (Arunachal Pradesh)")}</option>
+              </select>
             </div>
 
-            {/* --- ALTERNATE ROUTE CARD --- */}
-            {routeResult.alternate_route && (
+            <div className="form-group">
+              <label htmlFor="destination-select" className="form-label" style={{ color: '#082B29', fontWeight: 700 }}>{t.destination}</label>
+              <select
+                id="destination-select"
+                className="form-input"
+                style={{ background: '#FFFFFF', color: '#082B29', border: '1px solid rgba(8, 43, 41, 0.15)' }}
+                value={destination}
+                onChange={(e) => setDestination(e.target.value)}
+              >
+                <option value="Silchar FCI Hub (Assam)">{getLocName("Silchar FCI Hub (Assam)")}</option>
+                <option value="Kaziranga Safari Highway (Assam)">{getLocName("Kaziranga Safari Highway (Assam)")}</option>
+                <option value="Imphal Gateway Depot (Manipur)">{getLocName("Imphal Gateway Depot (Manipur)")}</option>
+                <option value="Kohima Supply Depot (Nagaland)">{getLocName("Kohima Supply Depot (Nagaland)")}</option>
+                <option value="Aizawl Buffer Depot (Mizoram)">{getLocName("Aizawl Buffer Depot (Mizoram)")}</option>
+                <option value="Agartala Terminal (Tripura)">{getLocName("Agartala Terminal (Tripura)")}</option>
+                <option value="Cherrapunji High-Rainfall Zone (Meghalaya)">{getLocName("Cherrapunji High-Rainfall Zone (Meghalaya)")}</option>
+                <option value="Jowai Transit Hub (Meghalaya)">{getLocName("Jowai Transit Hub (Meghalaya)")}</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="cargo-select" className="form-label" style={{ color: '#082B29', fontWeight: 700 }}>{t.cargoType}</label>
+              <select
+                id="cargo-select"
+                className="form-input"
+                style={{ background: '#FFFFFF', color: '#082B29', border: '1px solid rgba(8, 43, 41, 0.15)' }}
+                value={commodity}
+                onChange={(e) => setCommodity(e.target.value)}
+              >
+                <option value="Life-Saving Vaccines & Insulin (Cold-Chain)">{getPayName("Life-Saving Vaccines & Insulin (Cold-Chain)")}</option>
+                <option value="Fortified Food Grains & Rice (FCI Supply)">{getPayName("Fortified Food Grains & Rice (FCI Supply)")}</option>
+                <option value="Liquid Medical Oxygen (Cryogenic Tanker)">{getPayName("Liquid Medical Oxygen (Cryogenic Tanker)")}</option>
+                <option value="Bridge & Road Heavy Steel Girders">{getPayName("Bridge & Road Heavy Steel Girders")}</option>
+                <option value="Petroleum & Diesel Fuel Supply">{getPayName("Petroleum & Diesel Fuel Supply")}</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="weight-select" className="form-label" style={{ color: '#082B29', fontWeight: 700 }}>Convoy Weight Capacity (Metric Tonnes)</label>
+              <select
+                id="weight-select"
+                className="form-input"
+                style={{ background: '#FFFFFF', color: '#082B29', border: '1px solid rgba(8, 43, 41, 0.15)' }}
+                value={convoyWeight}
+                onChange={(e) => setConvoyWeight(parseFloat(e.target.value))}
+              >
+                <option value={10.0}>Light Duty Convoy (10 Tonnes)</option>
+                <option value={15.0}>Medium Essential Carrier (15 Tonnes)</option>
+                <option value={25.0}>Heavy Multi-Axle Carrier (25 Tonnes)</option>
+                <option value={45.0}>Extreme Heavy Steel Transport (45 Tonnes)</option>
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              className="btn-primary"
+              disabled={loading}
+              style={{ marginTop: '10px', background: '#287A45', color: '#FFFFFF', border: 'none', borderRadius: '10px', fontWeight: 800, minHeight: '44px', boxShadow: '0 2px 8px rgba(40, 122, 69, 0.3)' }}
+            >
+              {loading ? (
+                <span>CALCULATING ROUTE...</span>
+              ) : (
+                <>
+                  <Route size={18} />
+                  Compute Operational Route
+                </>
+              )}
+            </button>
+          </form>
+
+          <div style={{ marginTop: '20px', padding: '12px 14px', borderRadius: '10px', background: '#FFFFFF', border: '1px solid rgba(8, 43, 41, 0.12)', flexShrink: 0 }}>
+            <h4 style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: '#287A45', marginBottom: '6px', fontWeight: 800 }}>
+              <ShieldCheck size={14} color="#287A45" style={{ verticalAlign: 'middle', marginRight: '4px' }} /> Operational Corridor Security
+            </h4>
+            <ul style={{ fontSize: '0.75rem', color: '#082B29', listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '4px', paddingLeft: 0 }}>
+              <li>✓ Real-time corridor hazard intercept analysis</li>
+              <li>✓ All-weather highway path optimization</li>
+              <li>✓ Priority medical & essential cargo clearance</li>
+              <li>✓ Safest primary & alternate secondary bypass vectoring</li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Right Results Panel */}
+        <div className="glass-panel" style={{ background: '#F7F8F2', border: '1px solid rgba(8, 43, 41, 0.10)', boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)', borderRadius: '16px', padding: '20px', height: '100%', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexShrink: 0 }}>
+            <div>
+              <h2 className="section-title" style={{ color: '#082B29', margin: 0 }}>
+                <Navigation size={20} color="#287A45" />
+                Operational Route Results
+              </h2>
+              <p style={{ fontSize: '0.78rem', color: '#718477', marginTop: '2px' }}>
+                {t.origin}: <strong style={{ color: '#082B29' }}>{routeResult ? getLocName(routeResult.origin) : getLocName(origin)}</strong> ➔ {t.destination}: <strong style={{ color: '#082B29' }}>{routeResult ? getLocName(routeResult.destination) : getLocName(destination)}</strong>
+              </p>
+            </div>
+            {routeResult && (
+              <span className={`pill ${routeResult.risk_score > 40 ? 'caution' : 'clear'}`} style={{ fontSize: '0.8rem', padding: '4px 10px' }}>
+                Risk Index: {routeResult.risk_score}/100
+              </span>
+            )}
+          </div>
+
+          {/* Route Error Alert */}
+          {routeError && (
+            <div style={{ padding: '12px 14px', borderRadius: '8px', background: 'rgba(239, 68, 68, 0.15)', border: '1px solid #EF4444', color: '#EF4444', marginBottom: '14px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+              <AlertTriangle size={16} color="#EF4444" />
+              <span><strong>Routing Calculation Notice:</strong> {routeError}</span>
+            </div>
+          )}
+
+          {/* --- EXPLICIT ROUTE DECISION RATIONALE PANEL --- */}
+          {routeResult && (
+            <div style={{ padding: '12px 16px', borderRadius: '10px', background: '#EAF1E8', border: '1px solid rgba(8, 43, 41, 0.15)', marginBottom: '14px', flexShrink: 0 }}>
+              <h4 style={{ fontSize: '0.84rem', fontWeight: 800, color: '#287A45', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Info size={16} /> Route Decision Rationale (Why Selected)
+              </h4>
+              <p style={{ fontSize: '0.78rem', color: '#082B29', lineHeight: 1.45, margin: 0 }}>
+                {routeResult.decision_explanation}
+              </p>
+            </div>
+          )}
+
+          {/* Live Weather Indicator */}
+          <div style={{ padding: '8px 12px', borderRadius: '8px', background: '#FFFFFF', border: '1px solid rgba(8, 43, 41, 0.12)', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.76rem', color: '#082B29', flexShrink: 0 }}>
+            <CloudRain size={16} color="#287A45" />
+            <span>{liveWeatherDesc} • Status: <strong style={{ color: '#287A45' }}>LIVE SYNCED</strong></span>
+          </div>
+
+          {/* Route Stack or Skeleton Loader */}
+          {loading ? (
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div className="skeleton-card" style={{ height: '110px' }} />
+              <div className="skeleton-card" style={{ height: '110px' }} />
+            </div>
+          ) : routeResult ? (
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '12px', overflowY: 'auto' }}>
+              {/* --- PRIMARY ROUTE CARD --- */}
               <div
-                className={`route-card ${selectedRouteType === 'alternate' ? 'recommended' : ''}`}
+                className={`route-card ${selectedRouteType === 'primary' ? 'recommended' : ''}`}
                 style={{
-                  borderColor: selectedRouteType === 'alternate' ? '#0284C7' : 'var(--color-border)',
-                  background: 'var(--color-surface)',
+                  background: '#FFFFFF',
+                  border: selectedRouteType === 'primary' ? '2px solid #D6FB00' : '1px solid rgba(8, 43, 41, 0.12)',
+                  borderRadius: '12px',
+                  padding: '14px',
+                  boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
                   cursor: 'pointer'
                 }}
-                onClick={() => setSelectedRouteType('alternate')}
+                onClick={() => setSelectedRouteType('primary')}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontWeight: 800, fontSize: '0.9rem', color: '#0284C7' }}>
-                      ALTERNATE ROUTE ({routeResult.alternate_route.route_name})
+                    <span style={{ fontWeight: 800, fontSize: '0.95rem', color: '#082B29' }}>
+                      PRIMARY ROUTE ({routeResult.path_nodes.join(' ➔ ')})
                     </span>
-                    {routeResult.alternate_route.risk_score < routeResult.risk_score && (
-                      <span className="pill clear" style={{ background: '#0284C7', color: '#FFF', fontSize: '0.68rem' }}>
-                        🛡️ LOWER RISK ({routeResult.alternate_route.risk_score})
-                      </span>
-                    )}
+                    <span className="pill clear" style={{ background: '#287A45', color: '#FFF' }}>
+                      <ShieldCheck size={12} /> PRIMARY RECOMMENDED
+                    </span>
                   </div>
-                  <span className="pill warning" style={{ fontSize: '0.7rem' }}>SECONDARY OPTION</span>
+                  <span className="pill clear">SAFEST ETA</span>
                 </div>
 
-                <div className="telemetry-grid" style={{ marginTop: '10px' }}>
+                <div className="telemetry-grid" style={{ marginTop: '10px', background: '#EAF1E8', padding: '8px 12px', borderRadius: '8px' }}>
                   <div className="telemetry-stat">
-                    <div className="stat-val">{routeResult.alternate_route.distance} <span style={{ fontSize: '0.7rem' }}>km</span></div>
-                    <div className="stat-lbl">Distance</div>
+                    <div className="stat-val" style={{ color: '#082B29' }}>{routeResult.distance} <span style={{ fontSize: '0.7rem' }}>km</span></div>
+                    <div className="stat-lbl" style={{ color: '#718477' }}>Distance</div>
                   </div>
                   <div className="telemetry-stat">
-                    <div className="stat-val" style={{ color: '#FBBF24' }}>{routeResult.alternate_route.estimated_time} hrs</div>
-                    <div className="stat-lbl">Estimated Time</div>
+                    <div className="stat-val" style={{ color: '#082B29' }}>{routeResult.estimated_time} hrs</div>
+                    <div className="stat-lbl" style={{ color: '#718477' }}>Estimated Time</div>
                   </div>
                   <div className="telemetry-stat">
-                    <div className="stat-val" style={{ color: routeResult.alternate_route.risk_score < 30 ? '#75E5D2' : '#F59E0B' }}>
-                      {routeResult.alternate_route.risk_score}
+                    <div className="stat-val" style={{ color: routeResult.risk_score < 30 ? '#287A45' : '#B45309' }}>
+                      {routeResult.risk_score}
                     </div>
-                    <div className="stat-lbl">Risk Score</div>
+                    <div className="stat-lbl" style={{ color: '#718477' }}>Risk Score</div>
                   </div>
                 </div>
 
-                <p style={{ fontSize: '0.74rem', color: 'var(--color-muted)', marginTop: '8px' }}>
-                  <strong>Fallback Rationale:</strong> {routeResult.alternate_route.rationale}
-                </p>
+                {/* Identified Risk Factors */}
+                <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid rgba(8, 43, 41, 0.10)' }}>
+                  <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#718477', marginBottom: '4px' }}>
+                    Identified Risk Factors ({routeResult.risk_factors.length}):
+                  </div>
+                  <ul style={{ paddingLeft: '16px', margin: 0, fontSize: '0.74rem', color: '#082B29', lineHeight: 1.4 }}>
+                    {routeResult.risk_factors.map((rf, idx) => (
+                      <li key={idx}>{rf}</li>
+                    ))}
+                  </ul>
+                </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', paddingTop: '8px', borderTop: '1px solid var(--color-border)' }}>
-                  <span style={{ fontSize: '0.72rem', color: 'var(--color-muted)' }}>
-                    💡 User Selectable Route Option
+                {/* Blocked Segments */}
+                {routeResult.blocked_segments && routeResult.blocked_segments.length > 0 && (
+                  <div style={{ marginTop: '8px', padding: '6px 10px', borderRadius: '6px', background: 'rgba(220, 38, 38, 0.1)', border: '1px solid #DC2626', color: '#DC2626', fontSize: '0.73rem' }}>
+                    <strong>🚨 Blocked Segments Detoured:</strong>
+                    <ul style={{ paddingLeft: '16px', margin: '2px 0 0 0' }}>
+                      {routeResult.blocked_segments.map((bs, idx) => (
+                        <li key={idx}>{bs}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', paddingTop: '8px', borderTop: '1px solid rgba(8, 43, 41, 0.10)' }}>
+                  <span style={{ fontSize: '0.72rem', color: '#718477' }}>
+                    🛡️ Dynamic Risk & Terrain Analysis Verified
                   </span>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleDispatchConvoy('alternate');
+                      handleDispatchConvoy('primary');
                     }}
                     className="btn-primary"
-                    style={{ width: 'auto', padding: '6px 14px', fontSize: '0.76rem', minHeight: '36px', background: '#0284C7', borderColor: '#0284C7' }}
+                    style={{ width: 'auto', padding: '6px 14px', fontSize: '0.76rem', minHeight: '36px', background: '#287A45', color: '#FFFFFF', borderRadius: '8px', border: 'none', fontWeight: 700 }}
                   >
-                    <Send size={13} /> Dispatch Alternate Route
+                    <Send size={13} /> Dispatch Primary Route
                   </button>
                 </div>
               </div>
-            )}
-          </div>
-        ) : (
-          <div style={{ padding: '36px 20px', textAlign: 'center', color: 'var(--color-muted)', background: 'var(--color-surface)', borderRadius: '12px', border: '1px border-dashed var(--color-border)' }}>
-            <Navigation size={32} color="var(--color-muted)" style={{ opacity: 0.5, marginBottom: '8px' }} />
-            <p style={{ fontSize: '0.88rem', fontWeight: 600, margin: '0 0 4px 0', color: 'var(--color-text)' }}>No Active Route Calculation</p>
-            <p style={{ fontSize: '0.76rem', margin: 0 }}>Select your origin, destination, cargo type & convoy weight, then click <strong>Calculate Route</strong>.</p>
-          </div>
-        )}
 
-        {dispatchSuccess && dispatchedInfo && (
-          <div style={{ marginTop: '12px', padding: '10px 14px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.2)', border: '1px solid #20C9BD', color: '#75E5D2', display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
-            <CheckCircle2 size={18} />
-            <div>
-              <strong style={{ fontSize: '0.86rem' }}>Convoy Dispatch Command Vectorized!</strong>
-              <p style={{ fontSize: '0.75rem', margin: '2px 0 0 0' }}>
-                Dispatched Vector: <strong>{dispatchedInfo.name}</strong> ({dispatchedInfo.distance} km, {dispatchedInfo.time} hrs). Real-time telemetry monitoring initiated.
-              </p>
+              {/* --- ALTERNATE ROUTE CARD --- */}
+              {routeResult.alternate_route && (
+                <div
+                  className={`route-card ${selectedRouteType === 'alternate' ? 'recommended' : ''}`}
+                  style={{
+                    background: '#FFFFFF',
+                    border: selectedRouteType === 'alternate' ? '2px solid #D6FB00' : '1px solid rgba(8, 43, 41, 0.12)',
+                    borderRadius: '12px',
+                    padding: '14px',
+                    boxShadow: '0 5px 18px rgba(8, 43, 41, 0.08)',
+                    cursor: 'pointer'
+                  }}
+                  onClick={() => setSelectedRouteType('alternate')}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ fontWeight: 800, fontSize: '0.9rem', color: '#082B29' }}>
+                        ALTERNATE ROUTE ({routeResult.alternate_route.route_name})
+                      </span>
+                      {routeResult.alternate_route.risk_score < routeResult.risk_score && (
+                        <span className="pill clear" style={{ background: '#287A45', color: '#FFF', fontSize: '0.68rem' }}>
+                          🛡️ LOWER RISK ({routeResult.alternate_route.risk_score})
+                        </span>
+                      )}
+                    </div>
+                    <span className="pill warning" style={{ fontSize: '0.7rem' }}>SECONDARY OPTION</span>
+                  </div>
+
+                  <div className="telemetry-grid" style={{ marginTop: '10px', background: '#EAF1E8', padding: '8px 12px', borderRadius: '8px' }}>
+                    <div className="telemetry-stat">
+                      <div className="stat-val" style={{ color: '#082B29' }}>{routeResult.alternate_route.distance} <span style={{ fontSize: '0.7rem' }}>km</span></div>
+                      <div className="stat-lbl" style={{ color: '#718477' }}>Distance</div>
+                    </div>
+                    <div className="telemetry-stat">
+                      <div className="stat-val" style={{ color: '#082B29' }}>{routeResult.alternate_route.estimated_time} hrs</div>
+                      <div className="stat-lbl" style={{ color: '#718477' }}>Estimated Time</div>
+                    </div>
+                    <div className="telemetry-stat">
+                      <div className="stat-val" style={{ color: routeResult.alternate_route.risk_score < 30 ? '#287A45' : '#B45309' }}>
+                        {routeResult.alternate_route.risk_score}
+                      </div>
+                      <div className="stat-lbl" style={{ color: '#718477' }}>Risk Score</div>
+                    </div>
+                  </div>
+
+                  <p style={{ fontSize: '0.74rem', color: '#082B29', marginTop: '8px' }}>
+                    <strong style={{ color: '#718477' }}>Fallback Rationale:</strong> {routeResult.alternate_route.rationale}
+                  </p>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', paddingTop: '8px', borderTop: '1px solid rgba(8, 43, 41, 0.10)' }}>
+                    <span style={{ fontSize: '0.72rem', color: '#718477' }}>
+                      💡 User Selectable Route Option
+                    </span>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDispatchConvoy('alternate');
+                      }}
+                      className="btn-primary"
+                      style={{ width: 'auto', padding: '6px 14px', fontSize: '0.76rem', minHeight: '36px', background: '#287A45', color: '#FFFFFF', borderRadius: '8px', border: 'none', fontWeight: 700 }}
+                    >
+                      <Send size={13} /> Dispatch Alternate Route
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
-        )}
+          ) : (
+            <div style={{ padding: '36px 20px', textAlign: 'center', color: '#718477', background: '#FFFFFF', borderRadius: '12px', border: '1px dashed rgba(8, 43, 41, 0.20)' }}>
+              <Navigation size={32} color="#287A45" style={{ opacity: 0.6, marginBottom: '8px' }} />
+              <p style={{ fontSize: '0.88rem', fontWeight: 600, margin: '0 0 4px 0', color: '#082B29' }}>No Active Route Calculation</p>
+              <p style={{ fontSize: '0.76rem', margin: 0 }}>Select your origin, destination, cargo type & convoy weight, then click <strong>Compute Operational Route</strong>.</p>
+            </div>
+          )}
+
+          {dispatchSuccess && dispatchedInfo && (
+            <div style={{ marginTop: '12px', padding: '10px 14px', borderRadius: '8px', background: 'rgba(40, 122, 69, 0.15)', border: '1px solid #287A45', color: '#082B29', display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+              <CheckCircle2 size={18} color="#287A45" />
+              <div>
+                <strong style={{ fontSize: '0.86rem', color: '#287A45' }}>Convoy Dispatch Command Vectorized!</strong>
+                <p style={{ fontSize: '0.75rem', margin: '2px 0 0 0' }}>
+                  Dispatched Vector: <strong>{dispatchedInfo.name}</strong> ({dispatchedInfo.distance} km, {dispatchedInfo.time} hrs). Real-time telemetry monitoring initiated.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

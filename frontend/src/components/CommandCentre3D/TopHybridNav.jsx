@@ -73,11 +73,11 @@ export const TopHybridNav = ({ onToggleMenu, onOpenAlerts }) => {
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: '8px 18px',
-        background: 'rgba(11, 48, 56, 0.85)',
+        background: 'rgba(4, 24, 27, 0.92)',
         backdropFilter: 'blur(20px)',
-        border: '1px solid rgba(117, 229, 210, 0.25)',
+        border: '1px solid rgba(214, 251, 0, 0.22)',
         borderRadius: '9999px',
-        boxShadow: '0 8px 32px rgba(7, 31, 38, 0.7), 0 0 1px rgba(32, 201, 189, 0.35)'
+        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.65), 0 0 1px rgba(214, 251, 0, 0.35)'
       }}
       className="neris-top-nav-bar"
     >
@@ -110,12 +110,12 @@ export const TopHybridNav = ({ onToggleMenu, onOpenAlerts }) => {
           {/* Authentic NERIS Mountain Triad Logo */}
           <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center' }}>
             <svg width="26" height="18" viewBox="0 0 68 38" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <polygon points="12,36 24,14 36,36" stroke="#75E5D2" strokeWidth="2.8" fill="none" strokeLinejoin="round" />
-              <polygon points="24,14 20,22 28,22" fill="#20C9BD" />
-              <polygon points="22,36 38,4 54,36" stroke="#E5F5F2" strokeWidth="3.2" fill="none" strokeLinejoin="round" />
-              <polygon points="38,4 32,16 44,16" fill="#75E5D2" />
-              <polygon points="40,36 52,18 64,36" stroke="#75E5D2" strokeWidth="2.8" fill="none" strokeLinejoin="round" />
-              <polygon points="52,18 48,24 56,24" fill="#20C9BD" />
+              <polygon points="12,36 24,14 36,36" stroke="#D6FB00" strokeWidth="2.8" fill="none" strokeLinejoin="round" />
+              <polygon points="24,14 20,22 28,22" fill="#ECFFB6" />
+              <polygon points="22,36 38,4 54,36" stroke="#D6FB00" strokeWidth="3.2" fill="none" strokeLinejoin="round" />
+              <polygon points="38,4 32,16 44,16" fill="#ECFFB6" />
+              <polygon points="40,36 52,18 64,36" stroke="#D6FB00" strokeWidth="2.8" fill="none" strokeLinejoin="round" />
+              <polygon points="52,18 48,24 56,24" fill="#ECFFB6" />
             </svg>
           </div>
 
@@ -123,9 +123,9 @@ export const TopHybridNav = ({ onToggleMenu, onOpenAlerts }) => {
             style={{
               fontSize: '1.25rem',
               fontWeight: 900,
-              color: '#20C9BD',
+              color: '#D6FB00',
               letterSpacing: '0.08em',
-              textShadow: '0 0 16px rgba(32, 201, 189, 0.65)'
+              textShadow: '0 0 16px rgba(214, 251, 0, 0.45)'
             }}
           >
             NERIS
@@ -135,37 +135,38 @@ export const TopHybridNav = ({ onToggleMenu, onOpenAlerts }) => {
             style={{
               height: '14px',
               width: '1px',
-              background: 'rgba(117, 229, 210, 0.3)'
+              background: 'rgba(214, 251, 0, 0.3)'
             }}
-            className="hidden sm:block"
+            className="neris-nav-subtitle"
           />
 
           <span
             style={{
               fontSize: '0.74rem',
-              color: 'rgba(229, 245, 242, 0.75)',
+              color: 'rgba(247, 248, 242, 0.75)',
               fontWeight: 600,
-              letterSpacing: '0.02em'
+              letterSpacing: '0.02em',
+              whiteSpace: 'nowrap'
             }}
-            className="hidden md:inline"
+            className="neris-nav-subtitle"
           >
             Northeast Emergency Response & Intelligence System
           </span>
         </div>
       </div>
 
-      {/* Center: Navigation Pills in Teal Lagoon styling */}
+      {/* Center: Navigation Pills */}
       <nav
         style={{
           display: 'flex',
           alignItems: 'center',
           gap: '6px',
-          background: 'rgba(7, 31, 38, 0.75)',
+          background: 'rgba(4, 24, 27, 0.85)',
           padding: '4px 6px',
           borderRadius: '9999px',
-          border: '1px solid rgba(117, 229, 210, 0.18)'
+          border: '1px solid rgba(214, 251, 0, 0.18)'
         }}
-        className="hidden lg:flex"
+        className="neris-nav-center-pills"
       >
         {mainPills.map((pill) => {
           const Icon = pill.icon;
@@ -182,19 +183,19 @@ export const TopHybridNav = ({ onToggleMenu, onOpenAlerts }) => {
                 borderRadius: '9999px',
                 fontSize: '0.82rem',
                 fontWeight: isActive ? 700 : 500,
-                color: isActive ? '#FFFFFF' : '#91AAA9',
+                color: isActive ? '#D6FB00' : '#91AAA9',
                 background: isActive
-                  ? 'linear-gradient(135deg, rgba(8, 127, 131, 0.85), rgba(32, 201, 189, 0.65))'
+                  ? 'rgba(214, 251, 0, 0.16)'
                   : 'transparent',
                 border: isActive
-                  ? '1px solid rgba(117, 229, 210, 0.65)'
+                  ? '1px solid rgba(214, 251, 0, 0.45)'
                   : '1px solid transparent',
-                boxShadow: isActive ? '0 0 16px rgba(32, 201, 189, 0.45)' : 'none',
+                boxShadow: isActive ? '0 0 16px rgba(214, 251, 0, 0.25)' : 'none',
                 cursor: 'pointer',
                 transition: 'all 0.2s ease'
               }}
             >
-              <Icon size={15} color={isActive ? '#75E5D2' : 'currentColor'} />
+              <Icon size={15} color={isActive ? '#D6FB00' : 'currentColor'} />
               <span>{pill.label}</span>
             </button>
           );
@@ -228,8 +229,8 @@ export const TopHybridNav = ({ onToggleMenu, onOpenAlerts }) => {
                 top: 'calc(100% + 10px)',
                 right: 0,
                 width: '220px',
-                background: 'rgba(11, 48, 56, 0.96)',
-                border: '1px solid rgba(117, 229, 210, 0.25)',
+                background: 'rgba(4, 24, 27, 0.96)',
+                border: '1px solid rgba(214, 251, 0, 0.25)',
                 borderRadius: '14px',
                 padding: '6px',
                 backdropFilter: 'blur(20px)',
@@ -252,7 +253,7 @@ export const TopHybridNav = ({ onToggleMenu, onOpenAlerts }) => {
                       borderRadius: '8px',
                       background: 'transparent',
                       border: 'none',
-                      color: item.highlight ? '#F87171' : '#E5F5F2',
+                      color: item.highlight ? '#EF4444' : '#F7F8F2',
                       fontSize: '0.82rem',
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -260,7 +261,7 @@ export const TopHybridNav = ({ onToggleMenu, onOpenAlerts }) => {
                     }}
                     className="hover:bg-white/10"
                   >
-                    <ItemIcon size={16} color={item.highlight ? '#EF4444' : '#20C9BD'} />
+                    <ItemIcon size={16} color={item.highlight ? '#EF4444' : '#D6FB00'} />
                     <span>{item.label}</span>
                   </button>
                 );
@@ -272,7 +273,7 @@ export const TopHybridNav = ({ onToggleMenu, onOpenAlerts }) => {
 
       {/* Right: Connectivity Status, Alerts & Profile */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-        {/* System Status Indicator in Tropical Aqua */}
+        {/* System Status Indicator */}
         <div
           title={backendConnected ? 'FastAPI & AWS DynamoDB Online' : 'Operating in Secure Edge Mode'}
           style={{
@@ -281,21 +282,21 @@ export const TopHybridNav = ({ onToggleMenu, onOpenAlerts }) => {
             gap: '7px',
             padding: '5px 12px',
             borderRadius: '9999px',
-            background: 'rgba(32, 201, 189, 0.15)',
-            border: '1px solid rgba(32, 201, 189, 0.4)',
-            color: '#75E5D2',
+            background: 'rgba(40, 122, 69, 0.22)',
+            border: '1px solid rgba(40, 122, 69, 0.50)',
+            color: '#EAF1E8',
             fontSize: '0.78rem',
             fontWeight: 700
           }}
-          className="hidden sm:flex"
+          className="neris-nav-system-status"
         >
           <span
             style={{
               width: '7px',
               height: '7px',
               borderRadius: '50%',
-              background: '#20C9BD',
-              boxShadow: '0 0 10px #20C9BD'
+              background: '#D6FB00',
+              boxShadow: '0 0 10px #D6FB00'
             }}
           />
           <span>{backendConnected ? 'System Online' : 'System Ready'}</span>
@@ -314,7 +315,7 @@ export const TopHybridNav = ({ onToggleMenu, onOpenAlerts }) => {
             height: '36px',
             borderRadius: '50%',
             background: 'rgba(255, 255, 255, 0.08)',
-            border: '1px solid rgba(255, 255, 255, 0.16)',
+            border: '1px solid rgba(214, 251, 0, 0.22)',
             color: '#FFFFFF',
             display: 'flex',
             alignItems: 'center',
@@ -341,7 +342,7 @@ export const TopHybridNav = ({ onToggleMenu, onOpenAlerts }) => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                border: '2px solid rgba(10, 26, 20, 0.9)'
+                border: '2px solid rgba(4, 24, 27, 0.9)'
               }}
             >
               {broadcastAlerts.length}
@@ -359,9 +360,9 @@ export const TopHybridNav = ({ onToggleMenu, onOpenAlerts }) => {
               height: '36px',
               borderRadius: '50%',
               background: isCitizen
-                ? 'linear-gradient(135deg, #087F83, #20C9BD)'
-                : 'linear-gradient(135deg, #123C43, #087F83)',
-              border: '2px solid rgba(32, 201, 189, 0.4)',
+                ? 'linear-gradient(135deg, #082B29, #287A45)'
+                : 'linear-gradient(135deg, #082B29, #144933)',
+              border: '2px solid rgba(214, 251, 0, 0.4)',
               color: '#FFFFFF',
               display: 'flex',
               alignItems: 'center',
@@ -380,8 +381,8 @@ export const TopHybridNav = ({ onToggleMenu, onOpenAlerts }) => {
                 top: 'calc(100% + 10px)',
                 right: 0,
                 width: '240px',
-                background: 'rgba(10, 26, 20, 0.96)',
-                border: '1px solid rgba(255, 255, 255, 0.16)',
+                background: 'rgba(4, 24, 27, 0.96)',
+                border: '1px solid rgba(214, 251, 0, 0.22)',
                 borderRadius: '14px',
                 padding: '12px',
                 backdropFilter: 'blur(20px)',
@@ -389,11 +390,11 @@ export const TopHybridNav = ({ onToggleMenu, onOpenAlerts }) => {
                 zIndex: 60
               }}
             >
-              <div style={{ marginBottom: '10px', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '8px' }}>
-                <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#FFFFFF' }}>
+              <div style={{ marginBottom: '10px', borderBottom: '1px solid rgba(214, 251, 0, 0.15)', paddingBottom: '8px' }}>
+                <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#F7F8F2' }}>
                   {user?.name || 'Officer / Commander'}
                 </div>
-                <div style={{ fontSize: '0.72rem', color: '#20C9BD', fontWeight: 700 }}>
+                <div style={{ fontSize: '0.72rem', color: '#D6FB00', fontWeight: 700 }}>
                   Role: {user?.role || 'Emergency Response Officer'}
                 </div>
               </div>

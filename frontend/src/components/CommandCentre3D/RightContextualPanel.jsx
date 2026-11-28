@@ -19,9 +19,16 @@ export const RightContextualPanel = ({
   incident,
   selectedStateId,
   onViewReport,
-  onClose
+  onClose,
+  isCollapsed,
+  onToggleCollapse
 }) => {
-  const [collapsed, setCollapsed] = useState(false);
+  const [internalCollapsed, setInternalCollapsed] = useState(false);
+  const collapsed = isCollapsed !== undefined ? isCollapsed : internalCollapsed;
+  const toggleCollapse = () => {
+    if (onToggleCollapse) onToggleCollapse();
+    else setInternalCollapsed(!internalCollapsed);
+  };
 
   const stateData = selectedStateId ? SEVEN_SISTERS_DATA[selectedStateId] : null;
 
@@ -44,7 +51,7 @@ export const RightContextualPanel = ({
   if (collapsed) {
     return (
       <button
-        onClick={() => setCollapsed(false)}
+        onClick={toggleCollapse}
         style={{
           position: 'absolute',
           top: '90px',
@@ -55,9 +62,9 @@ export const RightContextualPanel = ({
           gap: '8px',
           padding: '10px 16px',
           borderRadius: '12px',
-          background: 'rgba(10, 26, 20, 0.85)',
-          border: '1px solid rgba(239, 68, 68, 0.4)',
-          color: '#FFFFFF',
+          background: 'rgba(4, 24, 27, 0.90)',
+          border: '1px solid rgba(239, 68, 68, 0.45)',
+          color: '#F7F8F2',
           fontSize: '0.85rem',
           fontWeight: 700,
           backdropFilter: 'blur(16px)',
@@ -81,13 +88,13 @@ export const RightContextualPanel = ({
         width: '320px',
         maxHeight: 'calc(100vh - 210px)',
         zIndex: 40,
-        background: 'rgba(18, 60, 67, 0.85)',
+        background: 'rgba(4, 24, 27, 0.90)',
         backdropFilter: 'blur(20px)',
-        border: '1px solid rgba(117, 229, 210, 0.22)',
+        border: '1px solid rgba(214, 251, 0, 0.22)',
         borderRadius: '16px',
         padding: '16px',
-        color: '#E5F5F2',
-        boxShadow: '0 16px 40px rgba(7, 31, 38, 0.75), 0 0 1px rgba(239, 68, 68, 0.3)',
+        color: '#F7F8F2',
+        boxShadow: '0 16px 40px rgba(0, 0, 0, 0.65), 0 0 1px rgba(239, 68, 68, 0.3)',
         overflowY: 'auto'
       }}
       className="neris-impact-panel"
@@ -99,7 +106,7 @@ export const RightContextualPanel = ({
           alignItems: 'center',
           justifyContent: 'space-between',
           marginBottom: '14px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+          borderBottom: '1px solid rgba(214, 251, 0, 0.15)',
           paddingBottom: '10px'
         }}
       >
@@ -118,7 +125,8 @@ export const RightContextualPanel = ({
               fontSize: '0.98rem',
               fontWeight: 800,
               letterSpacing: '0.02em',
-              margin: 0
+              margin: 0,
+              color: '#F7F8F2'
             }}
           >
             Regional Impact
@@ -126,12 +134,12 @@ export const RightContextualPanel = ({
         </div>
 
         <button
-          onClick={() => setCollapsed(true)}
+          onClick={toggleCollapse}
           title="Minimize Panel"
           style={{
             background: 'transparent',
             border: 'none',
-            color: 'rgba(255, 255, 255, 0.6)',
+            color: '#BAC8BE',
             cursor: 'pointer',
             padding: '4px',
             borderRadius: '4px',
@@ -147,8 +155,8 @@ export const RightContextualPanel = ({
       {/* Incident Header Card */}
       <div
         style={{
-          background: 'rgba(239, 68, 68, 0.08)',
-          border: '1px solid rgba(239, 68, 68, 0.25)',
+          background: 'rgba(8, 43, 41, 0.65)',
+          border: '1px solid rgba(239, 68, 68, 0.30)',
           borderRadius: '12px',
           padding: '12px',
           marginBottom: '14px'
@@ -173,10 +181,10 @@ export const RightContextualPanel = ({
             </div>
 
             <div>
-              <div style={{ fontSize: '0.96rem', fontWeight: 800, color: '#FFFFFF' }}>
+              <div style={{ fontSize: '0.96rem', fontWeight: 800, color: '#F7F8F2' }}>
                 {activeIncident.title}
               </div>
-              <div style={{ fontSize: '0.74rem', color: 'rgba(255, 255, 255, 0.7)' }}>
+              <div style={{ fontSize: '0.74rem', color: '#BAC8BE' }}>
                 {activeIncident.location}, {activeIncident.stateName}
               </div>
             </div>
@@ -203,14 +211,14 @@ export const RightContextualPanel = ({
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '16px' }}>
         {/* Location */}
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-          <div style={{ color: 'rgba(255, 255, 255, 0.5)', marginTop: '2px' }}>
+          <div style={{ color: '#D6FB00', marginTop: '2px' }}>
             <MapPin size={16} />
           </div>
           <div>
-            <div style={{ fontSize: '0.68rem', color: 'rgba(255, 255, 255, 0.55)', fontWeight: 600 }}>
+            <div style={{ fontSize: '0.68rem', color: '#BAC8BE', fontWeight: 600 }}>
               Location
             </div>
-            <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#FFFFFF' }}>
+            <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#F7F8F2' }}>
               {activeIncident.location}
             </div>
           </div>
@@ -218,14 +226,14 @@ export const RightContextualPanel = ({
 
         {/* Affected Population */}
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-          <div style={{ color: 'rgba(255, 255, 255, 0.5)', marginTop: '2px' }}>
+          <div style={{ color: '#D6FB00', marginTop: '2px' }}>
             <Users size={16} />
           </div>
           <div>
-            <div style={{ fontSize: '0.68rem', color: 'rgba(255, 255, 255, 0.55)', fontWeight: 600 }}>
+            <div style={{ fontSize: '0.68rem', color: '#BAC8BE', fontWeight: 600 }}>
               Affected Population
             </div>
-            <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#FFFFFF' }}>
+            <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#D6FB00' }}>
               {activeIncident.affectedPopulation}
             </div>
           </div>
@@ -233,14 +241,14 @@ export const RightContextualPanel = ({
 
         {/* Impact */}
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-          <div style={{ color: 'rgba(255, 255, 255, 0.5)', marginTop: '2px' }}>
+          <div style={{ color: '#D6FB00', marginTop: '2px' }}>
             <Zap size={16} />
           </div>
           <div>
-            <div style={{ fontSize: '0.68rem', color: 'rgba(255, 255, 255, 0.55)', fontWeight: 600 }}>
+            <div style={{ fontSize: '0.68rem', color: '#BAC8BE', fontWeight: 600 }}>
               Impact
             </div>
-            <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#FFFFFF' }}>
+            <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#F59E0B' }}>
               {activeIncident.impact}
             </div>
           </div>
@@ -248,14 +256,14 @@ export const RightContextualPanel = ({
 
         {/* Resources Deployed */}
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-          <div style={{ color: 'rgba(255, 255, 255, 0.5)', marginTop: '2px' }}>
+          <div style={{ color: '#D6FB00', marginTop: '2px' }}>
             <LifeBuoy size={16} />
           </div>
           <div>
-            <div style={{ fontSize: '0.68rem', color: 'rgba(255, 255, 255, 0.55)', fontWeight: 600 }}>
+            <div style={{ fontSize: '0.68rem', color: '#BAC8BE', fontWeight: 600 }}>
               Resources Deployed
             </div>
-            <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#FFFFFF' }}>
+            <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#F7F8F2' }}>
               {activeIncident.resourcesDeployed}
             </div>
           </div>
@@ -266,25 +274,25 @@ export const RightContextualPanel = ({
       {stateData && (
         <div
           style={{
-            background: 'rgba(56, 189, 248, 0.08)',
-            border: '1px solid rgba(56, 189, 248, 0.25)',
+            background: 'rgba(8, 43, 41, 0.70)',
+            border: '1px solid rgba(214, 251, 0, 0.25)',
             borderRadius: '10px',
             padding: '10px',
             marginBottom: '14px',
             fontSize: '0.74rem'
           }}
         >
-          <div style={{ fontWeight: 800, color: '#38BDF8', marginBottom: '3px' }}>
+          <div style={{ fontWeight: 800, color: '#D6FB00', marginBottom: '3px' }}>
             {stateData.name} Regional Advisory
           </div>
-          <div style={{ color: 'rgba(255, 255, 255, 0.8)' }}>{stateData.description}</div>
-          <div style={{ color: '#20C9BD', fontWeight: 700, marginTop: '4px' }}>
+          <div style={{ color: '#EAF1E8' }}>{stateData.description}</div>
+          <div style={{ color: '#D6FB00', fontWeight: 700, marginTop: '4px' }}>
             Passability: {stateData.roadPassability} • Gauge: {stateData.riverSurge}
           </div>
         </div>
       )}
 
-      {/* Action Button: View Full Report in Teal Lagoon */}
+      {/* Action Button: View Full Report */}
       <button
         onClick={() => onViewReport && onViewReport(activeIncident)}
         style={{
@@ -295,16 +303,16 @@ export const RightContextualPanel = ({
           gap: '8px',
           padding: '10px 16px',
           borderRadius: '10px',
-          background: 'linear-gradient(135deg, #087F83, #20C9BD)',
-          border: '1px solid rgba(117, 229, 210, 0.75)',
+          background: '#287A45',
+          border: 'none',
           color: '#FFFFFF',
           fontSize: '0.86rem',
           fontWeight: 800,
           cursor: 'pointer',
-          boxShadow: '0 4px 18px rgba(32, 201, 189, 0.45)',
+          boxShadow: '0 4px 18px rgba(40, 122, 69, 0.45)',
           transition: 'all 0.2s ease'
         }}
-        className="hover:brightness-110"
+        className="hover:brightness-110 active:scale-95"
       >
         <span>View Full Report</span>
         <ArrowRight size={16} />

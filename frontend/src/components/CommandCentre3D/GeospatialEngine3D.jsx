@@ -199,10 +199,10 @@ export const GeospatialEngine3D = ({
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
 
-    // 1. Scene setup with atmospheric fog in Teal Lagoon Deep Ocean
+    // 1. Scene setup with atmospheric fog in Deep Forest Green
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x071f26);
-    scene.fog = new THREE.FogExp2(0x071f26, 0.0075);
+    scene.background = new THREE.Color(0x04181B);
+    scene.fog = new THREE.FogExp2(0x04181B, 0.0075);
     sceneRef.current = scene;
 
     // 2. Camera setup
@@ -229,7 +229,7 @@ export const GeospatialEngine3D = ({
     container.appendChild(renderer.domElement);
 
     // 4. Atmospheric & Directional Lighting
-    const ambientLight = new THREE.AmbientLight(0xe5f5f2, 0.85);
+    const ambientLight = new THREE.AmbientLight(0xeaf1e8, 0.85);
     scene.add(ambientLight);
 
     const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.4);
@@ -246,8 +246,8 @@ export const GeospatialEngine3D = ({
     sunLight.shadow.bias = -0.0005;
     scene.add(sunLight);
 
-    // Tropical Aqua rim back-light for cinematic Teal Lagoon command-centre styling
-    const rimLight = new THREE.DirectionalLight(0x20c9bd, 0.85);
+    // Natural Forest Green rim back-light for atmospheric spatial depth
+    const rimLight = new THREE.DirectionalLight(0x287a45, 0.85);
     rimLight.position.set(-50, 30, -50);
     scene.add(rimLight);
 
@@ -315,10 +315,10 @@ export const GeospatialEngine3D = ({
 
           const lineGeo = new THREE.BufferGeometry().setFromPoints(points);
           const lineMat = new THREE.LineBasicMaterial({
-            color: new THREE.Color(0x20c9bd), // Teal Lagoon Tropical Aqua glow outline
+            color: new THREE.Color(0x287a45), // Natural Forest Green tactical outline
             linewidth: 2,
             transparent: true,
-            opacity: 0.95
+            opacity: 0.85
           });
 
           const line = new THREE.Line(lineGeo, lineMat);
@@ -532,11 +532,11 @@ export const GeospatialEngine3D = ({
     // Smooth zoomed-in perspective over the focused state
     ctrl.targetPosition.set(x + 12, y + 20, z + 24);
 
-    // Highlight selected state boundary in Seafoam / Tropical Aqua
+    // Highlight selected state boundary in Electric Lime
     if (boundaryLinesGroupRef.current) {
       boundaryLinesGroupRef.current.children.forEach((line) => {
         const isTarget = line.userData?.stateId === selectedStateId;
-        line.material.color.setHex(isTarget ? 0x75e5d2 : 0x20c9bd);
+        line.material.color.setHex(isTarget ? 0xd6fb00 : 0x287a45);
         line.material.opacity = isTarget ? 1.0 : 0.65;
         line.material.linewidth = isTarget ? 4 : 2;
       });
@@ -742,25 +742,29 @@ export const GeospatialEngine3D = ({
               >
                 <div
                   style={{
-                    color: selectedStateId === lbl.id ? '#75E5D2' : '#E5F5F2',
+                    color: selectedStateId === lbl.id ? '#082B29' : '#F7F8F2',
                     fontSize: selectedStateId === lbl.id ? '13px' : '11px',
                     fontWeight: 900,
                     letterSpacing: '0.12em',
                     textTransform: 'uppercase',
                     textShadow:
                       selectedStateId === lbl.id
-                        ? '0 0 14px rgba(32, 201, 189, 0.95), 0 2px 4px #071F26'
-                        : '0 0 8px rgba(7, 31, 38, 0.95), 0 2px 4px #000',
+                        ? 'none'
+                        : '0 0 8px rgba(4, 24, 27, 0.95), 0 2px 4px #000',
                     background:
                       selectedStateId === lbl.id
-                        ? 'rgba(32, 201, 189, 0.32)'
-                        : 'rgba(18, 60, 67, 0.82)',
+                        ? '#D6FB00'
+                        : 'rgba(4, 24, 27, 0.85)',
                     padding: '3px 8px',
                     borderRadius: '6px',
                     border:
                       selectedStateId === lbl.id
-                        ? '1px solid rgba(117, 229, 210, 0.8)'
-                        : '1px solid rgba(117, 229, 210, 0.22)',
+                        ? '1px solid #D6FB00'
+                        : '1px solid rgba(214, 251, 0, 0.25)',
+                    boxShadow:
+                      selectedStateId === lbl.id
+                        ? '0 0 16px rgba(214, 251, 0, 0.65)'
+                        : '0 4px 12px rgba(0, 0, 0, 0.5)',
                     backdropFilter: 'blur(6px)'
                   }}
                 >
@@ -793,15 +797,15 @@ export const GeospatialEngine3D = ({
             position: 'fixed',
             left: `${tooltipPos.x + 12}px`,
             top: `${tooltipPos.y - 20}px`,
-            background: 'rgba(10, 26, 20, 0.94)',
-            border: `1.5px solid ${tooltipPos.data.severityColor || '#EF4444'}`,
+            background: 'rgba(4, 24, 27, 0.95)',
+            border: `1.5px solid ${tooltipPos.data.severityColor || '#D6FB00'}`,
             borderRadius: '8px',
             padding: '8px 12px',
-            color: '#FFFFFF',
+            color: '#F7F8F2',
             zIndex: 100,
             pointerEvents: 'none',
             backdropFilter: 'blur(10px)',
-            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.65)'
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.75)'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
@@ -814,7 +818,7 @@ export const GeospatialEngine3D = ({
                 boxShadow: `0 0 8px ${tooltipPos.data.severityColor || '#EF4444'}`
               }}
             />
-            <span style={{ fontSize: '12px', fontWeight: 800 }}>{tooltipPos.data.title}</span>
+            <span style={{ fontSize: '12px', fontWeight: 800, color: '#F7F8F2' }}>{tooltipPos.data.title}</span>
             <span
               style={{
                 fontSize: '10px',
@@ -828,10 +832,10 @@ export const GeospatialEngine3D = ({
               {tooltipPos.data.severity}
             </span>
           </div>
-          <div style={{ fontSize: '11px', color: 'rgba(255, 255, 255, 0.75)' }}>
+          <div style={{ fontSize: '11px', color: '#BAC8BE' }}>
             📍 {tooltipPos.data.location}
           </div>
-          <div style={{ fontSize: '10px', color: 'rgba(56, 189, 248, 0.9)', marginTop: '2px' }}>
+          <div style={{ fontSize: '10px', color: '#D6FB00', marginTop: '2px', fontWeight: 600 }}>
             Click marker to inspect operational telemetry
           </div>
         </div>

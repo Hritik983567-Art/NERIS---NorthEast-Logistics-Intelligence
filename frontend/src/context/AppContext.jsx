@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { translations } from '../data/translations';
-import { incidentMarkers, activeFleets, nerStates } from '../data/nerData';
+import { nerStates } from '../data/nerData';
+import nerGeoJSON from '../data/nerGeoJSON.json';
 import { api } from '../services/api';
 import { offlineQueueDB } from '../services/offlineQueueDB';
 
@@ -10,7 +11,19 @@ export const AppContext = createContext();
 export const AppProvider = ({ children }) => {
   const [lang, setLang] = useState('en');
   const [stateFilter, setStateFilter] = useState('all');
-  const [activeTab, setActiveTabState] = useState('home');
+  const [activeTab, setActiveTabState] = useState(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const path = window.location.pathname.replace(/^\/|\/$/g, '').toLowerCase();
+        if (path === 'command') return 'command';
+        if (path === 'landing') return 'landing';
+        const urlParams = new URLSearchParams(window.location.search);
+        const tabParam = urlParams.get('tab');
+        if (tabParam) return tabParam;
+      } catch (e) { }
+    }
+    return 'home';
+  });
 
   const setActiveTab = (tabId) => {
     setActiveTabState(tabId);
@@ -18,7 +31,8 @@ export const AppProvider = ({ children }) => {
       try {
         const currentState = window.history.state;
         if (!currentState || currentState.tab !== tabId) {
-          window.history.pushState({ tab: tabId }, '', window.location.pathname + window.location.search);
+          const search = tabId === 'home' ? '' : `?tab=${tabId}`;
+          window.history.pushState({ tab: tabId }, '', window.location.pathname + search);
         }
       } catch (e) { }
     }
@@ -65,92 +79,100 @@ export const AppProvider = ({ children }) => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 
-  // Persistent NERIS Command Alerts State (AWS DynamoDB)
-  const [alerts, setAlerts] = useState([
-    {
-      id: "ALT-1001",
-      alertId: "ALT-1001",
-      incident_id: "INC-8921",
-      incidentId: "INC-8921",
-      severity: "CRITICAL",
-      title: "CRITICAL INCIDENT ALERT: Mudslide at Dima Hasao NH-27 Corridor",
-      message: "Severe mudslide reported by field officer. Massive blockage endangering convoys along NH-27.",
-      created_at: new Date().toISOString(),
-      createdAt: new Date().toISOString(),
-      status: "ACTIVE",
-      delivery_mode: "In-App Operational Alert"
-    },
-    {
-      id: "ALT-1002",
-      alertId: "ALT-1002",
-      incident_id: "INC-7703",
-      incidentId: "INC-7703",
-      severity: "HIGH",
-      title: "HIGH SEVERITY ALERT: Highway Inundation at Silchar Bypass",
-      message: "Barak River overflow causing flash inundation across 2.5km section.",
-      created_at: new Date(Date.now() - 3600000).toISOString(),
-      createdAt: new Date(Date.now() - 3600000).toISOString(),
-      status: "ACKNOWLEDGED",
-      acknowledged_by: "Cmdr. R. Gogoi",
-      acknowledged_at: new Date(Date.now() - 1800000).toISOString(),
-      delivery_mode: "In-App Operational Alert"
+  // Persistent NERIS Command Alerts State (AWS DynamoDB Live Data)
+  const [alerts, setAlerts] = useState([]);
+
+  const stateCentroids = useRef(
+    Object.fromEntries(
+      nerGeoJSON.features.map((f) => [f.properties.id, f.properties.centroid])
+    )
+  ).current;
+
+  const normalizeLiveIncidents = (rawList) => {
+    if (!Array.isArray(rawList)) return [];
+    const seenIds = new Set();
+    const stateCounts = {};
+    const result = [];
+
+    for (const inc of rawList) {
+      const id = inc.id || inc.local_incident_id;
+      if (!id || seenIds.has(id)) continue;
+      seenIds.add(id);
+
+      const rawState = String(inc.state || inc.district || 'assam')
+        .toLowerCase()
+        .replace(' pradesh', '')
+        .trim();
+      const stateKey = stateCentroids[rawState] ? rawState : 'assam';
+      const idxInState = stateCounts[stateKey] || 0;
+      stateCounts[stateKey] = idxInState + 1;
+
+      let lat = Number(inc.lat ?? inc.latitude);
+      let lng = Number(inc.lng ?? inc.longitude);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+        const [cLat, cLng] = stateCentroids[stateKey] || [26.2006, 92.9376];
+        // Deterministic spiral offset so multiple live feed markers in one state don't overlap
+        const angle = idxInState * 2.39996;
+        const radius = 0.08 + Math.floor(idxInState / 3) * 0.06;
+        lat = cLat + Math.sin(angle) * radius * 0.65;
+        lng = cLng + Math.cos(angle) * radius;
+      }
+
+      const title = inc.title || `${inc.hazard_type || 'HAZARD'} Alert`;
+      const rawDesc = String(inc.description || '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+      const rawType = String(inc.type || inc.incident_type || inc.hazard_type || title).toLowerCase();
+
+      result.push({
+        id,
+        is_live: true,
+        title,
+        type: rawType.includes('flood') || rawType.includes('inundation') || rawType.includes('rain') ? 'flood' : 'landslide',
+        severity: inc.severity || 'CRITICAL',
+        state: stateKey,
+        locationName: inc.locationName || inc.location_name || `${inc.highway_name || inc.highway_id || 'NH Corridor'} • ${stateKey.toUpperCase()}`,
+        lat,
+        lng,
+        timestamp: inc.reported_time || inc.offline_timestamp || inc.timestamp || 'LIVE',
+        reporter: inc.source_url ? 'Live Web RSS' : (inc.reported_by_badge_id || inc.reporter || 'Live Feed'),
+        sourceUrl: inc.source_url || null,
+        description: rawDesc || `${inc.highway_name || 'Regional Corridor'} live hazard alert.`,
+        photoUrl: inc.evidence_url || inc.photoUrl || 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=600&q=80',
+        alternateAvailable: true,
+        affectedConvoys: []
+      });
     }
-  ]);
+    return result;
+  };
 
   // Check backend FastAPI server status & initial data sync
   useEffect(() => {
     api.checkHealth().then((health) => {
-      if (health && (health.status === 'HEALTHY' || health.status === 'online')) {
+      const healthStatus = String(health?.status || '').toLowerCase();
+      if (health && (healthStatus === 'healthy' || healthStatus === 'online')) {
         setBackendConnected(true);
-        // Sync initial telemetry data from FastAPI backend without stripping frontend model fields
+        // Sync initial telemetry data from FastAPI backend (live data only)
         api.getFleets().then((backendFleets) => {
           if (backendFleets && Array.isArray(backendFleets) && backendFleets.length > 0) {
-            setFleets((prevFleets) =>
-              prevFleets.map((fleet) => {
-                const match = backendFleets.find((b) => (b.vehicle_id || b.id) === fleet.id);
-                if (match) {
-                  return {
-                    ...fleet,
-                    lat: match.current_lat || match.lat || fleet.lat,
-                    lng: match.current_lng || match.lng || fleet.lng,
-                    speedKm: match.speed_kmh !== undefined ? match.speed_kmh : fleet.speedKm,
-                    driver: match.driver_name || fleet.driver,
-                    phone: match.driver_phone || fleet.phone,
-                    payload: match.cargo_type || fleet.payload,
-                    destination: match.destination_district || fleet.destination,
-                  };
-                }
-                return fleet;
-              })
-            );
+            setFleets(backendFleets.map((b) => ({
+              ...b,
+              id: b.id || b.vehicle_id,
+              state: String(b.state || 'assam').toLowerCase().replace(' pradesh', '').trim(),
+              lat: b.lat ?? b.current_lat,
+              lng: b.lng ?? b.current_lng,
+              speedKm: b.speedKm ?? b.speed_kmh ?? 0,
+              driver: b.driver || b.driver_name || 'Assigned Officer',
+              phone: b.phone || b.driver_phone || '',
+              payload: b.payload || b.cargo_type || 'Emergency Relief',
+              destination: b.destination || b.destination_district || ''
+            })));
           }
         });
 
-        // Sync initial incidents from FastAPI backend
-        api.getIncidents().then((backendIncidents) => {
-          if (backendIncidents && Array.isArray(backendIncidents) && backendIncidents.length > 0) {
-            setIncidents((prevIncidents) => {
-              const mapped = backendIncidents.map((inc) => ({
-                id: inc.id || inc.local_incident_id || `INC-${Date.now()}`,
-                title: `${inc.hazard_type || 'HAZARD'} Alert (${inc.district || 'Corridor'})`,
-                type: String(inc.hazard_type || 'LANDSLIDE').toLowerCase().includes('flood') ? 'flood' : 'landslide',
-                severity: inc.severity || 'CRITICAL',
-                state: String(inc.district || 'assam').toLowerCase(),
-                locationName: `${inc.highway_id || 'NH Highway'} - ${inc.district || 'NER'}`,
-                lat: inc.lat,
-                lng: inc.lng,
-                timestamp: inc.offline_timestamp || 'Active',
-                reporter: inc.reported_by_badge_id || 'Field Officer',
-                description: `Blockage estimated at ${inc.estimated_blockage_pct || 80}%. Clearance time: ${inc.estimated_clearance_hours || 4} hours.`,
-                photoUrl: inc.evidence_url || 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=600&q=80',
-                alternateAvailable: true,
-                affectedConvoys: []
-              }));
-
-              const existingIds = new Set(prevIncidents.map(i => i.id));
-              const freshIncidents = mapped.filter(i => !existingIds.has(i.id));
-              return [...freshIncidents, ...prevIncidents];
-            });
+        // Sync initial live web incidents feed (real RSS/weather feed, no seeded mock DB)
+        api.getLiveWebIncidents().then((liveWebIncidents) => {
+          if (liveWebIncidents && Array.isArray(liveWebIncidents)) {
+            localStorage.removeItem('ner_incidents');
+            setIncidents(normalizeLiveIncidents(liveWebIncidents));
           }
         });
 
@@ -212,35 +234,60 @@ export const AppProvider = ({ children }) => {
     return () => clearInterval(alertInterval);
   }, []);
 
-  // Dynamic datasets state
-  const [incidents, setIncidents] = useState(() => {
-    const saved = localStorage.getItem('ner_incidents');
-    return saved ? JSON.parse(saved) : incidentMarkers;
-  });
+  // Poll live external disasters & regional news into broadcastAlerts every 60 seconds
+  useEffect(() => {
+    const syncBroadcasts = async () => {
+      const [disasterData, newsRes] = await Promise.all([
+        api.getExternalDisasters(),
+        api.getNewsFeed({ isDemo: false, sortBy: 'newest' })
+      ]);
+      const incoming = [];
+      if (disasterData?.records?.length) {
+        disasterData.records.forEach((rec, idx) => {
+          incoming.push({
+            id: rec.id || `live-disaster-${idx}`,
+            title: rec.title,
+            type: rec.severity === 'CRITICAL' ? 'sos' : 'warning',
+            timestamp: rec.published_at || 'LIVE',
+            source: rec.source || 'IMD / NDMA Live Feed'
+          });
+        });
+      }
+      if (newsRes?.articles?.length) {
+        newsRes.articles.slice(0, 5).forEach((art, idx) => {
+          incoming.push({
+            id: art.id || `live-news-${idx}`,
+            title: art.title,
+            type: art.severity === 'CRITICAL' ? 'warning' : 'disruption',
+            timestamp: art.published_at || 'LIVE',
+            source: art.source || 'Regional Live RSS'
+          });
+        });
+      }
+      if (incoming.length > 0) {
+        setBroadcastAlerts((prev) => {
+          const seen = new Set(incoming.map((a) => a.id));
+          const preserved = prev.filter((a) => !seen.has(a.id)).slice(0, 10);
+          return [...incoming, ...preserved];
+        });
+      }
+    };
+
+    const broadcastInterval = setInterval(syncBroadcasts, 60000);
+    return () => clearInterval(broadcastInterval);
+  }, []);
+
+  // Dynamic datasets state (live backend only, no mock fallback)
+  const [incidents, setIncidents] = useState([]);
 
   const [offlineQueue, setOfflineQueue] = useState(() => {
     const saved = localStorage.getItem('ner_offline_queue');
     return saved ? JSON.parse(saved) : [];
   });
 
-  const [fleets, setFleets] = useState(activeFleets);
+  const [fleets, setFleets] = useState([]);
 
-  const [broadcastAlerts, setBroadcastAlerts] = useState([
-    {
-      id: "b-101",
-      title: "RED ALERT: Heavy Rainfall in Dima Hasao & West Siang",
-      type: "warning",
-      timestamp: "10 mins ago",
-      source: "IMD Guwahati Regional Met Center"
-    },
-    {
-      id: "b-102",
-      title: "NH-2 Mao Gate Landslide - BRO Machinery Clearance Underway",
-      type: "disruption",
-      timestamp: "25 mins ago",
-      source: "Border Roads Organisation (BRO)"
-    }
-  ]);
+  const [broadcastAlerts, setBroadcastAlerts] = useState([]);
 
   // Function to explicitly ping live telemetry to backend & evaluate spatial hazard proximity
   const sendTelemetryPing = async (fleetId) => {
@@ -293,6 +340,29 @@ export const AppProvider = ({ children }) => {
       const simData = await api.getSimulatedTelemetry();
       if (simData && Array.isArray(simData) && simData.length > 0) {
         setFleets((prevFleets) => {
+          if (!prevFleets || prevFleets.length === 0) {
+            return simData.map((match) => ({
+              id: match.vehicle_id,
+              state: String(match.state || 'assam').toLowerCase().replace(' pradesh', '').trim(),
+              lat: match.latitude,
+              lng: match.longitude,
+              speedKm: match.speed,
+              heading: match.heading,
+              fuelPercent: match.fuel,
+              cargoTempC: match.cargo_temp_c,
+              status: match.status,
+              current_route: match.current_route,
+              last_updated: match.last_updated,
+              route_at_risk: match.route_at_risk,
+              at_risk_hazard_info: match.at_risk_hazard_info,
+              driver: match.driver_name || 'Assigned Officer',
+              phone: match.driver_phone || '',
+              category: match.category || 'Emergency Supply',
+              payload: match.payload || 'Emergency Relief',
+              origin: match.origin || '',
+              destination: match.destination || ''
+            }));
+          }
           return prevFleets.map((fleet) => {
             const match = simData.find((s) => s.vehicle_id === fleet.id);
             if (match) {
@@ -328,35 +398,23 @@ export const AppProvider = ({ children }) => {
     return () => clearInterval(interval);
   }, []);
 
-  // Real-time backend incident polling (AWS DynamoDB Sync)
+  // Real-time live web incident polling (Google News RSS + Live Weather Feed)
   useEffect(() => {
     const fetchLiveIncidents = async () => {
-      const liveData = await api.getIncidents();
-      if (liveData && Array.isArray(liveData) && liveData.length > 0) {
-        setIncidents((prevIncidents) => {
-          const merged = [...prevIncidents];
-          liveData.forEach((liveItem) => {
-            const index = merged.findIndex((i) => i.id === liveItem.id);
-            const normalizedItem = {
-              ...liveItem,
-              is_live: true,
-              lat: liveItem.lat || liveItem.latitude,
-              lng: liveItem.lng || liveItem.longitude,
-              locationName: liveItem.location_name || liveItem.locationName || "NER Corridor"
-            };
-            if (index >= 0) {
-              merged[index] = { ...merged[index], ...normalizedItem };
-            } else {
-              merged.unshift(normalizedItem);
-            }
-          });
-          return merged;
+      const liveData = await api.getLiveWebIncidents();
+      if (liveData && Array.isArray(liveData)) {
+        setBackendConnected(true);
+        const mappedLive = normalizeLiveIncidents(liveData);
+        setIncidents((prev) => {
+          // Preserve any user-reported incidents created in this session
+          const userSubmitted = prev.filter((item) => item.is_user_submitted);
+          return [...userSubmitted, ...mappedLive];
         });
       }
     };
 
     fetchLiveIncidents();
-    const interval = setInterval(fetchLiveIncidents, 4000);
+    const interval = setInterval(fetchLiveIncidents, 15000);
     return () => clearInterval(interval);
   }, []);
 
@@ -706,7 +764,32 @@ export const AppProvider = ({ children }) => {
   };
 
   const [user, setUser] = useState(() => {
-    const savedUser = localStorage.getItem('ner_user');
+    if (typeof window !== 'undefined') {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const roleParam = urlParams.get('role');
+        const tabParam = urlParams.get('tab');
+        if (roleParam === 'officer' || roleParam === 'commander') {
+          return {
+            id: 'NER-CMD-8041',
+            name: 'Cmdr. R. Gogoi',
+            role: 'Disaster Commander',
+            isPublic: false,
+            hub: 'NER Operations Control'
+          };
+        }
+        if (roleParam === 'citizen' || roleParam === 'public' || tabParam) {
+          return {
+            id: 'CITIZEN-VERIFIED',
+            name: 'Ananya Sharma',
+            role: 'Citizen / Traveler',
+            isPublic: true,
+            hub: 'Guwahati, Assam'
+          };
+        }
+      } catch (e) { }
+    }
+    const savedUser = typeof localStorage !== 'undefined' ? localStorage.getItem('ner_user') : null;
     if (savedUser) {
       try {
         const parsed = JSON.parse(savedUser);
@@ -735,13 +818,77 @@ export const AppProvider = ({ children }) => {
   );
 
   const [inOperationsCentre, setInOperationsCentre] = useState(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('role') || urlParams.get('tab')) return true;
+      } catch (e) { }
+    }
     // Fresh session startup: do not restore previously visited operational route
     const isSessionActive = typeof window !== 'undefined' && window.sessionStorage?.getItem('neris_session_active') === 'true';
     if (!isSessionActive) {
       return false;
     }
-    return localStorage.getItem('ner_in_ops') === 'true';
+    return typeof localStorage !== 'undefined' && localStorage.getItem('ner_in_ops') === 'true';
   });
+
+  // Synchronized Go-Bag Emergency Readiness Checklist across Citizen Home & Evacuation Center
+  const [goBagChecklist, setGoBagChecklist] = useState(() => {
+    if (typeof localStorage !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('neris_gobag_checklist');
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+    }
+    return {
+      water: true,
+      waterRations: true,
+      torch: true,
+      torchBattery: true,
+      meds: true,
+      medicines: true,
+      firstAidKit: true,
+      docs: true,
+      documents: true,
+      food: false,
+      warmClothes: false
+    };
+  });
+
+  const toggleGoBagItem = (key) => {
+    setGoBagChecklist((prev) => {
+      const nextVal = !prev[key];
+      const updated = { ...prev, [key]: nextVal };
+      // Synchronize paired keys across Citizen Home and Evacuation Center
+      if (key === 'water' || key === 'waterRations') {
+        updated.water = nextVal;
+        updated.waterRations = nextVal;
+      }
+      if (key === 'meds' || key === 'medicines') {
+        updated.meds = nextVal;
+        updated.medicines = nextVal;
+      }
+      if (key === 'docs' || key === 'documents') {
+        updated.docs = nextVal;
+        updated.documents = nextVal;
+      }
+      if (key === 'torch' || key === 'torchBattery') {
+        updated.torch = nextVal;
+        updated.torchBattery = nextVal;
+      }
+      if (key === 'firstAidKit') {
+        updated.firstAidKit = nextVal;
+        if (nextVal) {
+          updated.meds = true;
+          updated.medicines = true;
+        }
+      }
+      try {
+        localStorage.setItem('neris_gobag_checklist', JSON.stringify(updated));
+      } catch (e) {}
+      return updated;
+    });
+  };
 
   useEffect(() => {
     localStorage.setItem('ner_in_ops', inOperationsCentre ? 'true' : 'false');
@@ -870,7 +1017,10 @@ export const AppProvider = ({ children }) => {
         toggleTheme,
         sidebarCollapsed,
         setSidebarCollapsed,
-        toggleSidebar
+        toggleSidebar,
+        goBagChecklist,
+        setGoBagChecklist,
+        toggleGoBagItem
       }}
     >
       {children}

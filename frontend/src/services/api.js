@@ -19,7 +19,7 @@ const getAuthHeaders = (extraHeaders = {}) => {
           const uname = savedUser.username || savedUser.id;
           token = `cognito-access-token-${uname.toLowerCase()}`;
         }
-      } catch (e) {}
+      } catch (e) { }
     }
   }
   if (!token) {
@@ -228,6 +228,18 @@ export const api = {
     }
   },
 
+
+  // Live Web Intelligence Incidents (Real Google News RSS + Weather Feed)
+  getLiveWebIncidents: async () => {
+    try {
+      const res = await authFetch(`${API_BASE_URL}/live/incidents`);
+      if (!res.ok) throw new Error('Failed to fetch live web incidents');
+      return await res.json();
+    } catch (err) {
+      console.warn('Live web incidents unavailable:', err.message);
+      return null;
+    }
+  },
 
   // Live Incidents (AWS DynamoDB)
   getIncidents: async () => {

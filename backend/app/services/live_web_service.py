@@ -4,6 +4,8 @@ import urllib.request
 import urllib.parse
 import xml.etree.ElementTree as ET
 import re
+import html
+from email.utils import parsedate_to_datetime
 from typing import List, Dict, Any, Optional
 from app.models.live_web import LiveNewsArticle, LiveNewsResponse, LiveIncidentAlert
 
@@ -36,7 +38,7 @@ class LiveWebService:
     def __init__(self):
         self._cache: Optional[LiveNewsResponse] = None
         self._last_crawled: float = 0.0
-        self._cache_ttl_seconds: float = 300.0  # 5 minutes cache
+        self._cache_ttl_seconds: float = 60.0  # 1 minute real-time cache
 
     def _determine_state(self, text: str, default_state: str) -> str:
         text_lower = text.lower()
@@ -47,9 +49,12 @@ class LiveWebService:
 
     def _determine_category(self, text: str) -> str:
         text_lower = text.lower()
-        if any(w in text_lower for w in ["landslide", "blockade", "closed", "warning", "floods", "washed away", "critical"]):
+        non_hazard_terms = ["opinion", "crore", "highway plan", "awesome", "inaugurate", "launches", "foundation stone", "approved", "budget"]
+        if any(t in text_lower for t in non_hazard_terms):
+            return "INFRASTRUCTURE_UPDATE"
+        if any(w in text_lower for w in ["landslide", "blockade", "blocked", "closed", "closure", "washed away", "flood", "submerged", "derailment", "disrupted", "collapse", "red alert", "orange alert"]):
             return "CRITICAL_ALERT"
-        elif any(w in text_lower for w in ["nh-", "highway", "traffic", "detour", "bypass", "diversion", "route"]):
+        elif any(w in text_lower for w in ["traffic advisory", "detour", "diversion", "restricted", "halt"]):
             return "HIGHWAY_ADVISORY"
         elif any(w in text_lower for w in ["bro", "border roads", "bridge", "repair", "construction", "tunnel"]):
             return "BRO_PROJECT"
@@ -74,7 +79,7 @@ class LiveWebService:
         seen_titles = set()
 
         for topic in SEARCH_TOPICS:
-            query_str = topic["query"]
+            query_str = f"{topic['query']} when:30d"
             encoded_query = urllib.parse.quote(query_str)
             rss_url = f"https://news.google.com/rss/search?q={encoded_query}&hl=en-IN&gl=IN&ceid=IN:en"
 
@@ -102,10 +107,17 @@ class LiveWebService:
                         pub_date = item.findtext('pubDate', time.strftime("%a, %d %b %Y %H:%M:%S GMT"))
                         description_raw = item.findtext('description', clean_title)
                         
-                        # Strip HTML tags from description snippet
-                        clean_summary = re.sub('<[^<]+?>', '', description_raw).strip()
+                        # Strip HTML tags and entities from description snippet
+                        clean_summary = re.sub('<[^<]+?>', ' ', description_raw)
+                        clean_summary = html.unescape(clean_summary).replace('\xa0', ' ').replace('&nbsp;', ' ')
+                        clean_summary = re.sub(r'\s+', ' ', clean_summary).strip()
                         if len(clean_summary) > 220:
                             clean_summary = clean_summary[:217] + "..."
+
+                        combined_lower = f"{clean_title} {clean_summary}".lower()
+                        all_ner_kw = [kw for kws in STATE_KEYWORDS.values() for kw in kws] + ["north east", "north-east", "northeast", "nh-10", "nh-27", "nh-06", "nh-02", "nh-54", "sela"]
+                        if not any(kw in combined_lower for kw in all_ner_kw):
+                            continue
 
                         inferred_state = self._determine_state(clean_title + " " + clean_summary, topic["default_state"])
                         category = self._determine_category(clean_title + " " + clean_summary)
@@ -154,6 +166,14 @@ class LiveWebService:
                 )
             ]
 
+        def _pub_ts(art: LiveNewsArticle) -> float:
+            try:
+                return parsedate_to_datetime(art.published_at).timestamp()
+            except Exception:
+                return 0.0
+
+        articles.sort(key=_pub_ts, reverse=True)
+
         response_obj = LiveNewsResponse(
             status="SUCCESS",
             total_results=len(articles),
@@ -181,12 +201,14 @@ class LiveWebService:
         news_resp = self.fetch_live_news()
         incidents: List[LiveIncidentAlert] = []
 
-        # Convert critical alerts & highway advisories into GIS map active incidents
+        # Convert ONLY genuine active hazards & traffic disruptions into GIS map active incidents
         for art in news_resp.articles:
             if art.category in ["CRITICAL_ALERT", "HIGHWAY_ADVISORY"]:
-                highway = "NH-06" if "meghalaya" in art.state else ("NH-27" if "assam" in art.state else "NH-02")
+                hw_match = re.search(r'\b((?:NH|SH)-\d+[A-Z]?)\b', f"{art.title} {art.summary}", re.IGNORECASE)
+                highway = hw_match.group(1).upper() if hw_match else ("NH-06" if "meghalaya" in art.state else ("NH-27" if "assam" in art.state else ("NH-10" if "sikkim" in art.state else "NH-02")))
                 severity = "CRITICAL" if art.category == "CRITICAL_ALERT" else "HIGH"
-                inc_type = "LANDSLIDE" if "landslide" in art.title.lower() else "WEATHER_WARNING"
+                title_low = art.title.lower()
+                inc_type = "LANDSLIDE" if "landslide" in title_low else ("FLOOD" if "flood" in title_low else "WEATHER_WARNING")
 
                 incidents.append(LiveIncidentAlert(
                     id=f"inc-{art.id}",

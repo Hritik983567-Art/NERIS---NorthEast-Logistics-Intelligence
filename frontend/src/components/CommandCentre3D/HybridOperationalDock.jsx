@@ -59,17 +59,17 @@ export const HybridOperationalDock = ({ onSelectState }) => {
         left: '20px',
         right: '20px',
         zIndex: 45,
-        background: 'rgba(18, 60, 67, 0.88)',
+        background: 'rgba(4, 24, 27, 0.92)',
         backdropFilter: 'blur(20px)',
-        border: '1px solid rgba(117, 229, 210, 0.25)',
+        border: '1px solid rgba(214, 251, 0, 0.22)',
         borderRadius: '16px',
-        boxShadow: '0 16px 40px rgba(7, 31, 38, 0.75), 0 0 1px rgba(32, 201, 189, 0.35)',
+        boxShadow: '0 16px 40px rgba(0, 0, 0, 0.65), 0 0 1px rgba(214, 251, 0, 0.35)',
         transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
         overflow: 'hidden'
       }}
       className="neris-operational-dock"
     >
-      {/* Primary Dock Bar matching reference image */}
+      {/* Primary Dock Bar */}
       <div
         style={{
           display: 'flex',
@@ -86,10 +86,10 @@ export const HybridOperationalDock = ({ onSelectState }) => {
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            background: 'rgba(7, 31, 38, 0.75)',
+            background: 'rgba(4, 24, 27, 0.85)',
             padding: '4px',
             borderRadius: '999px',
-            border: '1px solid rgba(117, 229, 210, 0.2)'
+            border: '1px solid rgba(214, 251, 0, 0.20)'
           }}
         >
           <button
@@ -101,21 +101,22 @@ export const HybridOperationalDock = ({ onSelectState }) => {
               padding: '6px 14px',
               borderRadius: '999px',
               fontSize: '0.78rem',
-              fontWeight: activeMode === 'operational' ? 700 : 500,
+              fontWeight: activeMode === 'operational' ? 800 : 500,
               background:
                 activeMode === 'operational'
-                  ? 'linear-gradient(135deg, rgba(8, 127, 131, 0.85), rgba(32, 201, 189, 0.65))'
+                  ? 'rgba(214, 251, 0, 0.18)'
                   : 'transparent',
               border:
                 activeMode === 'operational'
-                  ? '1px solid rgba(117, 229, 210, 0.6)'
+                  ? '1px solid rgba(214, 251, 0, 0.45)'
                   : '1px solid transparent',
-              color: '#FFFFFF',
+              color: activeMode === 'operational' ? '#D6FB00' : '#BAC8BE',
               cursor: 'pointer',
-              boxShadow: activeMode === 'operational' ? '0 0 14px rgba(32, 201, 189, 0.45)' : 'none'
+              boxShadow: activeMode === 'operational' ? '0 0 14px rgba(214, 251, 0, 0.25)' : 'none',
+              transition: 'all 0.18s ease'
             }}
           >
-            <Activity size={14} color="#75E5D2" />
+            <Activity size={14} color={activeMode === 'operational' ? '#D6FB00' : 'currentColor'} />
             <span>Operational</span>
           </button>
 
@@ -131,20 +132,22 @@ export const HybridOperationalDock = ({ onSelectState }) => {
               padding: '6px 14px',
               borderRadius: '999px',
               fontSize: '0.78rem',
-              fontWeight: activeMode === 'analytics' ? 700 : 500,
+              fontWeight: activeMode === 'analytics' ? 800 : 500,
               background:
                 activeMode === 'analytics'
-                  ? 'linear-gradient(135deg, rgba(32, 201, 189, 0.85), rgba(8, 127, 131, 0.65))'
+                  ? 'rgba(214, 251, 0, 0.18)'
                   : 'transparent',
               border:
                 activeMode === 'analytics'
-                  ? '1px solid rgba(117, 229, 210, 0.6)'
+                  ? '1px solid rgba(214, 251, 0, 0.45)'
                   : '1px solid transparent',
-              color: '#FFFFFF',
-              cursor: 'pointer'
+              color: activeMode === 'analytics' ? '#D6FB00' : '#BAC8BE',
+              cursor: 'pointer',
+              boxShadow: activeMode === 'analytics' ? '0 0 14px rgba(214, 251, 0, 0.25)' : 'none',
+              transition: 'all 0.18s ease'
             }}
           >
-            <BarChart3 size={14} color="#75E5D2" />
+            <BarChart3 size={14} color={activeMode === 'analytics' ? '#D6FB00' : 'currentColor'} />
             <span>Analytics</span>
           </button>
         </div>
@@ -162,7 +165,7 @@ export const HybridOperationalDock = ({ onSelectState }) => {
         >
           {/* Active Incidents */}
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '0.64rem', color: 'rgba(255, 255, 255, 0.6)', fontWeight: 600 }}>
+            <div style={{ fontSize: '0.64rem', color: '#BAC8BE', fontWeight: 600 }}>
               Active Incidents
             </div>
             <div
@@ -179,7 +182,7 @@ export const HybridOperationalDock = ({ onSelectState }) => {
 
           {/* Affected Areas */}
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '0.64rem', color: 'rgba(255, 255, 255, 0.6)', fontWeight: 600 }}>
+            <div style={{ fontSize: '0.64rem', color: '#BAC8BE', fontWeight: 600 }}>
               Affected Areas
             </div>
             <div
@@ -196,15 +199,15 @@ export const HybridOperationalDock = ({ onSelectState }) => {
 
           {/* Relief Camps */}
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '0.64rem', color: 'rgba(255, 255, 255, 0.6)', fontWeight: 600 }}>
+            <div style={{ fontSize: '0.64rem', color: '#BAC8BE', fontWeight: 600 }}>
               Relief Camps
             </div>
             <div
               style={{
                 fontSize: '1.25rem',
                 fontWeight: 900,
-                color: '#06B6D4',
-                textShadow: '0 0 8px rgba(6, 182, 212, 0.4)'
+                color: '#D6FB00',
+                textShadow: '0 0 8px rgba(214, 251, 0, 0.4)'
               }}
             >
               07
@@ -212,18 +215,18 @@ export const HybridOperationalDock = ({ onSelectState }) => {
           </div>
 
           {/* Resources Available */}
-          <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '0.64rem', color: 'rgba(255, 255, 255, 0.6)', fontWeight: 600 }}>
+          <div style={{ textAlign: 'center' }} className="dock-metric-secondary">
+            <div style={{ fontSize: '0.64rem', color: '#BAC8BE', fontWeight: 600 }}>
               Resources Available
             </div>
-            <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#FFFFFF' }}>
+            <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#F7F8F2' }}>
               36
             </div>
           </div>
 
           {/* Road Accessibility */}
-          <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '0.64rem', color: 'rgba(255, 255, 255, 0.6)', fontWeight: 600 }}>
+          <div style={{ textAlign: 'center' }} className="dock-metric-secondary">
+            <div style={{ fontSize: '0.64rem', color: '#BAC8BE', fontWeight: 600 }}>
               Road Accessibility
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', justifyContent: 'center' }}>
@@ -231,21 +234,21 @@ export const HybridOperationalDock = ({ onSelectState }) => {
                 style={{
                   fontSize: '1.25rem',
                   fontWeight: 900,
-                  color: '#20C9BD',
-                  textShadow: '0 0 8px rgba(32, 201, 189, 0.4)'
+                  color: '#D6FB00',
+                  textShadow: '0 0 8px rgba(214, 251, 0, 0.4)'
                 }}
               >
                 82%
               </span>
-              <span style={{ fontSize: '0.68rem', color: 'rgba(255, 255, 255, 0.5)' }}>
+              <span style={{ fontSize: '0.68rem', color: '#BAC8BE' }}>
                 (1,284 km)
               </span>
             </div>
           </div>
 
           {/* River Levels */}
-          <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '0.64rem', color: 'rgba(255, 255, 255, 0.6)', fontWeight: 600 }}>
+          <div style={{ textAlign: 'center' }} className="dock-metric-secondary">
+            <div style={{ fontSize: '0.64rem', color: '#BAC8BE', fontWeight: 600 }}>
               River Levels
             </div>
             <div
@@ -261,24 +264,24 @@ export const HybridOperationalDock = ({ onSelectState }) => {
           </div>
         </div>
 
-        {/* Right: Expand / Collapse Button matching reference image */}
+        {/* Right: Expand / Collapse Button */}
         <button
           onClick={() => setExpanded(!expanded)}
           title={expanded ? 'Collapse Analytics Drawer' : 'Expand Advanced Analytics'}
           style={{
             background: 'rgba(255, 255, 255, 0.08)',
-            border: '1px solid rgba(255, 255, 255, 0.16)',
+            border: '1px solid rgba(214, 251, 0, 0.22)',
             borderRadius: '50%',
             width: '34px',
             height: '34px',
-            color: '#FFFFFF',
+            color: '#F7F8F2',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            transition: 'transform 0.25s ease'
+            transition: 'all 0.25s ease'
           }}
-          className="hover:bg-white/15"
+          className="hover:bg-lime-400/20 hover:text-lime-300"
         >
           {expanded ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
         </button>
@@ -289,8 +292,8 @@ export const HybridOperationalDock = ({ onSelectState }) => {
         <div
           style={{
             padding: '16px 20px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-            background: 'rgba(6, 16, 12, 0.75)',
+            borderTop: '1px solid rgba(214, 251, 0, 0.15)',
+            background: 'rgba(4, 24, 27, 0.96)',
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
             gap: '18px'
@@ -299,17 +302,17 @@ export const HybridOperationalDock = ({ onSelectState }) => {
           {/* Chart 1: 7-Day Regional Risk Trends */}
           <div
             style={{
-              background: 'rgba(255, 255, 255, 0.04)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              background: 'rgba(8, 43, 41, 0.65)',
+              border: '1px solid rgba(214, 251, 0, 0.20)',
               borderRadius: '12px',
               padding: '12px'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#75E5D2' }}>
+              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#F7F8F2' }}>
                 7-Day Regional Risk Surge Index
               </div>
-              <span style={{ fontSize: '0.68rem', color: 'rgba(255, 255, 255, 0.5)' }}>
+              <span style={{ fontSize: '0.68rem', color: '#BAC8BE' }}>
                 Brahmaputra / Barak Basins
               </span>
             </div>
@@ -319,25 +322,25 @@ export const HybridOperationalDock = ({ onSelectState }) => {
                 <AreaChart data={riskTrendData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="riskGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#20C9BD" stopOpacity={0.6} />
-                      <stop offset="95%" stopColor="#20C9BD" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#D6FB00" stopOpacity={0.45} />
+                      <stop offset="95%" stopColor="#D6FB00" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <XAxis dataKey="day" stroke="rgba(229,245,242,0.4)" fontSize={10} />
-                  <YAxis stroke="rgba(229,245,242,0.4)" fontSize={10} domain={[0, 100]} />
+                  <XAxis dataKey="day" stroke="#BAC8BE" fontSize={10} />
+                  <YAxis stroke="#BAC8BE" fontSize={10} domain={[0, 100]} />
                   <Tooltip
                     contentStyle={{
-                      background: 'rgba(11, 48, 56, 0.95)',
-                      border: '1px solid #20C9BD',
+                      background: 'rgba(4, 24, 27, 0.96)',
+                      border: '1px solid #D6FB00',
                       borderRadius: '8px',
                       fontSize: '11px',
-                      color: '#E5F5F2'
+                      color: '#F7F8F2'
                     }}
                   />
                   <Area
                     type="monotone"
                     dataKey="riskScore"
-                    stroke="#20C9BD"
+                    stroke="#D6FB00"
                     strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#riskGrad)"
@@ -350,17 +353,17 @@ export const HybridOperationalDock = ({ onSelectState }) => {
           {/* Chart 2: State-wise Risk & Alert Distribution */}
           <div
             style={{
-              background: 'rgba(255, 255, 255, 0.04)',
-              border: '1px solid rgba(117, 229, 210, 0.15)',
+              background: 'rgba(8, 43, 41, 0.65)',
+              border: '1px solid rgba(214, 251, 0, 0.20)',
               borderRadius: '12px',
               padding: '12px'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#75E5D2' }}>
+              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#F7F8F2' }}>
                 Seven Sisters State Hazard Breakdown
               </div>
-              <span style={{ fontSize: '0.68rem', color: 'rgba(229, 245, 242, 0.5)' }}>
+              <span style={{ fontSize: '0.68rem', color: '#BAC8BE' }}>
                 Index (0 - 100)
               </span>
             </div>
@@ -368,18 +371,18 @@ export const HybridOperationalDock = ({ onSelectState }) => {
             <div style={{ height: '140px', width: '100%' }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={stateRiskBarData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
-                  <XAxis dataKey="name" stroke="rgba(229,245,242,0.4)" fontSize={10} />
-                  <YAxis stroke="rgba(229,245,242,0.4)" fontSize={10} domain={[0, 100]} />
+                  <XAxis dataKey="name" stroke="#BAC8BE" fontSize={10} />
+                  <YAxis stroke="#BAC8BE" fontSize={10} domain={[0, 100]} />
                   <Tooltip
                     contentStyle={{
-                      background: 'rgba(11, 48, 56, 0.95)',
-                      border: '1px solid #75E5D2',
+                      background: 'rgba(4, 24, 27, 0.96)',
+                      border: '1px solid #D6FB00',
                       borderRadius: '8px',
                       fontSize: '11px',
-                      color: '#E5F5F2'
+                      color: '#F7F8F2'
                     }}
                   />
-                  <Bar dataKey="risk" fill="#20C9BD" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="risk" fill="#287A45" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

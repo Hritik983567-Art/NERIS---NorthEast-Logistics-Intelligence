@@ -234,6 +234,8 @@ const AppShell = () => {
 
   const [showIntro, setShowIntro] = React.useState(() => {
     if (typeof window === 'undefined') return false;
+    const search = window.location?.search || '';
+    if (search.includes('tab=') || search.includes('role=')) return false;
     return window.sessionStorage?.getItem('neris_session_active') !== 'true';
   });
 
@@ -247,7 +249,9 @@ const AppShell = () => {
     } else {
       setInOperationsCentre(false);
     }
-    setActiveTab('home');
+    if (!activeTab || activeTab === 'landing') {
+      setActiveTab('home');
+    }
   };
 
   // 0. Always start fresh development session with the 2-second intro screen
@@ -255,8 +259,10 @@ const AppShell = () => {
     return <NerisLogoIntro onComplete={handleIntroComplete} />;
   }
 
+  const currentPath = typeof window !== 'undefined' ? window.location.pathname.replace(/^\/|\/$/g, '').toLowerCase() : '';
+
   // 1. Explicit Landing / Public Website Request
-  if (activeTab === 'landing') {
+  if (activeTab === 'landing' || currentPath === 'landing') {
     return <NerisHomePage />;
   }
 
@@ -285,8 +291,8 @@ const AppShell = () => {
     return <ResourcesPage />;
   }
 
-  // 7. Full-Screen 3D Operational Command Centre (Optional Deep-Dive Mode)
-  if (activeTab === 'command') {
+  // 7. Full-Screen 3D Operational Command Centre (Dedicated 3D Engine)
+  if (activeTab === 'command' || currentPath === 'command') {
     return <NerisCommandCentre />;
   }
 
@@ -303,8 +309,9 @@ const AppShell = () => {
     const isCitizenNews = Boolean(isCitizen && activeTab === 'news');
     const isCitizenAlerts = Boolean(isCitizen && activeTab === 'alerts');
     const isCitizenMode = Boolean(isCitizen && isOperationalTab);
+    const isOfficerMode = Boolean(!isCitizen && isOperationalTab);
     return (
-      <div className={`app-wrapper ${sidebarCollapsed ? 'sidebar-collapsed' : ''} ${isCitizenMode ? 'citizen-mode' : ''} ${isCitizenHome ? 'citizen-home-mode' : ''} ${isCitizenNews ? 'citizen-news-mode' : ''} ${isCitizenAlerts ? 'citizen-alerts-mode' : ''}`}>
+      <div className={`app-wrapper ${sidebarCollapsed ? 'sidebar-collapsed' : ''} ${isCitizenMode ? 'citizen-mode' : ''} ${isOfficerMode ? 'officer-mode' : ''} ${isCitizenHome ? 'citizen-home-mode' : ''} ${isCitizenNews ? 'citizen-news-mode' : ''} ${isCitizenAlerts ? 'citizen-alerts-mode' : ''}`}>
         <Navbar />
         <MainContentSwitcher />
       </div>
